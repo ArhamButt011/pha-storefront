@@ -24,6 +24,7 @@ export const EMPTY_STOREFRONT_CONTENT: StorefrontContent = {
   announcement: null,
   flash_sale: null,
   signup_popup: null,
+  company: null,
 };
 
 // Background + text pair per dashboard-chosen theme, "custom" is inline.
@@ -56,7 +57,7 @@ export const SIGNUP_POPUP_HIDDEN_PATHS = ["/cart", "/checkout"];
 
 export const HERO_HEIGHT_CLASS: Record<HeroHeight, string> = {
   compact: "min-h-[50vh] lg:min-h-[60vh]",
-  standard: "min-h-[70vh] lg:min-h-[88vh]",
+  standard: "min-h-[70vh] lg:min-h-213",
   tall: "min-h-[85vh] lg:min-h-screen",
 };
 
@@ -83,3 +84,17 @@ export const PROMO_THEME_CLASS: Record<PromoTheme, string> = {
 export const TICKER_DURATION_SECONDS: Record<TickerSpeed, number> = { slow: 60, normal: 35, fast: 18 };
 
 export const DISCOUNT_QUOTE_DEBOUNCE_MS = 450;
+
+// Cover for blog articles published without a cover image.
+export const ARTICLE_FALLBACK_IMAGE = "/images/banners/mechanic.webp";
+
+// Self-hosted PageBanner backdrops, one per kind of inner page.
+export const PAGE_BANNER_IMAGES = {
+  default: "/images/banners/workshop.webp",
+  shop: "/images/banners/parts-shelves.webp",
+  categories: "/images/banners/workshop-moody.webp",
+  blog: "/images/banners/mechanic.webp",
+  cart: "/images/banners/taillight.webp",
+  checkout: "/images/banners/headlight.webp",
+  policy: "/images/banners/parts-shelves.webp",
+};

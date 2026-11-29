@@ -5,7 +5,7 @@ interface Props {
   alt: string;
 }
 
-/** Main product image: zooms in on hover and pans toward the cursor as it moves. */
+/** Main product image: zooms on hover and pans toward the cursor. */
 export function HoverZoomImage({ src, alt }: Props) {
   const { isZoomed, enter, leave, handleMouseMove, style } = useImageZoom();
 

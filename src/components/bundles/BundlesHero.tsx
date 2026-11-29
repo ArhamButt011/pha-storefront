@@ -1,3 +1,5 @@
+import { SlidersHorizontal } from "lucide-react";
+import { Eyebrow } from "@/components/common/Eyebrow";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { MAKES, MODELS_BY_MAKE } from "@/data/vehicles";
@@ -10,33 +12,40 @@ interface BundlesHeroProps {
   onFilter: () => void;
 }
 
+/** Ink intro band with the vehicle picker that narrows the bundle grid. */
 export function BundlesHero({ vehicleValue, onVehicleChange, onFilter }: BundlesHeroProps) {
   return (
-    <section className="rounded-2xl border border-border bg-bg-2 p-6 sm:p-8">
-      <span className="inline-block rounded-full bg-bg-3 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-muted">
-        Pre-Configured Kits
-      </span>
-      <h1 className="mt-4 font-display text-3xl font-black tracking-wide text-fg sm:text-4xl">
-        Engineered Efficiency
-      </h1>
-      <p className="mt-3 max-w-2xl text-fg-muted">
-        Unlock maximum performance and value with our curated Popular Bundles. Expertly selected
-        parts designed to work in perfect harmony, saving you time and money.
-      </p>
-
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="space-y-1.5 sm:max-w-xs sm:flex-1">
-          <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Year/Make/Model</label>
-          <Select
-            value={vehicleValue}
-            onValueChange={onVehicleChange}
-            placeholder="Select Vehicle"
-            options={VEHICLE_OPTIONS.map((v) => ({ value: v, label: v }))}
-          />
+    <section className="relative overflow-hidden rounded-lg bg-ink p-6 sm:p-10">
+      <div className="dot-grid absolute inset-y-0 right-0 w-1/3 opacity-60" />
+      <div className="relative grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+        <div>
+          <Eyebrow>Pre-Configured Kits</Eyebrow>
+          <h2 className="mt-3 font-display text-3xl leading-tight font-bold text-ink-fg sm:text-4xl">
+            Engineered Efficiency
+          </h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-ink-muted">
+            Unlock maximum performance and value with our curated Popular Bundles. Expertly selected
+            parts designed to work in perfect harmony, saving you time and money.
+          </p>
         </div>
-        <Button onClick={onFilter} className="shrink-0 uppercase tracking-wide">
-          Filter Bundles
-        </Button>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="space-y-2 sm:flex-1">
+            <label className="font-display text-sm font-semibold tracking-wide text-ink-muted uppercase">
+              Year/Make/Model
+            </label>
+            <Select
+              value={vehicleValue}
+              onValueChange={onVehicleChange}
+              placeholder="Select Vehicle"
+              options={VEHICLE_OPTIONS.map((v) => ({ value: v, label: v }))}
+            />
+          </div>
+          <Button onClick={onFilter} className="shrink-0">
+            <SlidersHorizontal className="h-4 w-4" />
+            Filter Bundles
+          </Button>
+        </div>
       </div>
     </section>
   );

@@ -10,7 +10,6 @@ interface Props {
   activeClassName?: string;
 }
 
-
 export function NavLinkItem({ href, label, onClick, className, activeClassName }: Props) {
   const [basePath, hash] = href.split("#");
   const isHashLink = Boolean(hash);
@@ -20,8 +19,7 @@ export function NavLinkItem({ href, label, onClick, className, activeClassName }
   useEffect(() => {
     if (!isHashLink) return;
 
-    // Only spy while we're actually on the page the section lives on
-    // (href like "/#about" implies "/" when no path is given).
+    // Only spy on the section's own page; "/#about" implies "/".
     if (pathname !== (basePath || "/")) {
       setSectionInView(false);
       return;
@@ -32,9 +30,7 @@ export function NavLinkItem({ href, label, onClick, className, activeClassName }
 
     const observer = new IntersectionObserver(
       ([entry]) => setSectionInView(entry.isIntersecting),
-      // Shrink the viewport box by the fixed navbar height on top, and
-      // require the section to reach past the vertical midpoint before
-      // counting as "in view" — standard scroll-spy behavior.
+      // Minus the fixed header; in view once past the vertical midpoint.
       { rootMargin: "-80px 0px -60% 0px", threshold: 0 }
     );
     observer.observe(el);
@@ -44,6 +40,7 @@ export function NavLinkItem({ href, label, onClick, className, activeClassName }
   return (
     <NavLink
       to={href}
+      end={href === "/"}
       onClick={onClick}
       className={({ isActive }) => {
         const active = isHashLink ? sectionInView : isActive;

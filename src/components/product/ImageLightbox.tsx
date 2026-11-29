@@ -26,8 +26,7 @@ export function ImageLightbox({ images, activeIndex, alt, onClose, onNavigate }:
     onNavigate(activeIndex === images.length - 1 ? 0 : activeIndex + 1);
   }, [activeIndex, images.length, onNavigate]);
 
-  // A stale zoom/pan carrying over to the next image reads as a bug, so
-  // drop it whenever the active image changes.
+  // A zoom carried over to the next image reads as a bug, so reset it.
   useEffect(() => {
     resetZoom();
   }, [activeIndex, resetZoom]);
@@ -47,7 +46,7 @@ export function ImageLightbox({ images, activeIndex, alt, onClose, onNavigate }:
   }, [onClose, goPrev, goNext]);
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-[100] flex flex-col bg-black/95">
+    <div ref={containerRef} className="fixed inset-0 z-[100] flex flex-col bg-scrim/95">
       <LightboxHeader
         current={activeIndex + 1}
         total={images.length}
@@ -73,7 +72,7 @@ export function ImageLightbox({ images, activeIndex, alt, onClose, onNavigate }:
         {images.length > 1 && <LightboxNavButton direction="next" onClick={goNext} />}
       </div>
 
-      {alt && <p className="pb-4 text-center text-sm text-white/60">{alt}</p>}
+      {alt && <p className="pb-4 text-center text-sm text-on-media/60">{alt}</p>}
     </div>
   );
 }

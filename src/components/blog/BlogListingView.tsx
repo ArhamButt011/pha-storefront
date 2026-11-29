@@ -1,5 +1,8 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Breadcrumb, type BreadcrumbItem } from "@/components/common/Breadcrumb";
+import { Newspaper } from "lucide-react";
+import type { BreadcrumbItem } from "@/components/common/Breadcrumb";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
 import { ArticleCard } from "@/components/blog/ArticleCard";
 import { ArticleTagLinks } from "@/components/blog/ArticleTagLinks";
 import { Pagination } from "@/components/ui/pagination";
@@ -18,9 +21,7 @@ interface BlogListingViewProps {
 export function BlogListingView({ heading, intro, articles, tags, activeTag }: BlogListingViewProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const crumbs: BreadcrumbItem[] = activeTag
-    ? [{ label: "Home", href: "/" }, { label: "Blog", href: BLOG_PATH }, { label: activeTag }]
-    : [{ label: "Home", href: "/" }, { label: "Blog" }];
+  const crumbs: BreadcrumbItem[] = activeTag ? [{ label: "Blog", href: BLOG_PATH }, { label: activeTag }] : [{ label: "Blog" }];
 
   function goToPage(page: number) {
     const next = new URLSearchParams(searchParams);
@@ -32,28 +33,29 @@ export function BlogListingView({ heading, intro, articles, tags, activeTag }: B
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <Breadcrumb items={crumbs} />
-      <header className="mb-8 mt-6 max-w-3xl">
-        <h1 className="font-display text-3xl font-black text-fg sm:text-4xl">{heading}</h1>
-        <p className="mt-3 text-fg-muted">{intro}</p>
-      </header>
+    <main>
+      <PageBanner title={heading} breadcrumbs={crumbs} description={intro} image={PAGE_BANNER_IMAGES.blog} />
+      <section className="bg-bg-2">
+        <div className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
+          <ArticleTagLinks tags={tags.map((t) => t.tag)} active={activeTag} showAll className="mb-10" />
 
-      <ArticleTagLinks tags={tags.map((t) => t.tag)} active={activeTag} showAll className="mb-8" />
+          {articles.items.length ? (
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {articles.items.map((article) => (
+                <ArticleCard key={article._id} article={article} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-bg p-12 text-center">
+              <Newspaper className="h-10 w-10 text-accent" />
+              <p className="font-display text-xl font-bold text-fg">No articles yet</p>
+              <p className="text-fg-muted">Check back soon.</p>
+            </div>
+          )}
 
-      {articles.items.length ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.items.map((article) => (
-            <ArticleCard key={article._id} article={article} />
-          ))}
+          <Pagination page={articles.page} totalPages={articles.totalPages} onPageChange={goToPage} className="mt-12" />
         </div>
-      ) : (
-        <p className="rounded-2xl border border-dashed border-border p-10 text-center text-fg-muted">
-          No articles yet. Check back soon.
-        </p>
-      )}
-
-      <Pagination page={articles.page} totalPages={articles.totalPages} onPageChange={goToPage} className="mt-10" />
+      </section>
     </main>
   );
 }

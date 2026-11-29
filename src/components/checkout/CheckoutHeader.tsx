@@ -8,7 +8,7 @@ interface CheckoutHeaderProps {
 export function CheckoutHeader({ showReturnToCart = true }: CheckoutHeaderProps) {
   return (
     <header className="border-b border-border bg-bg-2">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="font-display text-base font-bold tracking-wider text-accent">
           PARTS HUB AUSTRALIA
         </Link>

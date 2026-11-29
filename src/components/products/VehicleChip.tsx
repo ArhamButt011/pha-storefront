@@ -1,4 +1,5 @@
 import { CarFront, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useVehicle, type SelectedVehicle } from "@/context/VehicleContext";
 
 export function VehicleChip({ vehicle }: { vehicle: SelectedVehicle }) {
@@ -6,23 +7,22 @@ export function VehicleChip({ vehicle }: { vehicle: SelectedVehicle }) {
   const label = [vehicle.make, vehicle.model, vehicle.model_code].filter(Boolean).join(" ");
 
   return (
-    <div className="flex shrink-0 items-center gap-3 rounded-full border border-border bg-bg-2 py-1.5 pl-3 pr-1.5">
+    <div className="flex shrink-0 items-center gap-3 rounded-sm bg-ink py-1.5 pr-1.5 pl-3 text-ink-fg">
       <CarFront className="h-4 w-4 text-accent" />
       <div className="leading-tight">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">Your Vehicle</div>
-        <div className="text-sm font-bold text-fg">{label}</div>
+        <div className="font-display text-xs font-semibold tracking-wide text-ink-muted uppercase">Your Vehicle</div>
+        <div className="font-display text-sm font-bold">{label}</div>
       </div>
-      {/* "Change vehicle" (pencil) opened SearchFiltersModal, which is
-          disabled for now — see Layout.tsx — so this is disabled too rather
-          than leaving a dead click. */}
-      <button
-        type="button"
+      {/* No edit action: SearchFiltersModal is disabled (see Layout.tsx). */}
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={() => setVehicle(null)}
-        className="flex h-7 w-7 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-bg-3 hover:text-red-400"
+        className="h-7 w-7 text-ink-muted hover:bg-ink-3 hover:text-ink-fg"
         aria-label="Clear vehicle filter"
       >
         <X className="h-3.5 w-3.5" />
-      </button>
+      </Button>
     </div>
   );
 }

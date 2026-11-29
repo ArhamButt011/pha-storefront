@@ -1,50 +1,32 @@
-import { Mail } from "lucide-react";
 import type { Route } from "./+types/ReturnsPolicy";
 import { buildMeta } from "@/lib/seo";
-import { Breadcrumb } from "@/components/common/Breadcrumb";
-import { Button } from "@/components/ui/button";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
+import { PolicyContactCard } from "@/components/common/PolicyContactCard";
+import { PolicySection } from "@/components/common/PolicySection";
 import { RETURNS_POLICY_POINTS } from "@/constants/returnsPolicy";
-import { SUPPORT_EMAIL } from "@/constants/contact";
 
 // Static content, no loader; still gets meta since it's worth indexing.
 export function meta({ matches }: Route.MetaArgs) {
   return buildMeta(matches, {
     title: "Returns Policy",
-    description: "Our returns policy: eligibility window, condition requirements, and how refunds are processed.",
+    description: "Parts Hub Australia returns policy: the 30-day return window, condition requirements and how refunds are processed.",
     path: "/returns-policy",
   });
 }
 
 export default function ReturnsPolicy() {
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <div className="mb-6">
-        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Returns Policy" }]} />
-      </div>
-
-      <h1 className="font-display text-3xl font-black tracking-wide text-fg sm:text-4xl">
-        Returns Policy
-      </h1>
-
-      <div className="mt-8 rounded-2xl border border-border bg-bg-2 p-6 sm:p-8">
-        <ul className="space-y-4">
-          {RETURNS_POLICY_POINTS.map((point) => (
-            <li key={point} className="flex gap-3 text-sm leading-relaxed text-fg-muted sm:text-base">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              <span>{point}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-8 flex flex-col items-start gap-3 rounded-2xl border border-border bg-bg-2 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <p className="text-sm text-fg-muted">Questions about a return? Get in touch and we'll help.</p>
-        <Button asChild className="gap-2 shrink-0">
-          <a href={`mailto:${SUPPORT_EMAIL}`}>
-            <Mail className="h-4 w-4" />
-            Contact Us
-          </a>
-        </Button>
+    <main>
+      <PageBanner
+        title="Returns Policy"
+        breadcrumbs={[{ label: "Returns Policy" }]}
+        description="How returns work: eligibility, condition requirements and refunds."
+        image={PAGE_BANNER_IMAGES.policy}
+      />
+      <div className="mx-auto max-w-3xl space-y-8 px-4 py-16 sm:px-6 lg:px-8">
+        <PolicySection points={RETURNS_POLICY_POINTS} />
+        <PolicyContactCard message="Questions about a return? Get in touch and we'll help." />
       </div>
     </main>
   );

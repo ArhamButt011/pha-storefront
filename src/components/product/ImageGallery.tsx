@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ZoomIn } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 import { HoverZoomImage } from "./HoverZoomImage";
 import { ImageLightbox } from "./ImageLightbox";
@@ -9,7 +10,7 @@ export function ImageGallery({ images, alt }: { images: string[]; alt: string })
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   return (
-    <div className="flex h-[26rem] gap-4 sm:h-[30rem] lg:h-[34rem]">
+    <div className="flex h-104 gap-4 sm:h-120 lg:h-136">
       {images.length > 1 && (
         <div className="scrollbar-on-hover flex h-full w-20 shrink-0 flex-col gap-3 overflow-y-auto pr-1">
           {images.map((img, i) => (
@@ -18,26 +19,27 @@ export function ImageGallery({ images, alt }: { images: string[]; alt: string })
               type="button"
               onClick={() => setActive(i)}
               className={cn(
-                "aspect-square shrink-0 overflow-hidden rounded-xl border-2 bg-bg-2 transition-colors",
-                i === active ? "border-accent" : "border-transparent hover:border-border",
+                "aspect-square shrink-0 overflow-hidden rounded-md border-2 bg-bg-2 transition-colors",
+                i === active ? "border-accent" : "border-transparent hover:border-fg-muted/40",
               )}
             >
-              <img src={img} alt="" className="h-full w-full object-contain" loading="lazy" />
+              <img src={img} alt={`${alt}, photo ${i + 1}`} className="h-full w-full object-contain" loading="lazy" />
             </button>
           ))}
         </div>
       )}
 
-      <div className="relative h-full flex-1 overflow-hidden rounded-2xl bg-bg-2">
+      <div className="relative h-full flex-1 overflow-hidden rounded-lg bg-bg-2">
         <HoverZoomImage src={images[active]} alt={alt} />
-        <button
-          type="button"
+        <Button
+          variant="dark"
+          size="icon"
           onClick={() => setLightboxOpen(true)}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-bg/80 text-fg backdrop-blur transition-colors hover:bg-bg"
+          className="absolute top-4 right-4"
           aria-label="Open full image view"
         >
           <ZoomIn className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
 
       {lightboxOpen && (

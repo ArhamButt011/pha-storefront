@@ -4,11 +4,13 @@ import { cn } from "@/utils/cn";
 import { useCart } from "@/hooks/useCart";
 import { productToCartItem } from "@/utils/productToCartItem";
 import { STOCK_DOT } from "@/constants/stock";
+import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import type { Product } from "@/data/products";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { isProductOnSale, promoThemeStyle, saleNote, salePrice } from "@/utils/flashSale";
 import { formatCurrency } from "@/utils/currency";
+import { formatProductTitle } from "@/utils/productTitle";
 
 const BADGE_LABEL: Record<NonNullable<Product["badge"]>, string> = {
   "top-rated": "Top Rated",
@@ -22,6 +24,7 @@ const BADGE_CLASS: Record<NonNullable<Product["badge"]>, string> = {
 
 export function ProductCard({ product }: { product: Product }) {
   const { addToCart } = useCart();
+  const title = formatProductTitle(product.title);
   const navigate = useNavigate();
   const outOfStock = product.stock.status === "out-of-stock";
   const { flash_sale } = useStorefrontContent();
@@ -45,27 +48,27 @@ export function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <Link to={`/product/${product.slug}`} className="product-card flex flex-col overflow-hidden rounded-2xl bg-bg-2">
-      <div className="relative h-48 overflow-hidden shine">
-        <img src={product.img} alt={product.title} className="card-img h-full w-full object-cover" loading="lazy" />
+    <Link to={`/product/${product.slug}`} className="product-card group flex flex-col overflow-hidden rounded-lg bg-bg">
+      <div className="shine relative aspect-[4/3] overflow-hidden bg-bg-2">
+        <img src={product.img} alt={title} className="card-img h-full w-full object-cover" loading="lazy" />
         {sale ? (
           <span
-            className={cn("absolute left-3 top-3 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wide shadow-glow", badge?.className)}
+            className={cn("absolute top-3 left-3 flex items-center gap-1 rounded-sm px-2.5 py-1 font-display text-sm font-bold uppercase", badge?.className)}
             style={badge?.style}
           >
             <Zap className="h-3 w-3 fill-current" />
             {sale.discount_type === "percent" ? `-${sale.discount_value}%` : "Flash sale"}
           </span>
         ) : product.badge && (
-          <span className={cn("absolute left-3 top-3 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide", BADGE_CLASS[product.badge])}>
+          <span className={cn("absolute top-3 left-3 rounded-sm px-2.5 py-1 font-display text-sm font-bold uppercase", BADGE_CLASS[product.badge])}>
             {BADGE_LABEL[product.badge]}
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col border-t-2 border-transparent p-5 transition-colors group-hover:border-accent">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="truncate text-xs font-semibold uppercase tracking-wider text-fg-muted">{product.make}</span>
+          <span className="truncate font-display text-sm font-semibold tracking-wide text-accent uppercase">{product.make}</span>
           {/* <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-fg-muted">
             <Star className="h-3.5 w-3.5 fill-accent text-accent" />
             {product.rating.toFixed(1)}
@@ -74,14 +77,14 @@ export function ProductCard({ product }: { product: Product }) {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <h3 className="mb-4 line-clamp-3 font-bold text-fg">{product.title}</h3>
+            <h3 className="mb-4 line-clamp-2 font-display text-lg leading-snug font-bold text-fg transition-colors group-hover:text-accent">{title}</h3>
           </TooltipTrigger>
-          <TooltipContent side="top">{product.title}</TooltipContent>
+          <TooltipContent side="top">{title}</TooltipContent>
         </Tooltip>
 
         <div className="mt-auto flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2">
-            <span className={cn("text-xl font-black", discounted !== null ? "text-danger" : "text-accent")}>
+            <span className={cn("font-display text-2xl font-bold", discounted !== null ? "text-danger" : "text-fg")}>
               {discounted !== null ? formatCurrency(discounted) : `A$${product.price.toLocaleString()}`}
             </span>
             {discounted !== null ? (
@@ -93,22 +96,12 @@ export function ProductCard({ product }: { product: Product }) {
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              onClick={handleAdd}
-              disabled={outOfStock}
-              title="Add to Cart"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-fg transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+            <Button size="icon" onClick={handleAdd} disabled={outOfStock} title="Add to Cart" aria-label="Add to cart">
               <ShoppingCart className="h-4 w-4" />
-            </button>
-            <button
-              onClick={handleBuyNow}
-              disabled={outOfStock}
-              title="Buy Now"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-fg transition-all hover:border-accent/50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
-            >
+            </Button>
+            <Button size="icon" variant="dark" onClick={handleBuyNow} disabled={outOfStock} title="Buy Now" aria-label="Buy now">
               <Zap className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
 

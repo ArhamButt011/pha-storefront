@@ -24,7 +24,7 @@ export function FlashSaleCard({ sale, variant = "solid", note, className }: Flas
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl p-5",
+        "relative overflow-hidden rounded-lg p-5 sm:p-6",
         glass ? "border border-on-media/15 bg-scrim/45 text-on-media backdrop-blur-md" : cn(theme.className, "shadow-glow"),
         className,
       )}
@@ -32,16 +32,16 @@ export function FlashSaleCard({ sale, variant = "solid", note, className }: Flas
     >
       <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-sheen bg-gradient-to-r from-transparent via-current/15 to-transparent" />
       <div className="relative flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-current/20">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-current/20">
           <Zap className="h-4 w-4 fill-current" />
         </span>
-        <span className="font-display text-xs font-bold uppercase tracking-widest opacity-85">{sale.name || "Flash sale"}</span>
+        <span className="font-display text-sm font-bold tracking-wide uppercase opacity-85">{sale.name || "Flash sale"}</span>
       </div>
-      <p className="relative mt-3 font-display text-3xl font-black leading-none">{saleHeadline(sale)}</p>
+      <p className="relative mt-3 font-display text-4xl leading-none font-bold">{saleHeadline(sale)}</p>
       {note && <p className="relative mt-2 text-sm font-semibold opacity-90">{note}</p>}
       {sale.show_countdown && sale.ends_at && (
         <div className="relative mt-4">
-          <p className="mb-1.5 text-xs font-bold uppercase tracking-widest opacity-70">Ends in</p>
+          <p className="mb-1.5 font-display text-sm font-bold tracking-wide uppercase opacity-70">Ends in</p>
           <CountdownTiles endsAt={sale.ends_at} />
         </div>
       )}
@@ -50,19 +50,19 @@ export function FlashSaleCard({ sale, variant = "solid", note, className }: Flas
           type="button"
           variant="ghost"
           onClick={() => copy(code)}
-          className="mt-4 h-auto w-full justify-between gap-3 rounded-xl border border-dashed border-current/50 bg-current/10 px-4 py-2.5 text-left text-current hover:bg-current/20"
+          className="mt-4 h-auto w-full justify-between gap-3 rounded-md border-2 border-dashed border-current/50 bg-current/10 px-4 py-2.5 text-left text-current hover:bg-current/20"
         >
           <span>
-            <span className="block text-xs font-bold uppercase tracking-widest opacity-70">Use code</span>
-            <span className="font-mono text-lg font-black tracking-wider">{code}</span>
+            <span className="block text-xs tracking-wide opacity-70">Use code</span>
+            <span className="text-xl tracking-widest">{code}</span>
           </span>
-          <span className="flex items-center gap-1.5 text-xs font-bold uppercase">
+          <span className="flex items-center gap-1.5 text-sm">
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copied ? "Copied" : "Copy"}
           </span>
         </Button>
       ) : (
-        <p className="relative mt-4 flex items-center gap-2 rounded-xl bg-current/10 px-4 py-3 text-sm font-bold">
+        <p className="relative mt-4 flex items-center gap-2 rounded-md bg-current/10 px-4 py-3 font-display font-bold">
           <Sparkles className="h-4 w-4" />
           {saleAudienceLabel(sale) ?? "No code needed"}: applied at checkout
         </p>

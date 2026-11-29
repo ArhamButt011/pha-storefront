@@ -2,14 +2,16 @@ import { ContactSection } from "./ContactSection";
 import { DeliveryMethodSection } from "./DeliveryMethodSection";
 import { AddressSection } from "./AddressSection";
 import type { ShippingDetails } from "@/types/checkout";
+import type { ShippingErrors } from "@/utils/checkoutValidation";
 
 interface ShippingFormProps {
   values: ShippingDetails;
   onChange: (patch: Partial<ShippingDetails>) => void;
   pickupOnly?: boolean;
+  errors?: ShippingErrors;
 }
 
-export function ShippingForm({ values, onChange, pickupOnly }: ShippingFormProps) {
+export function ShippingForm({ values, onChange, pickupOnly, errors }: ShippingFormProps) {
   return (
     <div className="space-y-6">
       <ContactSection
@@ -18,6 +20,7 @@ export function ShippingForm({ values, onChange, pickupOnly }: ShippingFormProps
         phone={values.phone}
         marketingOptIn={values.marketingOptIn}
         onChange={onChange}
+        errors={errors}
       />
 
       <DeliveryMethodSection
@@ -36,6 +39,7 @@ export function ShippingForm({ values, onChange, pickupOnly }: ShippingFormProps
         onBillingSameChange={(billingSameAsShipping) => onChange({ billingSameAsShipping })}
         billingAddress={values.billingAddress}
         onBillingChange={(patch) => onChange({ billingAddress: { ...values.billingAddress, ...patch } })}
+        errors={errors}
       />
     </div>
   );

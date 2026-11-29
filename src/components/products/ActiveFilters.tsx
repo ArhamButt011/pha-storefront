@@ -2,6 +2,7 @@ import { VehicleChip } from "./VehicleChip";
 import { FilterPill } from "./FilterPill";
 import type { ShopFiltersApi } from "@/hooks/useShopFilters";
 import type { SelectedVehicle } from "@/context/VehicleContext";
+import { cn } from "@/utils/cn";
 import { CONDITION_LABELS, AUTHENTICITY_LABELS } from "@/constants/shopFilters";
 
 export interface CategoryLookup {
@@ -14,12 +15,11 @@ interface ActiveFiltersProps {
   categories: CategoryLookup[];
   vehicle: SelectedVehicle | null;
   onClearPrice: () => void;
+  className?: string;
 }
 
-// Every filter applied via the search modal or sidebar, each as its own
-// removable pill — not just the vehicle — so the person can see and undo
-// exactly what's narrowing their results without reopening the modal.
-export function ActiveFilters({ filters, categories, vehicle, onClearPrice }: ActiveFiltersProps) {
+/** Every applied filter as its own removable chip, so each can be undone. */
+export function ActiveFilters({ filters, categories, vehicle, onClearPrice, className }: ActiveFiltersProps) {
   const categoryName = (id: string) => categories.find((c) => c.id === id)?.name ?? id;
 
   const hasAny =
@@ -36,7 +36,7 @@ export function ActiveFilters({ filters, categories, vehicle, onClearPrice }: Ac
   if (!hasAny) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {vehicle?.make && <VehicleChip vehicle={vehicle} />}
       {filters.search && (
         <FilterPill label={`Search: "${filters.search}"`} onRemove={() => filters.setSearch("")} />

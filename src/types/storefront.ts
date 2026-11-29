@@ -106,10 +106,19 @@ export interface SignupPopup {
   offer: SignupPopupOffer | null;
 }
 
+// Business identity from the dashboard's company settings.
+export interface PublicCompany {
+  company_name: string | null;
+  abn: string | null;
+  phone: string | null;
+  email: string | null;
+}
+
 export interface StorefrontContent {
   hero_slides: HeroSlide[];
   hero_settings: HeroSettings;
   announcement: Announcement | null;
   flash_sale: FlashSale | null;
   signup_popup: SignupPopup | null;
+  company: PublicCompany | null;
 }

@@ -13,8 +13,8 @@ interface ArticleTagLinksProps {
 
 const chipClass = (on: boolean) =>
   cn(
-    "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-    on ? "border-accent bg-accent/15 text-accent" : "border-border text-fg-muted hover:border-accent/50 hover:text-accent",
+    "rounded-sm border px-4 py-1.5 font-display text-sm font-bold uppercase tracking-wide transition-colors",
+    on ? "border-accent bg-accent text-accent-fg" : "border-border bg-bg text-fg hover:border-accent hover:text-accent",
   );
 
 /** Tag chips that link to each tag's article list. */

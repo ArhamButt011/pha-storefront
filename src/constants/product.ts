@@ -2,7 +2,7 @@ export const PRODUCT_TABS = ["Specifications", "Compatibility", "Installation Gu
 export type ProductTab = (typeof PRODUCT_TABS)[number];
 
 export const GENERIC_INSTALLATION_GUIDE =
-  "This part is designed for installation by a qualified technician or experienced enthusiast. Full torque specifications and step-by-step instructions are included in the box. Contact our support team if you have any questions before you start.";
+  "We recommend fitting by a qualified mechanic. If you're unsure whether this part suits your vehicle, call us before you order and we'll help confirm fitment.";
 
 export const GENERIC_SHIPPING_RETURNS =
-  "Orders ship from our Melbourne and Sydney hubs, most within 1 business day. Returns are accepted within 30 days on unused parts in original packaging — see our full Returns Policy for details.";
+  "Orders are dispatched from our Melbourne warehouse within 1–2 business days. Returns are accepted within 30 days on unused parts in original packaging — see our full Returns Policy for details.";

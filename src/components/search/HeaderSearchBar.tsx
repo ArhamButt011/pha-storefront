@@ -8,21 +8,17 @@ import { cn } from "@/utils/cn";
 
 export interface HeaderSearchBarProps {
   className?: string;
-  // Lets a caller (e.g. the mobile nav's slide-out menu) close itself once a
-  // search here actually navigates somewhere.
+  // Lets a caller (mobile menu, search panel) close once a search navigates.
   onNavigate?: () => void;
+  autoFocus?: boolean;
 }
 
-// Replaces the old search-icon-opens-a-modal pattern: typing here shows
-// live, debounced results right below the bar (see LiveSearchResults),
-// Google-style. Enter/"View all" falls back to the full /shop results page.
-export function HeaderSearchBar({ className, onNavigate }: HeaderSearchBarProps) {
+/** Live, debounced results under the bar; Enter or "View all" opens /shop. */
+export function HeaderSearchBar({ className, onNavigate, autoFocus }: HeaderSearchBarProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  // Blurring the input (e.g. a mousedown on a result) would otherwise close
-  // the dropdown before that click's own handler gets to run — delaying the
-  // close lets the click land first.
+  // Delayed close on blur, so a click on a result lands before it unmounts.
   const blurTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const goToShop = useCallback(
@@ -76,9 +72,9 @@ export function HeaderSearchBar({ className, onNavigate }: HeaderSearchBarProps)
     <div className={cn("relative", className)}>
       <div
         className={cn(
-          "group relative flex items-center rounded-full border border-border bg-bg-2/90 shadow-md shadow-black/10 backdrop-blur-sm transition-all duration-200",
-          "hover:border-accent/40 hover:shadow-lg hover:shadow-black/20",
-          "focus-within:border-accent/70 focus-within:shadow-glow",
+          "group relative flex items-center rounded-md border border-border bg-bg shadow-soft transition-all duration-200",
+          "hover:border-accent/60",
+          "focus-within:border-accent",
         )}
       >
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted transition-colors group-focus-within:text-accent" />
@@ -86,10 +82,7 @@ export function HeaderSearchBar({ className, onNavigate }: HeaderSearchBarProps)
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
-            // Also reopen here, not just on focus: after Enter/selecting a
-            // result the input can stay DOM-focused (closeNow only flips
-            // React state), so a later keystroke wouldn't otherwise fire a
-            // fresh focus event to reopen the dropdown.
+            // The input can stay focused after Enter, so focus alone won't reopen.
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
@@ -97,10 +90,11 @@ export function HeaderSearchBar({ className, onNavigate }: HeaderSearchBarProps)
             blurTimeout.current = setTimeout(() => setIsOpen(false), 150);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Search parts…"
+          autoFocus={autoFocus}
+          placeholder="Search parts by name, part number or vehicle…"
           aria-label="Search"
           className={cn(
-            "truncate rounded-full border-0 bg-transparent py-2.5 pl-11 text-sm shadow-none",
+            "truncate rounded-md border-0 bg-transparent py-3 pl-11 text-sm shadow-none",
             "focus:ring-0",
             query ? "pr-9" : "pr-4",
           )}

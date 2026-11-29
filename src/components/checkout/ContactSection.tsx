@@ -1,6 +1,9 @@
 import { User, Mail, Phone } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { IconInput } from "@/components/ui/icon-input";
+import { CheckoutPanel } from "@/components/checkout/CheckoutPanel";
+import { CheckoutField } from "@/components/checkout/CheckoutField";
+import { checkoutFieldId, type ShippingErrors } from "@/utils/checkoutValidation";
 
 interface ContactSectionProps {
   fullName: string;
@@ -8,51 +11,60 @@ interface ContactSectionProps {
   phone: string;
   marketingOptIn: boolean;
   onChange: (patch: { fullName?: string; email?: string; phone?: string; marketingOptIn?: boolean }) => void;
+  errors?: ShippingErrors;
 }
 
-export function ContactSection({ fullName, email, phone, marketingOptIn, onChange }: ContactSectionProps) {
-  return (
-    <div className="rounded-2xl border border-border bg-bg-2 p-6">
-      <div className="mb-6 flex items-center gap-2">
-        <User className="h-5 w-5 text-accent" />
-        <h2 className="text-lg font-bold text-fg">Contact Details</h2>
-      </div>
+const NAME_ID = checkoutFieldId("fullName");
+const EMAIL_ID = checkoutFieldId("email");
+const PHONE_ID = checkoutFieldId("phone");
 
-      <div className="space-y-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Full Name</label>
+export function ContactSection({ fullName, email, phone, marketingOptIn, onChange, errors = {} }: ContactSectionProps) {
+  return (
+    <CheckoutPanel icon={User} title="Contact Details">
+      <div className="space-y-5">
+        <CheckoutField label="Full Name" htmlFor={NAME_ID} error={errors.fullName}>
           <IconInput
+            id={NAME_ID}
+            autoComplete="name"
+            aria-invalid={!!errors.fullName || undefined}
+            aria-describedby={errors.fullName ? `${NAME_ID}-error` : undefined}
             icon={User}
-            placeholder="John Doe"
+            placeholder="Your full name"
             value={fullName}
             onChange={(e) => onChange({ fullName: e.target.value })}
           />
-        </div>
+        </CheckoutField>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Email Address</label>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <CheckoutField label="Email Address" htmlFor={EMAIL_ID} error={errors.email}>
             <IconInput
+              id={EMAIL_ID}
+              autoComplete="email"
+              aria-invalid={!!errors.email || undefined}
+              aria-describedby={errors.email ? `${EMAIL_ID}-error` : undefined}
               icon={Mail}
               type="email"
-              placeholder="john@example.com"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => onChange({ email: e.target.value })}
             />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Phone Number</label>
+          </CheckoutField>
+          <CheckoutField label="Phone Number" htmlFor={PHONE_ID} error={errors.phone}>
             <IconInput
+              id={PHONE_ID}
+              autoComplete="tel"
+              aria-invalid={!!errors.phone || undefined}
+              aria-describedby={errors.phone ? `${PHONE_ID}-error` : undefined}
               icon={Phone}
               type="tel"
               placeholder="+61 400 000 000"
               value={phone}
               onChange={(e) => onChange({ phone: e.target.value })}
             />
-          </div>
+          </CheckoutField>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2 text-sm text-fg-muted">
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-fg-muted">
           <Checkbox
             checked={marketingOptIn}
             onChange={(e) => onChange({ marketingOptIn: e.target.checked })}
@@ -61,6 +73,6 @@ export function ContactSection({ fullName, email, phone, marketingOptIn, onChang
           <span>Email me offers and news. You can unsubscribe at any time.</span>
         </label>
       </div>
-    </div>
+    </CheckoutPanel>
   );
 }

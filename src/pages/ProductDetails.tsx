@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Zap } from "lucide-react";
+import { ShoppingCart, Zap } from "lucide-react";
 import type { Route } from "./+types/ProductDetails";
-import { Breadcrumb } from "@/components/common/Breadcrumb";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
+import { getCategoryImage } from "@/lib/categoryImages";
 import { ImageGallery } from "@/components/product/ImageGallery";
 import { FitmentBadge } from "@/components/product/FitmentBadge";
 import { ProductTabs } from "@/components/product/ProductTabs";
@@ -11,7 +13,6 @@ import { AcceptedPayments } from "@/components/product/AcceptedPayments";
 import { ShippingReturnsPayments } from "@/components/product/ShippingReturnsPayments";
 import { SimilarItems } from "@/components/product/SimilarItems";
 import { Button } from "@/components/ui/button";
-import { getCategoryBySlug } from "@/data/categories";
 import { getProductBySlug } from "@/lib/api/product";
 import { ApiError } from "@/lib/api/client";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
@@ -22,9 +23,10 @@ import { cn } from "@/utils/cn";
 import { FlashSaleCard } from "@/components/common/FlashSaleCard";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { isProductOnSale, promoThemeStyle, saleNote, salePrice } from "@/utils/flashSale";
-import { buildMeta, getOrigin, safeJsonLd, stripHtml, mapAvailability, mapItemCondition } from "@/lib/seo";
+import { buildMeta, buildProductDescription, getOrigin, safeJsonLd, mapAvailability, mapItemCondition } from "@/lib/seo";
 import { redirectOrNotFound } from "@/lib/redirects";
 import type { ApiProduct } from "@/types/apiProduct";
+import { formatProductTitle } from "@/utils/productTitle";
 
 function buildProductJsonLd(product: ApiProduct, origin: string) {
   const canonicalUrl = `${origin}/product/${product.slug}`;
@@ -34,8 +36,8 @@ function buildProductJsonLd(product: ApiProduct, origin: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.title,
-    description: stripHtml(product.description) || product.title,
+    name: formatProductTitle(product.title),
+    description: buildProductDescription(product),
     ...(product.attachments?.length ? { image: product.attachments.map((a) => a.url) } : {}),
     ...(product.sku ? { sku: product.sku } : {}),
     // No brand, no field: the feed never invents one, so neither does this.
@@ -49,6 +51,22 @@ function buildProductJsonLd(product: ApiProduct, origin: string) {
       itemCondition: `https://schema.org/${mapItemCondition(product.display?.condition ?? product.condition)}`,
       url: canonicalUrl,
       ...(mpn ? { mpn } : {}),
+      // Mirrors the published shipping and returns policies.
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "AU" },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 5, unitCode: "DAY" },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "AU",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 30,
+      },
     },
   };
 }
@@ -70,8 +88,8 @@ export function meta({ data, matches }: Route.MetaArgs) {
   if (!data) return [];
   const { product } = data;
   return buildMeta(matches, {
-    title: product.title,
-    description: stripHtml(product.description) || product.title,
+    title: formatProductTitle(product.title),
+    description: buildProductDescription(product),
     image: product.attachments?.[0]?.url,
     path: `/product/${product.slug}`,
     type: "product",
@@ -87,9 +105,11 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
   const [added, setAdded] = useState(false);
 
   const product = mapApiProductToProduct(loaderData.product);
+  const title = formatProductTitle(product.title);
   const jsonLd = buildProductJsonLd(loaderData.product, loaderData.origin);
 
-  const category = getCategoryBySlug(product.categorySlug);
+  // The product's own primary category; the static mock list has other slugs.
+  const category = product.categoryId && product.categoryName ? { id: product.categoryId, name: product.categoryName } : null;
   const gallery = product.gallery ?? [product.img];
   const sale = flash_sale?.show_product_badges && isProductOnSale(product.categoryIds, flash_sale) ? flash_sale : null;
   const discounted = sale ? salePrice(product.price, sale) : null;
@@ -121,149 +141,141 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
     }
   }
 
+  const outOfStock = product.stock.status === "out-of-stock";
+
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-16 pt-20 lg:pt-28 sm:px-6 lg:px-8">
-      <script
-        type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+    <>
+      <PageBanner
+        title={<span className="line-clamp-2 block text-2xl sm:text-3xl">{title}</span>}
+        breadcrumbs={[
+          { label: "Shop", href: "/shop" },
+          ...(category ? [{ label: category.name, href: `/shop/${category.id}` }] : []),
+          { label: title },
+        ]}
+        image={product.categorySlug ? getCategoryImage(product.categorySlug, 0) : PAGE_BANNER_IMAGES.shop}
       />
 
-      <div className="mb-6">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            ...(category
-              ? [{ label: category.title, href: `/shop/${category.slug}` }]
-              : [{ label: "All Parts", href: "/shop" }]),
-            { label: product.title },
-          ]}
+      <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
         />
-      </div>
 
-      <div className="grid gap-10 md:grid-cols-2">
-        <ImageGallery images={gallery} alt={product.title} />
+        <div className="grid gap-10 md:grid-cols-2 lg:gap-14">
+          <ImageGallery images={gallery} alt={title} />
 
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
             {product.grade && (
-              <span className="rounded-full bg-bg-3 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-muted">
+              <span className="inline-block rounded-sm bg-ink px-2.5 py-1 font-display text-sm font-semibold tracking-wide text-ink-fg uppercase">
                 {product.grade}
               </span>
             )}
-          </div>
 
-          <h1 className="mt-3 font-display text-2xl font-black leading-tight text-fg sm:text-3xl">
-            {product.title}
-          </h1>
-          {product.shortDescription && (
-            <p className="mt-3 text-fg-muted">{product.shortDescription}</p>
-          )}
+            <h2 className="mt-4 font-display text-3xl leading-tight font-bold text-fg sm:text-4xl">
+              {title}
+            </h2>
+            {product.shortDescription && (
+              <p className="mt-3 leading-relaxed text-fg-muted">{product.shortDescription}</p>
+            )}
 
-          {product.fitmentConfirmedFor && (
-            <div className="mt-5">
-              <FitmentBadge vehicleLabel={product.fitmentConfirmedFor} />
-            </div>
-          )}
+            {product.fitmentConfirmedFor && (
+              <div className="mt-5">
+                <FitmentBadge vehicleLabel={product.fitmentConfirmedFor} />
+              </div>
+            )}
 
-          {discounted !== null ? (
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
-              <span className="font-display text-4xl font-black text-danger">{formatCurrency(discounted)}</span>
-              <span className="text-lg text-fg-muted/60 line-through">{formatCurrency(product.price)}</span>
-              <span className={cn("rounded-full px-3 py-1 text-xs font-black uppercase", saveBadge?.className)} style={saveBadge?.style}>
-                Save {formatCurrency(product.price - discounted)}
-              </span>
+              {discounted !== null ? (
+                <>
+                  <span className="font-display text-4xl font-bold text-danger">{formatCurrency(discounted)}</span>
+                  <span className="text-lg text-fg-muted/60 line-through">{formatCurrency(product.price)}</span>
+                  <span
+                    className={cn("rounded-sm px-2.5 py-1 font-display text-sm font-bold uppercase", saveBadge?.className)}
+                    style={saveBadge?.style}
+                  >
+                    Save {formatCurrency(product.price - discounted)}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-display text-4xl font-bold text-fg">{formatCurrency(product.price)}</span>
+                  {product.oldPrice && (
+                    <>
+                      <span className="text-lg text-fg-muted/60 line-through">
+                        {formatCurrency(product.oldPrice)}
+                      </span>
+                      <span className="rounded-sm bg-ok px-2.5 py-1 font-display text-sm font-bold text-ok-fg uppercase">
+                        Save {formatCurrency(product.oldPrice - product.price)}
+                      </span>
+                    </>
+                  )}
+                </>
+              )}
             </div>
-          ) : (
-          <div className="mt-6 flex flex-wrap items-baseline gap-3">
-            <span className="text-3xl font-black text-accent">{formatCurrency(product.price)}</span>
-            {product.oldPrice && (
-              <>
-                <span className="text-base text-fg-muted/60 line-through">
-                  {formatCurrency(product.oldPrice)}
-                </span>
-                <span className="rounded-full bg-ok/15 px-2.5 py-1 text-xs font-bold text-ok">
-                  Save {formatCurrency(product.oldPrice - product.price)}
-                </span>
-              </>
+
+            {sale && (
+              <FlashSaleCard
+                sale={sale}
+                className="mt-5"
+                note={discounted !== null ? "Sale price applied at checkout." : `${saleNote(sale)}.`}
+              />
+            )}
+
+            <ProductConditionQuantityRow
+              condition={product.condition}
+              qty={qty}
+              onQtyChange={setQty}
+              stockCount={product.stockCount}
+              stockStatus={product.stock.status}
+            />
+
+            {outOfStock && (
+              <p className="mt-5 font-display font-semibold tracking-wide text-danger uppercase">
+                {product.stock.label}
+              </p>
+            )}
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <Button className="w-full" onClick={handleAddToCart} size="lg" disabled={outOfStock}>
+                <ShoppingCart className="h-5 w-5" />
+                {outOfStock ? "Out of Stock" : added ? "Added to Cart" : "Add to Cart"}
+              </Button>
+              <Button variant="dark" size="lg" className="w-full" onClick={handleBuyNow} disabled={outOfStock}>
+                <Zap className="h-5 w-5" />
+                Buy Now
+              </Button>
+            </div>
+
+            <AcceptedPayments />
+
+            <ShippingReturnsPayments shippingCost={product.shippingCost} shippingMethod={product.shippingMethod} />
+
+            {infoRows.length > 0 && (
+              <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-6 text-sm">
+                {infoRows.map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-2">
+                    <span className="font-display font-semibold tracking-wide text-fg-muted uppercase">
+                      {row.label}
+                    </span>
+                    <span className="font-semibold text-fg">{row.value}</span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
-          )}
-
-          {sale && (
-            <FlashSaleCard
-              sale={sale}
-              className="mt-5"
-              note={discounted !== null ? "Sale price applied at checkout." : `${saleNote(sale)}.`}
-            />
-          )}
-
-          <ProductConditionQuantityRow
-            condition={product.condition}
-            qty={qty}
-            onQtyChange={setQty}
-            stockCount={product.stockCount}
-            stockStatus={product.stock.status}
-          />
-
-          {product.stock.status === "out-of-stock" && (
-            <p className="mt-5 text-sm font-semibold text-danger">{product.stock.label}</p>
-          )}
-
-          <div className="mt-5 flex flex-col gap-3">
-            <Button
-              className="w-full gap-2"
-              onClick={handleAddToCart}
-              size="lg"
-              disabled={product.stock.status === "out-of-stock"}
-            >
-              {product.stock.status === "out-of-stock"
-                ? "Out of Stock"
-                : added
-                ? "Added to Cart"
-                : "Add to Cart"}
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full gap-2"
-              onClick={handleBuyNow}
-              disabled={product.stock.status === "out-of-stock"}
-            >
-              <Zap className="h-4 w-4" />
-              Buy Now
-            </Button>
-          </div>
-
-          <AcceptedPayments />
-
-          <ShippingReturnsPayments shippingCost={product.shippingCost} shippingMethod={product.shippingMethod} />
-
-          {infoRows.length > 0 && (
-            <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-6 text-sm">
-              {infoRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <span className="text-fg-muted">{row.label}</span>
-                  <span className="font-semibold text-fg">{row.value}</span>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
-      </div>
 
-      <div className="mt-16">
-        <ProductTabs product={product} />
-      </div>
+        <div className="mt-20">
+          <ProductTabs product={product} />
+        </div>
 
-      <SimilarItems
-        categoryId={product.categoryId}
-        categoryTitle={category?.title}
-        excludeProductId={product.id}
-      />
-    </main>
+        <SimilarItems
+          categoryId={product.categoryId}
+          categoryTitle={category?.name}
+          excludeProductId={product.id}
+        />
+      </main>
+    </>
   );
 }

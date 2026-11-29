@@ -2,8 +2,8 @@ import type { ApiProduct, ApiVehicle } from "@/types/apiProduct";
 import type { Product, VehicleFitmentRow } from "@/data/products";
 import { mapApiStockStatus, stockLabel } from "@/constants/stock";
 
-export const PLACEHOLDER_IMG =
-  "https://images.unsplash.com/photo-1600861194942-f883de0dfe96?w=500&h=500&fit=crop";
+// Branded "photo coming soon" card for products uploaded without photos.
+export const PLACEHOLDER_IMG = "/images/placeholders/part.svg";
 
 function formatYearRange(yearFrom: number | null, yearTo: number | null): string {
   if (yearFrom && yearTo) return yearFrom === yearTo ? `${yearFrom}` : `${yearFrom} to ${yearTo}`;

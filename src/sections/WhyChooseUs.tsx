@@ -1,51 +1,49 @@
-import { ShieldCheck, Truck, Headphones } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { FeatureCard } from "@/components/common/FeatureCard";
+import { SectionHeading } from "@/components/common/SectionHeading";
+import { Button } from "@/components/ui/button";
+import { useVehicle } from "@/context/VehicleContext";
+import { WHY_CHOOSE_IMAGE, WHY_CHOOSE_REASONS, WHY_CHOOSE_WHEEL } from "@/constants/home";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 
-const REASONS = [
-  {
-    icon: ShieldCheck,
-    title: "Genuine Parts",
-    desc: "We source directly from manufacturers to ensure 100% authenticity and perfect fitment every time.",
-  },
-  {
-    icon: Truck,
-    title: "Fast Shipping",
-    desc: "Expedited dispatch from our Melbourne and Sydney hubs to all corners of Australia and NZ.",
-  },
-  {
-    icon: Headphones,
-    title: "Expert Advice",
-    desc: "Our team of automotive technicians is ready to help you find the exact part for your specific build.",
-  },
-];
-
+/** Intro with a wheel badge, wide photo and a stack of ink feature cards. */
 export function WhyChooseUs() {
-  const headRef = useScrollReveal<HTMLDivElement>(0.2);
-  const gridRef = useScrollReveal<HTMLDivElement>(0.1);
+  const textRef = useScrollReveal<HTMLDivElement>(0.15);
+  const cardsRef = useScrollReveal<HTMLDivElement>(0.1);
+  const { setVehicle } = useVehicle();
 
   return (
-    <section id="about" className="py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div ref={headRef} className="reveal mb-14 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Precision, Delivered.</p>
-          <h2 className="mx-auto mt-2 max-w-2xl font-display text-2xl font-black tracking-wide text-fg sm:text-3xl">
-            We are more than just a shop; we are automotive enthusiasts dedicated to providing the highest quality parts across Australia.
-          </h2>
+    <section className="overflow-hidden pt-28">
+      <div className="mx-auto grid max-w-site gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_26rem] lg:px-8">
+        <div ref={textRef} className="reveal flex flex-col">
+          <div className="flex items-start justify-between gap-8">
+            <div className="max-w-144">
+              <SectionHeading
+                eyebrow="Why choose us"
+                title="Why Choose Parts Hub Australia?"
+                description="We make finding automotive parts easier with a diverse product range, competitive pricing and convenient Australia-wide delivery."
+              />
+              <Button asChild variant="dark" className="mt-12">
+                <Link to="/shop" onClick={() => setVehicle(null)}>
+                  Shop All Parts <Plus className="h-5 w-5" />
+                </Link>
+              </Button>
+            </div>
+            <img
+              src={WHY_CHOOSE_WHEEL}
+              alt="Alloy wheels on a workshop rack"
+              loading="lazy"
+              className="float mt-8 hidden h-45 w-45 shrink-0 rounded-full object-cover shadow-card md:block"
+            />
+          </div>
+          <img src={WHY_CHOOSE_IMAGE} alt="Mechanic working in a parts workshop" loading="lazy" className="mt-14 h-72 w-full rounded-2xl object-cover" />
         </div>
 
-        <div ref={gridRef} className="stagger grid gap-8 sm:grid-cols-3">
-          {REASONS.map((r) => {
-            const Icon = r.icon;
-            return (
-              <div key={r.title} className="flex flex-col items-center text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent/15 text-accent">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 text-base font-bold text-fg">{r.title}</h3>
-                <p className="mt-2 max-w-xs text-sm leading-relaxed text-fg-muted">{r.desc}</p>
-              </div>
-            );
-          })}
+        <div ref={cardsRef} className="stagger flex flex-col gap-5">
+          {WHY_CHOOSE_REASONS.map((r) => (
+            <FeatureCard key={r.title} icon={r.icon} title={r.title} description={r.description} />
+          ))}
         </div>
       </div>
     </section>

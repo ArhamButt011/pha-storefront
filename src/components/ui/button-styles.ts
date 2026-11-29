@@ -1,29 +1,29 @@
 import { cn } from "@/utils/cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "danger";
+export type ButtonVariant = "primary" | "dark" | "secondary" | "ghost" | "outline" | "danger";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
+// ring-inset: the notch clip-path would otherwise clip an outer focus ring.
 const base =
-  "relative inline-flex items-center justify-center overflow-hidden font-semibold tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
+  "relative inline-flex items-center justify-center overflow-hidden font-sans font-bold uppercase transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
 
 const variants: Record<ButtonVariant, string> = {
-  primary:
-    "bg-accent text-accent-fg hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_hsl(var(--accent)/0.4)] shadow-soft",
-  secondary:
-    "bg-bg-2 text-fg border border-border hover:bg-bg-3 hover:border-accent/30",
-  ghost:
-    "bg-transparent text-fg hover:bg-bg-2",
-  outline:
-    "border border-border bg-transparent text-fg hover:border-accent/50 hover:bg-accent/5 hover:text-accent",
-  danger:
-    "bg-danger text-danger-fg hover:brightness-95",
+  primary: "bg-accent text-accent-fg hover:bg-ink hover:text-ink-fg",
+  dark: "bg-ink text-ink-fg hover:bg-accent hover:text-accent-fg",
+  secondary: "border border-border bg-bg-2 text-fg hover:border-accent hover:text-accent",
+  ghost: "bg-transparent text-fg hover:bg-bg-2",
+  outline: "border border-border bg-transparent text-fg hover:border-accent hover:text-accent",
+  danger: "bg-danger text-danger-fg hover:brightness-95",
 };
 
+// Solid rectangles get the notched "ticket" edge; bordered ones would lose it.
+const NOTCHED: ButtonVariant[] = ["primary", "dark", "danger"];
+
 const sizes: Record<ButtonSize, string> = {
-  sm:   "h-9 rounded-full px-5 text-sm",
-  md:   "h-11 rounded-full px-7 text-sm",
-  lg:   "h-13 rounded-full px-9 text-base",
-  icon: "h-10 w-10 rounded-full p-0",
+  sm: "h-12 gap-2 rounded-none px-6 text-base",
+  md: "h-15 gap-2.5 rounded-none px-7 text-lg",
+  lg: "h-16 gap-3 rounded-none px-9 text-lg",
+  icon: "h-10 w-10 rounded-full p-0 normal-case",
 };
 
 export function buttonClassName({
@@ -35,5 +35,6 @@ export function buttonClassName({
   size?: ButtonSize;
   className?: string;
 }) {
-  return cn(base, variants[variant], sizes[size], className);
+  const notch = size !== "icon" && NOTCHED.includes(variant);
+  return cn(base, variants[variant], sizes[size], notch && "btn-notch", className);
 }

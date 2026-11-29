@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { SectionHeading } from "@/components/common/SectionHeading";
+import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductGridSkeleton } from "@/components/products/ProductGridSkeleton";
 import { getProducts } from "@/lib/api/product";
@@ -14,16 +16,7 @@ export interface SimilarItemsProps {
   excludeProductId: string;
 }
 
-// Same-category products, excluding the one currently being viewed — the
-// closest fit to a listing page's "Similar Items" without a real
-// recommendation/similarity engine behind it.
-//
-// The `categories` filter on the product list API only matches Mongo
-// ObjectIds (see server/src/utils/productFilter.js) — a slug is silently
-// ignored, which would fall back to an unfiltered "most recent products"
-// list. So this must be filtered by categoryId, not categorySlug. The
-// "See All" link below reuses categoryId for the same reason, since
-// /shop/:categoryId feeds straight into that same filter.
+// Filter by categoryId: the API ignores slugs and would return any products.
 export function SimilarItems({ categoryId, categoryTitle, excludeProductId }: SimilarItemsProps) {
   const [products, setProducts] = useState<Product[] | null>(null);
 
@@ -57,18 +50,19 @@ export function SimilarItems({ categoryId, categoryTitle, excludeProductId }: Si
   if (products !== null && products.length === 0) return null;
 
   return (
-    <div className="mt-16 border-t border-border pt-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
-        <h2 className="font-display text-xl font-black text-fg sm:text-2xl">Similar Items</h2>
-        {categoryId && (
-          <Link
-            to={`/shop/${categoryId}`}
-            className="text-sm font-semibold text-accent hover:underline"
-          >
-            See all{categoryTitle ? ` in ${categoryTitle}` : ""}
-          </Link>
-        )}
-      </div>
+    <section className="mt-20 border-t border-border pt-16">
+      <SectionHeading
+        eyebrow="Related products"
+        title="Similar Parts"
+        className="mb-10"
+        action={
+          categoryId && (
+            <Button asChild variant="dark" size="sm">
+              <Link to={`/shop/${categoryId}`}>See all{categoryTitle ? ` in ${categoryTitle}` : ""}</Link>
+            </Button>
+          )
+        }
+      />
 
       {products === null ? (
         <ProductGridSkeleton count={SIMILAR_ITEMS_LIMIT} className="sm:grid-cols-2 xl:grid-cols-4" />
@@ -79,6 +73,6 @@ export function SimilarItems({ categoryId, categoryTitle, excludeProductId }: Si
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

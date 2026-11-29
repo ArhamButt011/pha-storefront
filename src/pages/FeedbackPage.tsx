@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, isRouteErrorResponse, useRouteError, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Heart } from "lucide-react";
 import type { Route } from "./+types/FeedbackPage";
+import { Eyebrow } from "@/components/common/Eyebrow";
 import { NotFoundMessage } from "@/components/common/NotFoundMessage";
+import { PageBanner } from "@/components/common/PageBanner";
 import { FeedbackItemRow } from "@/components/feedback/FeedbackItemRow";
 import { Button } from "@/components/ui/button";
 import { FEEDBACK_PATH, HAPPY_RATING, RATING_MAX, RATING_MIN } from "@/constants/feedback";
@@ -37,9 +39,17 @@ export function ErrorBoundary() {
   const error = useRouteError();
   const missing = isRouteErrorResponse(error) && error.status === 404;
   return missing ? (
-    <NotFoundMessage title="This link isn't valid" message="It may be incomplete or out of date. Check the latest email from us." />
+    <NotFoundMessage
+      eyebrow="Link expired"
+      title="This link isn't valid"
+      message="It may be incomplete or out of date. Check the latest email from us."
+    />
   ) : (
-    <NotFoundMessage title="Something went wrong" message="We couldn't load your order just now. Please try again shortly." />
+    <NotFoundMessage
+      eyebrow="Error"
+      title="Something went wrong"
+      message="We couldn't load your order just now. Please try again shortly."
+    />
   );
 }
 
@@ -96,63 +106,74 @@ export default function FeedbackPage({ loaderData }: Route.ComponentProps) {
 
   if (done) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center gap-4 px-4 pb-16 pt-32 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ok/10 text-ok">
-          <CheckCircle2 className="h-8 w-8" />
-        </span>
-        <h1 className="font-display text-3xl font-black text-fg">Thanks{form.first_name ? `, ${form.first_name}` : ""}!</h1>
-        <p className="text-fg-muted">Your feedback goes straight to {form.store_name || "our team"} and helps us stock better parts.</p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          {happy ? (
-            <Button asChild variant="outline">
-              <Link to={`/product/${happy.product_slug}`}>
-                <Heart className="mr-2 h-4 w-4" />
-                Love it? Tell others
-              </Link>
+      <main className="bg-bg-2">
+        <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center gap-5 px-4 pt-36 pb-20 text-center">
+          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-ink text-ok">
+            <CheckCircle2 className="h-9 w-9" />
+          </span>
+          <Eyebrow align="center">Feedback sent</Eyebrow>
+          <h1 className="font-display text-4xl leading-tight font-bold text-fg sm:text-5xl">
+            Thanks{form.first_name ? `, ${form.first_name}` : ""}!
+          </h1>
+          <p className="text-lg text-fg-muted">
+            Your feedback goes straight to {form.store_name || "our team"} and helps us stock better parts.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-3">
+            {happy ? (
+              <Button asChild variant="dark">
+                <Link to={`/product/${happy.product_slug}`}>
+                  <Heart className="h-4 w-4" />
+                  Love it? Tell others
+                </Link>
+              </Button>
+            ) : null}
+            <Button asChild>
+              <Link to="/shop">Keep shopping</Link>
             </Button>
-          ) : null}
-          <Button asChild>
-            <Link to="/shop">Keep shopping</Link>
-          </Button>
+          </div>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-16 pt-28 sm:px-6">
-      <h1 className="font-display text-3xl font-black text-fg sm:text-4xl">
-        Hi{form.first_name ? ` ${form.first_name}` : ""}, how's your order?
-      </h1>
-      <p className="mt-2 text-fg-muted">
-        Order {form.order_number}. Rate each part: it takes a few seconds and helps {form.store_name || "us"} a lot.
-      </p>
-      {savedStar ? (
-        <p role="status" className="mt-4 rounded-lg bg-ok/10 px-4 py-3 text-sm text-ok">
-          Got your rating, thanks! Add a comment or rate the rest below.
-        </p>
-      ) : null}
-      <div className="mt-6 space-y-4">
-        {form.items.map((item) => (
-          <FeedbackItemRow
-            key={item.item_id}
-            item={item}
-            rating={drafts[item.item_id]?.rating ?? null}
-            comment={drafts[item.item_id]?.comment ?? ""}
-            onRate={(rating) => update(item.item_id, { rating })}
-            onComment={(comment) => update(item.item_id, { comment })}
-            disabled={submitting}
-          />
-        ))}
-      </div>
-      {error ? (
-        <p role="alert" className="mt-4 text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
-      <Button type="button" className="mt-6 w-full sm:w-auto" disabled={!rated.length || submitting} onClick={handleSubmit}>
-        {submitting ? "Sending…" : "Send feedback"}
-      </Button>
+    <main>
+      <PageBanner
+        title={`Hi${form.first_name ? ` ${form.first_name}` : ""}, how's your order?`}
+        breadcrumbs={[{ label: "Order feedback" }]}
+        description={`Order ${form.order_number}. Rate each part: it takes a few seconds and helps ${form.store_name || "us"} a lot.`}
+      />
+      <section className="bg-bg-2">
+        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+          {savedStar ? (
+            <p role="status" className="mb-6 flex items-center gap-2 rounded-lg border border-ok/30 bg-ok/10 px-4 py-3 text-sm font-medium text-ok">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              Got your rating, thanks! Add a comment or rate the rest below.
+            </p>
+          ) : null}
+          <div className="space-y-4">
+            {form.items.map((item) => (
+              <FeedbackItemRow
+                key={item.item_id}
+                item={item}
+                rating={drafts[item.item_id]?.rating ?? null}
+                comment={drafts[item.item_id]?.comment ?? ""}
+                onRate={(rating) => update(item.item_id, { rating })}
+                onComment={(comment) => update(item.item_id, { comment })}
+                disabled={submitting}
+              />
+            ))}
+          </div>
+          {error ? (
+            <p role="alert" className="mt-4 text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+          <Button type="button" className="mt-8 w-full sm:w-auto" disabled={!rated.length || submitting} onClick={handleSubmit}>
+            {submitting ? "Sending…" : "Send feedback"}
+          </Button>
+        </div>
+      </section>
     </main>
   );
 }

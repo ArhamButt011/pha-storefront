@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 // import { CheckoutHeader } from "@/components/checkout/CheckoutHeader";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
 import { CheckoutStepper } from "@/components/checkout/CheckoutStepper";
 import { FitmentGuaranteeBanner } from "@/components/checkout/FitmentGuaranteeBanner";
 import { ShippingForm } from "@/components/checkout/ShippingForm";
 import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary";
 import { PromoCodeField } from "@/components/checkout/PromoCodeField";
+import { CheckoutErrorSummary } from "@/components/checkout/CheckoutErrorSummary";
+import { getShippingErrors } from "@/utils/checkoutValidation";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { useDiscountQuote } from "@/hooks/useDiscountQuote";
 import { quotedDiscountLine } from "@/utils/discountQuote";
@@ -36,17 +40,6 @@ const INITIAL_SHIPPING: ShippingDetails = {
   marketingOptIn: false,
 };
 
-function isAddressComplete(a: AddressFields) {
-  return Boolean(a.address.trim() && a.suburb.trim() && a.postcode.trim());
-}
-
-function isShippingComplete(s: ShippingDetails) {
-  if (!(s.fullName.trim() && s.email.trim() && s.phone.trim())) return false;
-  if (s.deliveryMethod === "pickup") return true;
-  if (!isAddressComplete(s.shippingAddress)) return false;
-  return s.billingSameAsShipping || isAddressComplete(s.billingAddress);
-}
-
 export function CheckoutShipping() {
   const { items, totalPrice } = useCart();
   const { vehicle } = useVehicle();
@@ -58,6 +51,9 @@ export function CheckoutShipping() {
   const shipping: ShippingDetails = pickupOnly ? { ...shippingState, deliveryMethod: "pickup" } : shippingState;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Errors only show after the first attempt, then update as fields change.
+  const [attempted, setAttempted] = useState(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
   const { flash_sale: sale } = useStorefrontContent();
   // Never pre-filled: a code only applies when the shopper enters it.
   const [promoCode, setPromoCode] = useState("");
@@ -75,22 +71,35 @@ export function CheckoutShipping() {
 
   if (!hasRehydrated || items.length === 0) return null;
 
-const vehicleLabel = vehicle?.make
-  ? [vehicle.make, vehicle.model, vehicle.model_code].filter(Boolean).join(" ")
-  : undefined;
+  const fieldErrors = attempted ? getShippingErrors(shipping) : {};
+
+  function showErrorsAtTop() {
+    // Next frame, so the summary exists before it is scrolled to.
+    requestAnimationFrame(() => {
+      summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      summaryRef.current?.focus({ preventScroll: true });
+    });
+  }
+
+  const vehicleLabel = vehicle?.make
+    ? [vehicle.make, vehicle.model, vehicle.model_code].filter(Boolean).join(" ")
+    : undefined;
 
   function updateShipping(patch: Partial<ShippingDetails>) {
     setShipping((prev) => ({ ...prev, ...patch }));
   }
 
   async function handleContinue() {
-    if (!isShippingComplete(shipping)) {
-      setError("Please fill in all shipping details before continuing.");
+    setAttempted(true);
+    if (Object.keys(getShippingErrors(shipping)).length) {
+      setError(null);
+      showErrorsAtTop();
       return;
     }
 
     if (appliedCode && discountQuote.status === "error") {
       setError("Fix or remove the promo code before continuing.");
+      showErrorsAtTop();
       return;
     }
 
@@ -134,35 +143,33 @@ const vehicleLabel = vehicle?.make
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not place your order. Please try again.");
       setSubmitting(false);
+      showErrorsAtTop();
     }
   }
 
   return (
     <div className="min-h-screen bg-bg">
       {/* <CheckoutHeader /> */}
+      <PageBanner title="Checkout" breadcrumbs={[{ label: "Cart", href: "/cart" }, { label: "Shipping" }]} image={PAGE_BANNER_IMAGES.checkout} />
 
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
         <CheckoutStepper currentStep={1} />
 
         {vehicleLabel && (
-          <div className="mt-8">
+          <div className="mt-12">
             <FitmentGuaranteeBanner vehicleLabel={vehicleLabel} />
           </div>
         )}
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-          <div>
-            <ShippingForm values={shipping} onChange={updateShipping} pickupOnly={pickupOnly} />
-            <div className="mt-6">
+        <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_400px]">
+          <div className="min-w-0 space-y-6">
+            <CheckoutErrorSummary ref={summaryRef} errors={fieldErrors} message={error} />
+            <ShippingForm values={shipping} onChange={updateShipping} pickupOnly={pickupOnly} errors={fieldErrors} />
+            <div>
               <PromoCodeField value={promoCode} onChange={setPromoCode} quote={discountQuote} suggestedCode={sale?.code} />
             </div>
-            {error && (
-              <p role="alert" className="mt-4 text-sm font-medium text-danger">
-                {error}
-              </p>
-            )}
           </div>
-          <div className="min-w-0 lg:sticky lg:top-8 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
             <CheckoutOrderSummary
               items={items}
               subtotal={totalPrice}

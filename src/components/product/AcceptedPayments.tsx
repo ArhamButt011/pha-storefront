@@ -5,7 +5,7 @@ import { ACCEPTED_CARD_BRANDS, BNPL_OPTIONS } from "@/constants/payments";
 export function AcceptedPayments() {
   return (
     <div className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
-      <span className="pt-1 font-semibold text-fg">Payments:</span>
+      <span className="pt-1 font-display font-semibold tracking-wide text-fg uppercase">Payments</span>
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
           {ACCEPTED_CARD_BRANDS.map((brand) => (

@@ -22,12 +22,12 @@ export function SaleTicker({ sale, className }: { sale: FlashSale; className?: s
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-on-media opacity-75" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-on-media" />
         </span>
-        <span className="hidden font-display text-xs font-black uppercase tracking-widest text-on-media sm:block">Flash sale</span>
+        <span className="hidden font-display text-sm font-bold tracking-wide text-on-media uppercase sm:block">Flash sale</span>
         {sale.show_countdown && <CountdownTiles endsAt={sale.ends_at} size="sm" />}
       </div>
       <div className="min-w-0 flex-1 overflow-hidden">
         <div
-          className="flex w-max animate-marquee items-center gap-10 py-3 text-sm font-black uppercase tracking-wider"
+          className="flex w-max animate-marquee items-center gap-10 py-3 font-display text-base font-bold tracking-wide uppercase"
           style={{ animationDuration: `${TICKER_DURATION_SECONDS[sale.ticker_speed]}s` }}
         >
           {Array.from({ length: REPEATS }, (_, i) => (

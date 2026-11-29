@@ -9,10 +9,10 @@ export interface InvoiceAddress {
 
 export function InvoiceAddressCard({ label, address }: { label: string; address: InvoiceAddress }) {
   return (
-    <div className="rounded-2xl border border-border bg-bg-2 p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-accent">{label}</p>
+    <div className="rounded-lg border border-border border-t-4 border-t-accent bg-bg p-6">
+      <p className="font-display text-sm font-semibold uppercase tracking-wide text-accent">{label}</p>
       <div className="mt-2 text-sm leading-relaxed text-fg">
-        <p className="font-semibold">{address.fullName}</p>
+        <p className="font-display text-lg font-bold">{address.fullName}</p>
         <p className="text-fg-muted">{address.address}</p>
         <p className="text-fg-muted">
           {address.suburb}, {address.state} {address.postcode}

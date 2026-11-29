@@ -22,15 +22,15 @@ export function CountdownTiles({ endsAt, size = "md", className }: CountdownTile
     <div className={cn("flex items-center", size === "sm" ? "gap-1" : "gap-1.5", className)} role="timer" aria-live="off">
       {units.map((u, i) => (
         <div key={u.label} className="flex items-center gap-1">
-          {i > 0 && <span className={cn("font-black opacity-60", size === "sm" ? "text-xs" : "text-lg")}>:</span>}
+          {i > 0 && <span className={cn("font-display font-bold opacity-60", size === "sm" ? "text-xs" : "text-lg")}>:</span>}
           <div
             className={cn(
-              "flex flex-col items-center rounded-md bg-scrim/35 font-display tabular-nums backdrop-blur-sm",
+              "flex flex-col items-center rounded-sm bg-scrim/40 font-display tabular-nums backdrop-blur-sm",
               size === "sm" ? "min-w-8 px-1.5 py-0.5" : "min-w-12 px-2 py-1.5",
             )}
           >
-            <span className={cn("font-black leading-none text-on-media", size === "sm" ? "text-xs" : "text-xl")}>{padTwo(u.value)}</span>
-            {size === "md" && <span className="mt-1 text-xs font-semibold uppercase tracking-widest text-on-media/70">{u.label}</span>}
+            <span className={cn("leading-none font-bold text-on-media", size === "sm" ? "text-sm" : "text-2xl")}>{padTwo(u.value)}</span>
+            {size === "md" && <span className="mt-1 text-xs font-semibold tracking-wide text-on-media/70 uppercase">{u.label}</span>}
           </div>
         </div>
       ))}

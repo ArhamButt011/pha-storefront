@@ -1,6 +1,9 @@
 import { ShieldCheck } from "lucide-react";
+import { DetailHeading } from "@/components/product/DetailHeading";
 import { SpecCell } from "@/components/product/SpecCell";
 import type { Product } from "@/data/products";
+
+const LABEL = "font-display text-sm font-semibold tracking-wide text-fg-muted uppercase";
 
 interface SpecRow {
   label: string;
@@ -35,11 +38,10 @@ export function TechnicalSpecifications({ product }: { product: Product }) {
 
   return (
     <div>
-      <h3 className="text-lg font-bold text-fg">Technical Specifications</h3>
-      <div className="mt-1 h-0.5 w-10 bg-accent" />
+      <DetailHeading title="Product Details" />
 
       <div className="mt-6">
-        <div className="divide-y divide-border rounded-2xl border border-border bg-bg-2 px-5">
+        <div className="divide-y divide-border rounded-lg bg-bg-2 px-6">
           {rows.map(([left, right], i) => (
             <div key={i} className="grid grid-cols-2 gap-6">
               <SpecCell {...left} />
@@ -49,14 +51,14 @@ export function TechnicalSpecifications({ product }: { product: Product }) {
 
           {product.productNote && (
             <div className="py-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-fg-muted">Product Note</p>
+              <p className={LABEL}>Product Note</p>
               <p className="mt-1 text-sm italic leading-relaxed text-fg-muted">{product.productNote}</p>
             </div>
           )}
 
           {product.conditionNotes && (
             <div className="py-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-fg-muted">Condition Notes</p>
+              <p className={LABEL}>Condition Notes</p>
               <p className="mt-1 text-sm leading-relaxed text-fg-muted">{product.conditionNotes}</p>
             </div>
           )}
@@ -70,9 +72,11 @@ export function TechnicalSpecifications({ product }: { product: Product }) {
           )}
 
           <div className="flex items-center gap-3 py-4">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-accent" />
-            <p className="text-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-fg-muted">Warranty · </span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-ink text-accent">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <p>
+              <span className={LABEL}>Warranty · </span>
               <span className="font-semibold text-fg">{product.warranty ?? "N/A"}</span>
             </p>
           </div>

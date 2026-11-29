@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CarFront, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { HeaderSearchBar } from "@/components/search/HeaderSearchBar";
 import { Select } from "@/components/ui/select";
+import { Tabs } from "@/components/ui/tabs";
+import { cn } from "@/utils/cn";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useVehicle, type SelectedVehicle } from "@/context/VehicleContext";
@@ -11,6 +14,11 @@ import {
   getVehicleModelCodes,
   getVehicleYears,
 } from "@/lib/api/vehicle-model";
+import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/constants/contact";
+import { FINDER_TABS, type FinderMode } from "@/constants/home";
+
+const FIELD_CLASS = "flex flex-col gap-1.5";
+const LABEL_CLASS = "font-display text-sm font-semibold tracking-wide text-fg uppercase";
 
 const EMPTY: SelectedVehicle = {
   make: "",
@@ -20,9 +28,15 @@ const EMPTY: SelectedVehicle = {
   year_to: "",
 };
 
-export function VehicleSelector() {
+interface VehicleSelectorProps {
+  // Inside the hero: no overlap offset or outer container.
+  embedded?: boolean;
+}
+
+export function VehicleSelector({ embedded = false }: VehicleSelectorProps) {
   const { vehicle } = useVehicle();
   const navigate = useNavigate();
+  const [mode, setMode] = useState<FinderMode>("vehicle");
 
   const [draft, setDraft] = useState<SelectedVehicle>(vehicle ?? EMPTY);
 
@@ -82,9 +96,7 @@ export function VehicleSelector() {
     return () => { cancelled = true; };
   }, [make, model]);
 
-  // Stable references so <Select> (wrapped in React.memo) only re-renders
-  // its option list when the underlying data actually changes, not on
-  // every keystroke/render of this parent.
+  // Stable references so the memoised <Select> skips unrelated re-renders.
   const makeOptions = useMemo(
     () => makes.map((m) => ({ value: m, label: m })),
     [makes],
@@ -124,7 +136,7 @@ export function VehicleSelector() {
     }
   }
 
-function handleFindParts() {
+  function handleFindParts() {
     const params = new URLSearchParams();
     if (draft.make) {
       params.set("make", draft.make);
@@ -139,63 +151,62 @@ function handleFindParts() {
   return (
     <section
       id="vehicle-selector"
-      className="relative z-20 -mt-16 mx-4 rounded-2xl border border-border bg-bg-2/95 px-5 py-7 shadow-[0_20px_60px_rgba(0,0,0,0.4)] backdrop-blur-md sm:mx-8 sm:px-8 sm:py-8 lg:mx-16"
+      aria-label="Find your part"
+      className={cn("relative z-20", !embedded && "mx-auto -mt-28 max-w-site px-4 sm:px-6 lg:px-8")}
     >
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-5 flex items-center gap-2">
-          <CarFront className="h-5 w-5 text-accent" />
-          <h2 className="text-sm font-bold uppercase tracking-wider text-fg">Select Your Vehicle</h2>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Make</label>
-            <Select
-              value={make}
-              onValueChange={handleMakeChange}
-              placeholder="Select Make"
-              options={makeOptions}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Model</label>
-            <Select
-              value={model}
-              onValueChange={handleModelChange}
-              placeholder="Select Model"
-              disabled={!make}
-              options={modelOptions}
-            />
-          </div>
-
-          <div className="col-span-2 space-y-1.5 lg:col-span-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Model Code</label>
-            <Select
-              value={model_code}
-              onValueChange={handleModelCodeChange}
-              placeholder="Select Code"
-              disabled={!model}
-              options={modelCodeOptions}
-            />
-          </div>
-
-          <div className="col-span-2 space-y-1.5 lg:col-span-1">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Year</label>
-            <Input
-              type="number"
-              min="1900"
-              max="2100"
-              value={year_from}
-              onChange={(e) => update({ year_from: e.target.value })}
-              placeholder="e.g. 2015"
-            />
-          </div>
-
-          <Button size="md" className="col-span-2 gap-2 lg:col-span-1" onClick={handleFindParts}>
-            <Search className="h-4 w-4" />
-            Find Parts
-          </Button>
+      <div className="overflow-hidden rounded-lg bg-bg shadow-card">
+        <Tabs options={FINDER_TABS} value={mode} onValueChange={(v) => setMode(v as FinderMode)} className="border-l-0" />
+        <div className="p-5 sm:p-6">
+          {mode === "vehicle" ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
+              <label className={FIELD_CLASS}>
+                <span className={LABEL_CLASS}>Make</span>
+                <Select value={make} onValueChange={handleMakeChange} placeholder="Select make" options={makeOptions} />
+              </label>
+              <label className={FIELD_CLASS}>
+                <span className={LABEL_CLASS}>Model</span>
+                <Select value={model} onValueChange={handleModelChange} placeholder="Select model" disabled={!make} options={modelOptions} />
+              </label>
+              <label className={FIELD_CLASS}>
+                <span className={LABEL_CLASS}>Model code</span>
+                <Select
+                  value={model_code}
+                  onValueChange={handleModelCodeChange}
+                  placeholder="Select code"
+                  disabled={!model}
+                  options={modelCodeOptions}
+                />
+              </label>
+              <label className={FIELD_CLASS}>
+                <span className={LABEL_CLASS}>Year</span>
+                <Input
+                  type="number"
+                  min="1900"
+                  max="2100"
+                  value={year_from}
+                  onChange={(e) => update({ year_from: e.target.value })}
+                  placeholder="e.g. 2018"
+                  className="py-2.5"
+                />
+              </label>
+              <Button className="h-12 sm:col-span-2 lg:col-span-1" onClick={handleFindParts}>
+                <Search className="h-5 w-5" />
+                Find Parts
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <span className={LABEL_CLASS}>Part name, part number or vehicle</span>
+              <HeaderSearchBar className="w-full" />
+            </div>
+          )}
+          <p className="mt-4 text-sm text-fg-muted">
+            Not sure what fits? Call{" "}
+            <a href={`tel:${SUPPORT_PHONE}`} className="font-semibold text-fg hover:text-accent">
+              {SUPPORT_PHONE_DISPLAY}
+            </a>{" "}
+            and we'll confirm the right part before you order.
+          </p>
         </div>
       </div>
     </section>

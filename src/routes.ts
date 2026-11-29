@@ -20,6 +20,8 @@ export default [
     route("cart", "pages/Cart.tsx"),
     route("returns-policy", "pages/ReturnsPolicy.tsx"),
     route("shipping-policy", "pages/ShippingPolicy.tsx"),
+    route("about", "pages/About.tsx"),
+    route("contact", "pages/Contact.tsx"),
     route("checkout", "pages/checkout/Shipping.tsx"),
     route("checkout/payment", "pages/checkout/Payment.tsx"),
     route("checkout/confirmation", "pages/checkout/Confirmation.tsx"),

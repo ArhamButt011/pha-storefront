@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigation } from "react-router-dom";
+import { redirect, useLocation, useParams, useNavigation } from "react-router-dom";
 import type { Route } from "./+types/ProductsListing";
-import { Breadcrumb } from "@/components/common/Breadcrumb";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
+import { getCategoryImage } from "@/lib/categoryImages";
 import { ActiveFilters } from "@/components/products/ActiveFilters";
 import { FilterSidebar, type FacetOption } from "@/components/products/FilterSidebar";
 import { ResultsHeader } from "@/components/products/ResultsHeader";
@@ -14,6 +16,8 @@ import { getCategory, getCategories } from "@/lib/api/categories";
 import { getProducts } from "@/lib/api/product";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
 import { buildMeta, getOrigin } from "@/lib/seo";
+import { redirectOrNotFound } from "@/lib/redirects";
+import { ApiError } from "@/lib/api/client";
 import {
   SHOP_FILTER_PARAMS,
   DEFAULT_SORT,
@@ -23,6 +27,12 @@ import {
 } from "@/constants/shopFilters";
 
 const PAGE_SIZE = 9;
+
+// Query params that don't change what a listing is about; the rest noindex.
+const LISTING_INDEXABLE_PARAMS = new Set<string>([SHOP_FILTER_PARAMS.page, SHOP_FILTER_PARAMS.categories]);
+
+// Category routes use Mongo ids; anything else is treated as a slug.
+const OBJECT_ID = /^[a-f\d]{24}$/i;
 
 // UI sort to API sort; "newest" and "rating" have no API sort, so default.
 function mapSortToApiParam(sort: string): string | undefined {
@@ -62,6 +72,19 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const year_from = sp.get("year_from") || undefined;
 
   const origin = getOrigin(request);
+
+  // Old and shared links use /shop/<slug>; send them to the id route.
+  if (params.categoryId && !OBJECT_ID.test(params.categoryId)) {
+    const match = await getCategories({ slugs: params.categoryId, limit: 1 })
+      .then((res) => res.data.items[0])
+      .catch(() => undefined);
+    if (match) {
+      sp.delete(P.categories);
+      const qs = sp.toString();
+      throw redirect(`/shop/${match._id}${qs ? `?${qs}` : ""}`, 301);
+    }
+    return redirectOrNotFound(request);
+  }
 
   // Facet counts follow the other filters but never `categories` itself.
   const sharedFilterParams = {
@@ -106,6 +129,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       error: null as string | null,
     };
   } catch (err) {
+    // An unknown category is a real 404, not a 200 "failed to load" page.
+    if (err instanceof ApiError && err.status === 404) return redirectOrNotFound(request);
     console.error(err);
     return {
       category: null,
@@ -119,16 +144,22 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 }
 
-export function meta({ data, matches, params }: Route.MetaArgs) {
+export function meta({ data, matches, params, location }: Route.MetaArgs) {
   if (!data) return [];
   const { category } = data;
+  const sp = new URLSearchParams(location.search);
+  const page = Number(sp.get(SHOP_FILTER_PARAMS.page) ?? "1") || 1;
+  // Search, filter and sort views duplicate the category, so keep them out.
+  const filtered = [...sp.keys()].some((k) => !LISTING_INDEXABLE_PARAMS.has(k));
+  const basePath = params.categoryId ? `/shop/${params.categoryId}` : "/shop";
   return buildMeta(matches, {
     title: category ? category.name : "Shop All Parts",
     description: category
-      ? category.description || `Browse our full range of ${category.name.toLowerCase()} parts for your vehicle.`
-      : "Browse our full range of performance parts for your vehicle.",
-    path: params.categoryId ? `/shop/${params.categoryId}` : "/shop",
-    seo: category?.seo,
+      ? category.description || `Shop ${category.name.toLowerCase()} online: genuine and aftermarket parts delivered Australia-wide from Melbourne.`
+      : "Genuine and aftermarket car parts for every major make, shipped Australia-wide from Melbourne.",
+    // Page 2+ is its own canonical so crawlers index the products on it.
+    path: page > 1 ? `${basePath}?${SHOP_FILTER_PARAMS.page}=${page}` : basePath,
+    seo: filtered || data.error ? { ...category?.seo, noindex: true } : category?.seo,
     pageKey: category ? undefined : "shop",
   });
 }
@@ -136,6 +167,14 @@ export function meta({ data, matches, params }: Route.MetaArgs) {
 export default function ProductsListing({ loaderData }: Route.ComponentProps) {
   const { categoryId } = useParams();
   const filters = useShopFilters(categoryId);
+  const { search } = useLocation();
+  const pageHref = (page: number) => {
+    const next = new URLSearchParams(search);
+    if (page > 1) next.set(SHOP_FILTER_PARAMS.page, String(page));
+    else next.delete(SHOP_FILTER_PARAMS.page);
+    const qs = next.toString();
+    return qs ? `?${qs}` : ".";
+  };
   const { vehicle } = useVehicle();
   const navigation = useNavigation();
   // A navigation here is a filter or page change re-running the loader.
@@ -186,66 +225,70 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
     ? `Showing parts matching "${filters.search}"${category ? ` in ${category.name}` : ""}.`
     : category
     ? `Browse our full range of ${category.name.toLowerCase()} parts for your vehicle.`
-    : "Browse our full range of performance parts for your vehicle.";
+    : "Genuine and aftermarket car parts for every major make, shipped Australia-wide from Melbourne.";
   const breadcrumbItems = category
-    ? [{ label: "Home", href: "/" }, { label: "Categories", href: "/categories" }, { label: category.name }]
-    : [{ label: "Home", href: "/" }, { label: filters.search ? "Search Results" : "All Parts" }];
+    ? [{ label: "Categories", href: "/categories" }, { label: category.name }]
+    : [{ label: filters.search ? "Search Results" : "All Parts" }];
 
   const vehicleLabel = vehicle?.make
     ? [vehicle.make, vehicle.model, vehicle.model_code].filter(Boolean).join(" ")
     : undefined;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-8 lg:pt-28 pt-20 sm:px-6 lg:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <Breadcrumb items={breadcrumbItems} />
-        <ActiveFilters filters={filters} categories={partTypes} vehicle={vehicle} onClearPrice={clearPrice} />
-      </div>
+    <>
+      <PageBanner
+        title={title}
+        description={description}
+        breadcrumbs={breadcrumbItems}
+        image={category ? getCategoryImage(category.slug, 0) : PAGE_BANNER_IMAGES.shop}
+      />
 
-      <div className="mb-8">
-        <h1 className="font-display text-3xl font-black tracking-wide text-fg sm:text-4xl">{title}</h1>
-        <p className="mt-2 max-w-2xl text-fg-muted">{description}</p>
-      </div>
+      <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
+          <FilterSidebar
+            partTypes={partTypes}
+            selectedPartTypeIds={filters.categoryIds}
+            onTogglePartType={filters.toggleCategory}
+            priceMin={priceMinInput}
+            priceMax={priceMaxInput}
+            onPriceMinChange={setPriceMinInput}
+            onPriceMaxChange={setPriceMaxInput}
+            stock={filters.stock}
+            onStockChange={filters.setStock}
+            onClearAll={clearAll}
+            vehicleFitmentLabel={vehicleLabel}
+          />
 
-      <div className="flex flex-col gap-8 lg:flex-row">
-        <FilterSidebar
-          partTypes={partTypes}
-          selectedPartTypeIds={filters.categoryIds}
-          onTogglePartType={filters.toggleCategory}
-          priceMin={priceMinInput}
-          priceMax={priceMaxInput}
-          onPriceMinChange={setPriceMinInput}
-          onPriceMaxChange={setPriceMaxInput}
-          stock={filters.stock}
-          onStockChange={filters.setStock}
-          onClearAll={clearAll}
-          vehicleFitmentLabel={vehicleLabel}
-        />
+          <div className="min-w-0 flex-1">
+            <ResultsHeader count={total} sort={filters.sort} onSortChange={filters.setSort} />
+            <ActiveFilters
+              filters={filters}
+              categories={partTypes}
+              vehicle={vehicle}
+              onClearPrice={clearPrice}
+              className="-mt-2 mb-8"
+            />
 
-        <div className="min-w-0 flex-1">
-          <ResultsHeader count={total} sort={filters.sort} onSortChange={filters.setSort} />
+            {loading ? (
+              <ProductGridSkeleton count={PAGE_SIZE} />
+            ) : loaderData.error ? (
+              <div className="rounded-lg bg-bg-2 px-6 py-16 text-center text-fg-muted">{loaderData.error}</div>
+            ) : categoryProducts.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {categoryProducts.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-lg bg-bg-2 px-6 py-16 text-center text-fg-muted">
+                No parts match your current filters.
+              </div>
+            )}
 
-          {loading ? (
-            <ProductGridSkeleton count={PAGE_SIZE} />
-          ) : loaderData.error ? (
-            <div className="rounded-2xl border border-border bg-bg-2 px-6 py-16 text-center text-fg-muted">
-              {loaderData.error}
-            </div>
-          ) : categoryProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {categoryProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-border bg-bg-2 px-6 py-16 text-center text-fg-muted">
-              No parts match your current filters.
-            </div>
-          )}
-
-          <Pagination page={filters.page} totalPages={totalPages} onPageChange={filters.setPage} className="mt-10" />
+            <Pagination page={filters.page} totalPages={totalPages} onPageChange={filters.setPage} getHref={pageHref} className="mt-12" />
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
