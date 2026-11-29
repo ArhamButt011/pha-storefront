@@ -1,18 +1,6 @@
-import type { Stripe } from "@stripe/stripe-js";
+import type { Appearance, Stripe } from "@stripe/stripe-js";
 
-// BYOK — this store's own Stripe publishable key comes back from the
-// create-intent response (see stripe.payment.service.js on the backend)
-// rather than a build-time env var, so it can never drift out of sync with
-// whatever key was actually saved in the dashboard's Settings → Payment
-// Account. Cached per key so re-renders don't re-init the Stripe.js script.
-//
-// Dynamic-imports @stripe/stripe-js itself (not just the loadStripe() call)
-// rather than a static top-level import — loadStripe() injects a <script>
-// into `document`, so nothing Stripe-related may ever execute during SSR.
-// This is only ever called client-side, once the publishable key comes back
-// from createPaymentIntent (see Payment.tsx), so that's already guaranteed
-// in practice, but the dynamic import means even importing this module is
-// harmless if it's ever pulled into a server-rendered code path.
+// Per-store key from create-intent; dynamic import keeps Stripe out of SSR.
 const stripeInstances = new Map<string, Promise<Stripe | null>>();
 
 export function getStripe(publishableKey: string) {
@@ -23,4 +11,34 @@ export function getStripe(publishableKey: string) {
     );
   }
   return stripeInstances.get(publishableKey)!;
+}
+
+// Stripe's iframe can't read our CSS variables, so resolve them to colours.
+function token(name: string, fallback: string) {
+  if (typeof document === "undefined") return fallback;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+  return value ? `hsl(${value})` : fallback;
+}
+
+/** Payment Element theme matching the storefront's tokens and fonts. */
+export function stripeAppearance(): Appearance {
+  return {
+    theme: "stripe",
+    variables: {
+      colorPrimary: token("accent", "#c4951c"),
+      colorText: token("fg", "#080808"),
+      colorTextSecondary: token("fg-muted", "#4c4c4c"),
+      colorBackground: token("bg", "#ffffff"),
+      colorDanger: token("danger", "#e02424"),
+      fontFamily: "Roboto, system-ui, sans-serif",
+      borderRadius: "6px",
+      spacingUnit: "4px",
+    },
+    rules: {
+      ".AccordionItem": { borderColor: token("border", "#e2ded3"), boxShadow: "none" },
+      ".AccordionItem--selected": { borderColor: token("accent", "#c4951c") },
+      ".Input": { boxShadow: "none" },
+      ".Input:focus": { borderColor: token("accent", "#c4951c") },
+    },
+  };
 }
