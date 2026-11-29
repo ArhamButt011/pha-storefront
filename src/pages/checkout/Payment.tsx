@@ -8,7 +8,7 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import type { StripeElementsOptions } from "@stripe/stripe-js";
+import type { StripeElementsOptions, StripePaymentElementOptions } from "@stripe/stripe-js";
 // import { CheckoutHeader } from "@/components/checkout/CheckoutHeader";
 import { PageBanner } from "@/components/common/PageBanner";
 import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
@@ -19,12 +19,17 @@ import { PaymentOrderHeader } from "@/components/checkout/payment/PaymentOrderHe
 import { Button } from "@/components/ui/button";
 import { createPaymentIntent } from "@/lib/api/payments";
 import { getOrder, type ApiOrder } from "@/lib/api/orders";
-import { getStripe } from "@/lib/stripe";
+import { getStripe, stripeAppearance } from "@/lib/stripe";
 import { formatTransactionValue } from "@/lib/analytics";
 import { guestOrderQuery, saveGuestToken } from "@/lib/guestOrderAccess";
 import { useGuestOrderRef } from "@/hooks/useGuestOrderRef";
 import { setOrder } from "@/store/checkoutSlice";
 import type { AppDispatch, RootState } from "@/store/store";
+
+// Each method its own row, so Link never hides the others behind a code.
+const PAYMENT_ELEMENT_OPTIONS: StripePaymentElementOptions = {
+  layout: { type: "accordion", defaultCollapsed: false, radios: "always", spacedAccordionItems: true },
+};
 
 function PaymentForm({
   orderId,
@@ -74,7 +79,7 @@ function PaymentForm({
   return (
     <form onSubmit={handleSubmit}>
       <CheckoutPanel icon={CreditCard} title="Payment">
-        <PaymentElement />
+        <PaymentElement options={PAYMENT_ELEMENT_OPTIONS} />
 
         {cardError && (
           <p role="alert" className="mt-4 rounded-sm border-l-4 border-danger bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
@@ -177,7 +182,7 @@ export function CheckoutPayment() {
   if (!orderId || !guestToken) return null;
 
   const options: StripeElementsOptions | undefined = clientSecret
-    ? { clientSecret, appearance: { theme: "stripe" } }
+    ? { clientSecret, appearance: stripeAppearance() }
     : undefined;
 
   return (
