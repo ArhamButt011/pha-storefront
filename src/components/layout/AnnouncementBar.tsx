@@ -16,14 +16,14 @@ export function AnnouncementBar({ announcement, onDismiss }: AnnouncementBarProp
   const Icon = icon === "none" ? null : ANNOUNCEMENT_ICONS[icon];
   const custom = theme === "custom" ? { backgroundColor: bg_color, color: text_color } : undefined;
   const className =
-    "group flex h-full flex-1 items-center justify-center gap-2.5 overflow-hidden px-10 text-center text-xs font-semibold tracking-wide sm:text-sm";
+    "group flex h-full flex-1 items-center justify-center gap-2.5 overflow-hidden px-10 text-center font-display text-sm font-semibold tracking-wide sm:text-base";
   const content = (
     <>
       <span className="pointer-events-none absolute inset-y-0 left-0 w-1/4 animate-sheen bg-gradient-to-r from-transparent via-on-media/25 to-transparent" />
       {Icon && <Icon className="hidden h-3.5 w-3.5 shrink-0 sm:block" />}
       <span className="relative truncate">{message}</span>
       {link_url && (
-        <span className="relative hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ring-1 ring-current/40 ring-inset transition group-hover:ring-current sm:inline-flex">
+        <span className="relative hidden shrink-0 items-center gap-1 rounded-sm px-2.5 py-0.5 text-xs font-bold uppercase ring-1 ring-current/40 ring-inset transition group-hover:ring-current sm:inline-flex">
           {link_label || "Shop now"}
           <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
         </span>

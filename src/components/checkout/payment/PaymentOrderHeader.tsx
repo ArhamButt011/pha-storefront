@@ -1,3 +1,4 @@
+import { MapPin } from "lucide-react";
 import { PICKUP_LOCATION } from "@/constants/checkout";
 import type { DeliveryMethod } from "@/types/checkout";
 import type { OrderAddressPayload } from "@/lib/api/orders";
@@ -9,10 +10,7 @@ interface PaymentOrderHeaderProps {
   shippingAddress: OrderAddressPayload | null;
 }
 
-// Centered identity block shown above the Stripe payment form — lets someone
-// arriving cold from an admin-generated payment link (no prior session,
-// nothing in Redux) immediately confirm "yes, this is my order" before
-// entering card details.
+// Lets a shopper arriving cold from a payment link confirm it's their order.
 export function PaymentOrderHeader({
   customerName,
   orderNumber,
@@ -27,10 +25,20 @@ export function PaymentOrderHeader({
         : null;
 
   return (
-    <div className="mb-8 text-center">
-      <h1 className="font-display text-2xl font-black tracking-wide text-fg sm:text-3xl">{customerName}</h1>
-      <p className="mt-2 text-sm font-semibold text-fg-muted">Order #{orderNumber}</p>
-      {locationLine && <p className="mt-1 text-sm text-fg-muted">{locationLine}</p>}
+    <div className="flex flex-wrap items-start justify-between gap-4 rounded-lg bg-ink p-6 text-ink-fg sm:p-8">
+      <div className="min-w-0">
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-accent">Paying for</p>
+        <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">{customerName}</h2>
+        {locationLine && (
+          <p className="mt-2 flex items-start gap-2 text-sm text-ink-muted">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            {locationLine}
+          </p>
+        )}
+      </div>
+      <span className="rounded-sm bg-accent px-3 py-1.5 font-display text-sm font-bold uppercase tracking-wide text-accent-fg">
+        Order #{orderNumber}
+      </span>
     </div>
   );
 }

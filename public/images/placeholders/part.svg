@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Photo coming soon">
+  <rect width="600" height="600" fill="#f5f4ee"/>
+  <g fill="none" stroke="#c4951b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" transform="translate(300 255)">
+    <circle r="78"/>
+    <circle r="26"/>
+    <path d="M0-78v36M0 42v36M-78 0h36M42 0h36M-55-55l25 25M30 30l25 25M-55 55l25-25M30-30l25-25"/>
+  </g>
+  <text x="300" y="420" text-anchor="middle" font-family="Barlow, Arial, sans-serif" font-size="34" font-weight="700" fill="#080808">PHOTO COMING SOON</text>
+  <text x="300" y="462" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="22" fill="#4c4c4c">Genuine part · Parts Hub Australia</text>
+</svg>

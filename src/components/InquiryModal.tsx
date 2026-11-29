@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Send, CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Send } from "lucide-react";
+import { Eyebrow } from "@/components/common/Eyebrow";
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { FormLabel } from "@/components/ui/form-label";
 
 interface Props {
   open: boolean;
@@ -71,49 +73,44 @@ export function InquiryModal({ open, onOpenChange }: Props) {
 
   return (
     <Modal open={open} onOpenChange={handleClose}>
-      <ModalContent className="max-w-md">
+      <ModalContent className="max-w-xl">
         {sent ? (
           <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-ok/15">
-              <CheckCircle2 className="h-8 w-8 text-ok" />
-            </div>
-            <div>
-              <h3 className="font-display text-xl font-bold text-fg">Inquiry Sent!</h3>
-              <p className="mt-2 text-sm text-fg-muted">
-                Thanks, we'll get back to you within 1 business day.
-              </p>
-            </div>
-            <Button onClick={() => handleClose(false)} className="mt-2">
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-ink text-ok">
+              <CheckCircle2 className="h-9 w-9" />
+            </span>
+            <ModalTitle>Enquiry sent</ModalTitle>
+            <ModalDescription>Thanks, our team will get back to you as soon as possible.</ModalDescription>
+            <Button size="sm" onClick={() => handleClose(false)} className="mt-2">
               Close
             </Button>
           </div>
         ) : (
           <>
             <ModalHeader>
-              <ModalTitle>Send an Inquiry</ModalTitle>
-              <ModalDescription>
-                Fill in the form and our team will get back to you within 1 business day.
-              </ModalDescription>
+              <Eyebrow>Get in touch</Eyebrow>
+              <ModalTitle>Send an enquiry</ModalTitle>
+              <ModalDescription>Share your vehicle details or part number and we&apos;ll help you find the right product.</ModalDescription>
             </ModalHeader>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                    Name <span className="text-accent">*</span>
-                  </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <FormLabel htmlFor="inquiry-name" required>
+                    Name
+                  </FormLabel>
                   <Input
+                    id="inquiry-name"
                     placeholder="Your name"
                     value={form.name}
                     onChange={(e) => handleChange("name", e.target.value)}
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                    Phone
-                  </label>
+                <div className="space-y-2">
+                  <FormLabel htmlFor="inquiry-phone">Phone</FormLabel>
                   <Input
+                    id="inquiry-phone"
                     placeholder="(03) XXXX XXXX"
                     value={form.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
@@ -121,11 +118,12 @@ export function InquiryModal({ open, onOpenChange }: Props) {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                  Email <span className="text-accent">*</span>
-                </label>
+              <div className="space-y-2">
+                <FormLabel htmlFor="inquiry-email" required>
+                  Email
+                </FormLabel>
                 <Input
+                  id="inquiry-email"
                   type="email"
                   placeholder="you@example.com"
                   value={form.email}
@@ -134,10 +132,8 @@ export function InquiryModal({ open, onOpenChange }: Props) {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                  Subject <span className="text-accent">*</span>
-                </label>
+              <div className="space-y-2">
+                <FormLabel required>Subject</FormLabel>
                 <Select
                   value={form.subject}
                   onValueChange={(v) => handleChange("subject", v)}
@@ -146,11 +142,12 @@ export function InquiryModal({ open, onOpenChange }: Props) {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                  Message <span className="text-accent">*</span>
-                </label>
+              <div className="space-y-2">
+                <FormLabel htmlFor="inquiry-message" required>
+                  Message
+                </FormLabel>
                 <Textarea
+                  id="inquiry-message"
                   placeholder="Tell us what you need…"
                   value={form.message}
                   onChange={(e) => handleChange("message", e.target.value)}
@@ -159,11 +156,9 @@ export function InquiryModal({ open, onOpenChange }: Props) {
                 />
               </div>
 
-              {error && (
-                <p className="text-sm text-danger">{error}</p>
-              )}
+              {error && <p className="text-sm text-danger">{error}</p>}
 
-              <Button type="submit" className="w-full gap-2" disabled={loading}>
+              <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? (
                   <>
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-accent-fg/30 border-t-accent-fg" />
@@ -172,7 +167,7 @@ export function InquiryModal({ open, onOpenChange }: Props) {
                 ) : (
                   <>
                     <Send className="h-4 w-4" />
-                    Send Inquiry
+                    Send enquiry
                   </>
                 )}
               </Button>

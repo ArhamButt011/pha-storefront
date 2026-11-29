@@ -6,6 +6,7 @@ import { Select, type SelectOption } from "@/components/ui/select";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormLabel } from "@/components/ui/form-label";
 import { getCategories } from "@/lib/api/categories";
 import { LiveSearchResults, type ProductSuggestion } from "./LiveSearchResults";
 import {
@@ -25,10 +26,7 @@ import { VEHICLE_PARAM_KEYS } from "@/context/VehicleContext";
 import { useShopFilters } from "@/hooks/useShopFilters";
 import type { ApiCategory } from "@/types/category";
 
-// Static option lists live at module scope (not re-created per render/keystroke).
-// No "" entry — an empty value falls through to the native placeholder (muted
-// text), same as Category, instead of rendering as a real selected option in
-// full-strength text color.
+// No "" option: an empty value shows the muted placeholder instead.
 const CONDITION_OPTIONS: SelectOption[] = Object.entries(CONDITION_LABELS).map(([value, label]) => ({
   value,
   label,
@@ -69,10 +67,7 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
   const [models, setModels] = useState<string[]>([]);
   const [modelCodes, setModelCodes] = useState<string[]>([]);
 
-  // Re-seed every field from the URL whenever the modal (re)opens, so it
-  // always reflects whatever filters are currently applied — editable from
-  // there, not reset to blank — rather than from component-local state that
-  // only ever existed inside this one mounted instance.
+  // Re-seed from the URL on open so it shows the filters currently applied.
   useEffect(() => {
     if (!open) return;
     setSearch(searchParams.get(SHOP_FILTER_PARAMS.search) ?? "");
@@ -131,9 +126,7 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
     return () => { cancelled = true; };
   }, [make, model]);
 
-  // Stable option references so the (React.memo'd) <Select> only re-renders
-  // when the underlying data actually changes, not on every keystroke in
-  // unrelated fields (e.g. typing in Search shouldn't re-render every Select).
+  // Stable options so the memoised Select skips re-renders on unrelated input.
   const categoryOptions = useMemo(
     () => categories.map((c) => ({ value: c._id, label: c.name })),
     [categories],
@@ -174,9 +167,7 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
     [make, model],
   );
 
-  // Clears the form AND applies immediately (unlike Search, which only takes
-  // effect on submit) — otherwise the shop page's title/categories/etc. stay
-  // showing the old filters until Search is pressed again with nothing set.
+  // Applies at once, else /shop keeps showing the old filters until submit.
   const handleClearAll = useCallback(() => {
     setSearch("");
     setCategoryIds([]);
@@ -193,8 +184,7 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
   const handleSubmit = useCallback(() => {
     const params = new URLSearchParams();
     if (search.trim()) params.set(SHOP_FILTER_PARAMS.search, search.trim());
-    // Repeated params (one per selected category) — matches how the shop
-    // page's own Part Type checkboxes already encode a multi-value filter.
+    // One param per category, as the shop's Part Type checkboxes encode it.
     categoryIds.forEach((id) => params.append(SHOP_FILTER_PARAMS.categories, id));
     if (condition) params.set(SHOP_FILTER_PARAMS.condition, condition);
     if (authenticity) params.set(SHOP_FILTER_PARAMS.authenticity, authenticity);
@@ -259,8 +249,8 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
         </ModalHeader>
 
         <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Search</label>
+          <div className="space-y-2">
+            <FormLabel>Search</FormLabel>
             <Input
               autoFocus
               value={search}
@@ -272,8 +262,8 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Category</label>
+            <div className="space-y-2">
+              <FormLabel>Category</FormLabel>
               <MultiSelect
                 value={categoryIds}
                 onValueChange={setCategoryIds}
@@ -281,8 +271,8 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
                 options={categoryOptions}
               />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Condition</label>
+            <div className="space-y-2">
+              <FormLabel>Condition</FormLabel>
               <Select
                 value={condition}
                 onValueChange={(v) => setCondition(v as ConditionFilterValue | "")}
@@ -292,8 +282,8 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
                 isClearable
               />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Authenticity</label>
+            <div className="space-y-2">
+              <FormLabel>Authenticity</FormLabel>
               <Select
                 value={authenticity}
                 onValueChange={(v) => setAuthenticity(v as AuthenticityFilterValue | "")}
@@ -306,22 +296,18 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                Manufacturer Part Number (MPN)
-              </label>
+            <div className="space-y-2">
+              <FormLabel>Manufacturer Part Number (MPN)</FormLabel>
               <Input value={mpn} onChange={(e) => setMpn(e.target.value)} placeholder="e.g. LR052388" />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
-                Stock Number (SKU)
-              </label>
+            <div className="space-y-2">
+              <FormLabel>Stock Number (SKU)</FormLabel>
               <Input value={sku} onChange={(e) => setSku(e.target.value)} placeholder="e.g. PHA-000016" />
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Price Range (A$)</label>
+          <div className="space-y-2">
+            <FormLabel>Price Range (A$)</FormLabel>
             <div className="flex items-center gap-2">
               <Input
                 type="number"
@@ -342,7 +328,7 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
           </div>
 
           <div className="border-t border-border pt-5">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-fg-muted">Vehicle Fitment</p>
+            <p className="mb-3 font-display text-sm font-bold tracking-wide text-fg uppercase">Vehicle Fitment</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Select
                 value={make}
@@ -380,14 +366,10 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
         </div>
 
         <div className="mt-7 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={handleClearAll}
-            className="text-xs font-semibold text-accent hover:underline"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={handleClearAll}>
             Clear All
-          </button>
-          <Button size="lg" className="gap-2" onClick={handleSubmit}>
+          </Button>
+          <Button onClick={handleSubmit}>
             <Search className="h-4 w-4" />
             Search
           </Button>

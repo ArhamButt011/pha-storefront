@@ -14,13 +14,15 @@ export function ProductTabs({ product }: { product: Product }) {
       <PartIdentifiers product={product} />
 
       {(note || (features && features.length > 0)) && (
-        <div className="mt-12">
-          {note && <p className="text-sm leading-relaxed text-fg-muted">{note}</p>}
+        <div className="mt-14">
+          {note && <p className="leading-relaxed text-fg-muted">{note}</p>}
           {features && features.length > 0 && (
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {features.map((f) => (
-                <li key={f} className="flex items-start gap-2 text-sm text-fg-muted">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <li key={f} className="flex items-start gap-3 text-fg-muted">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-fg">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
                   {f}
                 </li>
               ))}

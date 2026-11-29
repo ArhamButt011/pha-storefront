@@ -14,7 +14,7 @@ const BRAND_NAMES: Record<PaymentBrand, string> = {
   zip: "Zip Pay",
 };
 
-/** Official full-colour badge (activemerchant/payment_icons, MIT) from public/. */
+/** Official badge (activemerchant/payment_icons, MIT) from public/. */
 export function PaymentBrandLogo({ brand, className }: PaymentBrandLogoProps) {
   return (
     <img

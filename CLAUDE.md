@@ -18,24 +18,32 @@ from those components — check there too for page-section-shaped reuse.
 ## Use the app's own design tokens, not arbitrary Tailwind values
 
 - **Colors** are CSS vars defined in `src/index.css` (`@theme` block +
-  `:root`/`.dark`): `bg`, `bg-2`, `bg-3`, `fg`, `fg-muted`, `accent`,
-  `accent-fg`, `border`, `ring`, `danger`, `danger-fg`, `ok`, `ok-fg` —
-  used via Tailwind classes like `bg-bg`, `text-fg`, `text-fg-muted`,
-  `bg-accent`, `border-border`, `text-danger`, etc. Both light and dark
-  values are already defined per token — don't hardcode a hex color or an
-  arbitrary Tailwind palette color (`text-gray-500`, `bg-orange-600`, ...)
-  when a token already covers it, and don't hand-roll a dark-mode variant
-  that a token would give you for free.
-- **Typography**: two font families only — `font-sans` (Inter, body/UI
-  text) and `font-display` (Orbitron, used for headings/brand-forward
-  copy — see the `.font-display` utility and how it's applied around the
-  codebase). There is no separate custom type-scale beyond Tailwind's own
-  `text-*` size utilities — use those directly rather than inventing new
-  font-size values.
+  `:root`): `bg`, `bg-2` (warm section background), `bg-3`, `fg`,
+  `fg-muted`, `accent`, `accent-fg`, `border`, `ring`, `danger`,
+  `danger-fg`, `ok`, `ok-fg`, plus the dark "ink" surfaces used by the
+  header, footer, CTA bands and feature cards: `ink`, `ink-2`, `ink-3`,
+  `ink-fg`, `ink-muted`, `ink-border`. Use them via Tailwind classes like
+  `bg-bg`, `text-fg`, `bg-ink`, `text-ink-muted`, `bg-accent`. The site is
+  light-only: no `.dark` theme and no `dark:` variants. Don't hardcode a
+  hex color or an arbitrary Tailwind palette color (`text-gray-500`,
+  `bg-orange-600`, ...) when a token already covers it.
+- **Typography**: two font families only — `font-sans` (Roboto, body/UI
+  text) and `font-display` (Barlow, for headings, labels, buttons and
+  prices; headings use `font-bold`). There is no separate custom
+  type-scale beyond Tailwind's own `text-*` size utilities — use those
+  directly rather than inventing new font-size values.
+- **Page building blocks** live in `src/components/common/`: `PageBanner`
+  (dark title + breadcrumb banner that opens every inner page),
+  `SectionHeading` / `Eyebrow` (accent eyebrow + display title),
+  `FeatureCard`, `ProcessStep`, `SliderDots`, `PhoneLink`, `BrandLogo`.
+  `Button` variants `primary` / `dark` render the square notched
+  "ticket" button; use those rather than styling a new CTA.
 - Reuse the existing motion/utility classes already defined in
   `src/index.css` where they fit (`.reveal`/`.stagger` for scroll-reveal,
   `.float`/`.float-delay`, `.glow-orange`, `.shine`, `.pulse-ring`,
-  `.scrollbar-hide`) instead of writing new bespoke animation CSS for the
+  `.scrollbar-hide`, `.btn-notch`, `.slant-panel`, `.wedge-right`,
+  `.dot-grid`, `.tread`, `.hexagon`). Sections use `max-w-site` as their
+  container width. instead of writing new bespoke animation CSS for the
   same effect.
 
 ## A new component gets its own file, in the relevant feature folder

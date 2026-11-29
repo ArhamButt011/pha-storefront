@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X, ShoppingCart } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import { Menu, Search, ShoppingCart, X } from "lucide-react";
+import { BrandLogo } from "@/components/common/BrandLogo";
+import { PhoneLink } from "@/components/common/PhoneLink";
 import { CartLink } from "@/components/layout/CartLink";
-import { Button } from "@/components/ui/button";
+import { HeaderSearchPanel } from "@/components/layout/HeaderSearchPanel";
 import { NavLinkItem } from "@/components/layout/NavLinkItem";
 import { HeaderSearchBar } from "@/components/search/HeaderSearchBar";
-import { useCart } from "@/hooks/useCart";
+import { Button } from "@/components/ui/button";
+import { useInquiryModal } from "@/context/InquiryModalContext";
 import { useVehicle } from "@/context/VehicleContext";
+import { useCart } from "@/hooks/useCart";
 import { BLOG_PATH } from "@/constants/seo";
+import { cn } from "@/utils/cn";
 
 interface Props {
-  onInquiry: () => void;
   // Sits below the fixed AnnouncementBar (h-9) when one is showing.
   offsetForAnnouncement?: boolean;
 }
@@ -18,16 +22,23 @@ interface Props {
 const NAV_LINKS = [
   { label: "Shop by Category", href: "/categories" },
   { label: "Shop", href: "/shop" },
-  // { label: "Popular Bundles", href: "/bundles" },
   { label: "Blog", href: BLOG_PATH },
-  { label: "About Us", href: "/#about" },
+  { label: "About Us", href: "/about" },
 ];
 
-export function Navbar({ onInquiry, offsetForAnnouncement = false }: Props) {
+// The drawer also reaches Contact, which the slim desktop bar leaves out.
+const MOBILE_LINKS = [...NAV_LINKS, { label: "Contact Us", href: "/contact" }, { label: "Cart", href: "/cart" }];
+
+const ICON_BUTTON = "flex h-11 w-11 items-center justify-center text-ink-fg transition-colors hover:text-accent";
+
+export function Navbar({ offsetForAnnouncement = false }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { totalItems: cartCount } = useCart();
   const { setVehicle } = useVehicle();
+  const { openInquiry } = useInquiryModal();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -35,133 +46,109 @@ export function Navbar({ onInquiry, offsetForAnnouncement = false }: Props) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => setSearchOpen(false), [pathname]);
+
+  // Transparent over the home hero; solid elsewhere, on scroll or searching.
+  const solid = scrolled || searchOpen || pathname !== "/";
+
   function handleNavClick(href: string) {
     if (href === "/shop") setVehicle(null);
   }
 
   return (
     <>
-      <nav
-        className={`fixed ${offsetForAnnouncement ? "top-9" : "top-0"} z-50 w-full pt-3 transition-all duration-300 ${
-          scrolled
-            ? "bg-bg/95 shadow-lg backdrop-blur-md border-b border-border"
-            : "bg-transparent"
-        }`}
+      <header
+        className={cn(
+          "fixed z-50 w-full transition-colors duration-300",
+          offsetForAnnouncement ? "top-9" : "top-0",
+          solid ? "bg-ink shadow-card" : "bg-transparent",
+        )}
       >
-        <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center gap-0 group">
-            <img
-              src="/branding/logo.svg"
-              alt="Parts Hub Australia"
-              className="h-16 w-16 object-contain transition-transform duration-300"
-            />
-            <span className="hidden font-display text-sm font-bold tracking-wider text-fg sm:block">
-              PARTS HUB <span className="text-accent">AUSTRALIA</span>
-            </span>
-          </Link>
+        <div className="mx-auto flex h-20 max-w-site items-center gap-8 px-4 sm:px-6 lg:px-8">
+          <BrandLogo compact singleLine />
 
-          <div className="hidden justify-center lg:flex">
-            <HeaderSearchBar className="w-full max-w-md xl:max-w-lg" />
-          </div>
-
-          <div className="hidden items-center gap-6 justify-self-end lg:flex">
+          <nav className="ml-auto hidden items-center gap-8 lg:flex">
             {NAV_LINKS.map((l) => (
               <NavLinkItem
                 key={l.href}
                 href={l.href}
                 label={l.label}
                 onClick={() => handleNavClick(l.href)}
-                className="nav-link whitespace-nowrap text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+                className="nav-link font-display text-base font-bold whitespace-nowrap text-ink-fg uppercase transition-colors hover:text-accent"
               />
             ))}
-            <div className="flex items-center gap-1">
-              {/* <button className="p-2 text-fg-muted transition-colors hover:text-fg" aria-label="Wishlist">
-                <Heart className="h-5 w-5" />
-              </button> */}
-              <CartLink />
-            </div>
-          </div>
+          </nav>
 
-          <div className="flex items-center gap-1 justify-self-end lg:hidden">
-            <CartLink className="text-fg" />
+          <div className="ml-auto flex items-center gap-1 lg:ml-2">
             <button
-              className="p-2 text-fg"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
+              type="button"
+              onClick={() => setSearchOpen((o) => !o)}
+              aria-label={searchOpen ? "Close search" : "Search parts"}
+              aria-expanded={searchOpen}
+              className={ICON_BUTTON}
             >
+              {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+            </button>
+            <CartLink className="text-ink-fg hover:text-accent" />
+            <button type="button" className={cn(ICON_BUTTON, "lg:hidden")} onClick={() => setMenuOpen(true)} aria-label="Open menu">
               <Menu className="h-6 w-6" />
             </button>
           </div>
         </div>
-      </nav>
 
-      {menuOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
+        <HeaderSearchPanel open={searchOpen} onClose={() => setSearchOpen(false)} />
+      </header>
 
-      <div
-        className={`mobile-menu fixed right-0 top-0 z-50 flex h-full w-72 flex-col bg-bg-2 p-8 lg:hidden ${menuOpen ? "open" : ""}`}
-      >
-        <div className="flex items-center justify-between mb-8">
-          <Link to="/" onClick={() => setMenuOpen(false)}>
-            <img
-              src="/branding/logo.svg"
-              alt="Parts Hub Australia"
-              className="h-10 w-10 object-contain"
-            />
-          </Link>
-          <button
-            onClick={() => setMenuOpen(false)}
-            className="rounded-lg p-1.5 text-fg-muted hover:bg-bg-3 hover:text-fg"
-            aria-label="Close menu"
-          >
+      {menuOpen && <div className="fixed inset-0 z-40 bg-scrim/60 backdrop-blur-sm lg:hidden" onClick={() => setMenuOpen(false)} />}
+
+      <div className={cn("mobile-menu fixed top-0 right-0 z-50 flex h-full w-80 flex-col bg-ink p-6 lg:hidden", menuOpen && "open")}>
+        <div className="mb-6 flex items-center justify-between">
+          <BrandLogo onClick={() => setMenuOpen(false)} />
+          <button type="button" onClick={() => setMenuOpen(false)} className={ICON_BUTTON} aria-label="Close menu">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <HeaderSearchBar className="mb-6 w-full" onNavigate={() => setMenuOpen(false)} />
 
-        <nav className="flex flex-col gap-1">
-          {NAV_LINKS.map((l) => (
+        <nav className="flex flex-col">
+          {MOBILE_LINKS.map((l) => (
             <NavLinkItem
               key={l.href}
               href={l.href}
-              label={l.label}
               onClick={() => {
                 handleNavClick(l.href);
                 setMenuOpen(false);
               }}
-              className="rounded-lg px-4 py-3 text-base font-medium text-fg-muted transition-colors hover:bg-bg-3 hover:text-accent"
-              activeClassName="bg-bg-3 text-accent"
+              label={
+                <>
+                  <span className="flex items-center gap-2">
+                    {l.href === "/cart" && <ShoppingCart className="h-5 w-5" />}
+                    {l.label}
+                  </span>
+                  {l.href === "/cart" && cartCount > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-fg">
+                      {cartCount}
+                    </span>
+                  )}
+                </>
+              }
+              className="flex items-center justify-between border-b border-ink-border py-3.5 font-display text-lg font-bold text-ink-fg uppercase transition-colors hover:text-accent"
+              activeClassName="text-accent"
             />
           ))}
-          <NavLinkItem
-            href="/cart"
-            onClick={() => setMenuOpen(false)}
-            label={
-              <>
-                <span className="flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5" />
-                  Cart
-                </span>
-                {cartCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-fg">
-                    {cartCount}
-                  </span>
-                )}
-              </>
-            }
-            className="flex items-center justify-between rounded-lg px-4 py-3 text-base font-medium text-fg-muted transition-colors hover:bg-bg-3 hover:text-accent"
-            activeClassName="bg-bg-3 text-accent"
-          />
         </nav>
 
-        <div className="mt-auto flex flex-col gap-3">
-          <Button variant="outline" className="w-full" onClick={() => { setMenuOpen(false); onInquiry(); }}>
-            Enquire
+        <div className="mt-auto flex flex-col gap-5">
+          <PhoneLink className="text-ink-fg" />
+          <Button
+            className="w-full"
+            onClick={() => {
+              setMenuOpen(false);
+              openInquiry();
+            }}
+          >
+            Enquire Now
           </Button>
         </div>
       </div>

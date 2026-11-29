@@ -1,47 +1,35 @@
-import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { useVehicle } from "@/context/VehicleContext";
+import { MapPin } from "lucide-react";
+import { HOME_HERO_IMAGE } from "@/constants/home";
+import { VehicleSelector } from "@/sections/VehicleSelector";
 
+/** Full-width, centred hero: heading, intro and the part finder. */
 export function Hero() {
-  const { setVehicle } = useVehicle();
-
   return (
-    <section
-      id="home"
-      className="relative flex min-h-[65vh] lg:min-h-[85vh] items-center overflow-hidden lg:pt-16 pt-0"
-    >
-      <div
-        className="absolute inset-0 z-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/hero.webp')" }}
+    <section id="home" className="relative overflow-hidden bg-ink pt-36 pb-20 lg:pt-44 lg:pb-28">
+      <img
+        src={HOME_HERO_IMAGE}
+        alt="Car raised on a hoist in an automotive workshop"
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 z-0 bg-gradient-to-t from-bg/80 via-transparent to-transparent" />
-      <div className="absolute inset-0 z-0 bg-gradient-to-r from-bg/45 via-transparent to-transparent" />
+      {/* Even dark wash so white text reads anywhere on the photo. */}
+      <div className="absolute inset-0 bg-ink/70" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-4 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              Premium Performance Excellence
-            </span>
-          </div>
-
-          <h1 className="font-display text-4xl font-black leading-tight text-fg sm:text-5xl lg:text-6xl">
-            Australia's Trusted
-            <br />
-            <span className="text-accent glow-orange">Automotive Parts</span> Supplier
-          </h1>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="gap-2">
-              {/* Clear any vehicle draft so /shop starts unfiltered. */}
-              <Link to="/shop" onClick={() => setVehicle(null)}>
-                Shop Parts
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-            </Button>
-          </div>
+      <div className="relative mx-auto max-w-site px-4 text-center sm:px-6 lg:px-8">
+        <p className="inline-flex items-center gap-2 rounded-full border border-ink-border bg-ink/60 px-4 py-1.5 text-sm font-medium text-ink-muted">
+          <MapPin className="h-4 w-4 text-accent" />
+          Campbellfield, Melbourne · Delivering Australia-wide
+        </p>
+        <h1 className="mx-auto mt-6 max-w-4xl font-display text-4xl leading-tight font-bold text-ink-fg sm:text-5xl lg:text-6xl">
+          Your destination for <span className="text-accent">quality automotive parts</span>
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">
+          Genuine and aftermarket parts for a wide range of vehicle makes and models, from lighting and exterior
+          components to engine, suspension and mechanical parts.
+        </p>
+        <div className="mx-auto mt-10 max-w-5xl text-left">
+          <VehicleSelector embedded />
         </div>
       </div>
     </section>

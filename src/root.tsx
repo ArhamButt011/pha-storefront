@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Link,
   Links,
   Meta,
   Outlet,
@@ -17,14 +18,12 @@ import "./index.css";
 import { VehicleProvider } from "@/context/VehicleContext";
 import { createServerStore } from "@/store/store";
 import { getBrowserStore, startPersisting } from "@/store/browserStore";
+import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { STRIP_URL_SECRETS_SCRIPT } from "@/lib/guestOrderAccess";
 import { EMPTY_SEO_SETTINGS, LAYOUT_ROUTE_ID, NOINDEX_PATH_PREFIXES } from "@/constants/seo";
 import { buildOrganizationJsonLd, safeJsonLd } from "@/lib/seo";
 import type { LayoutSeoData } from "@/types/seo";
-
-// NOTE: picks the theme pre-hydration so light mode never flashes (useTheme).
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("pha-theme");var d=s==="light"?false:s==="dark"?true:window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
 // Google Tag Manager as supplied by the SEO team; unset ID means no GTM.
 const GTM_ID = import.meta.env.VITE_GTM_ID;
@@ -41,8 +40,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const noindex = NOINDEX_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
-    // The theme script may change <html>'s class before hydration.
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en-AU">
       <head>
         <meta charSet="UTF-8" />
         {/* Must run before GTM so its first page_view never carries the token. */}
@@ -62,10 +60,9 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap"
           rel="stylesheet"
         />
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Meta />
         <Links />
       </head>
@@ -111,7 +108,7 @@ export default function App() {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="dark"
+        theme="light"
       />
       <VehicleProvider>
         <TooltipProvider delayDuration={200}>
@@ -136,14 +133,19 @@ export function ErrorBoundary({ error }: { error: unknown }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center gap-3 px-4 pt-32 text-center sm:px-6 lg:px-8">
-      <h1 className="font-display text-3xl font-black text-fg">{status}</h1>
-      <p className="text-fg-muted">{message}</p>
-      {import.meta.env.DEV && error instanceof Error && (
-        <pre className="mt-4 max-w-full overflow-auto rounded-lg bg-bg-2 p-4 text-left text-xs text-fg-muted">
-          {error.stack}
-        </pre>
-      )}
+    <main className="bg-bg-2">
+      <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center gap-4 px-4 pt-36 pb-20 text-center sm:px-6 lg:px-8">
+        <p className="font-display text-7xl leading-none font-bold text-accent sm:text-8xl">{status}</p>
+        <h1 className="font-display text-3xl font-bold text-fg sm:text-4xl">{message}</h1>
+        <Button asChild className="mt-3">
+          <Link to="/">Back to home</Link>
+        </Button>
+        {import.meta.env.DEV && error instanceof Error && (
+          <pre className="mt-6 max-w-full overflow-auto rounded-lg border border-border bg-bg p-4 text-left text-xs text-fg-muted">
+            {error.stack}
+          </pre>
+        )}
+      </div>
     </main>
   );
 }

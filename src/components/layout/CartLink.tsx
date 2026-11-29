@@ -18,9 +18,9 @@ export function CartLink({ onClick, className }: Props) {
       className={cn("relative p-2 text-fg-muted transition-colors hover:text-fg", className)}
       aria-label={cartCount > 0 ? `Cart (${cartCount} items)` : "Cart"}
     >
-      <ShoppingCart className="h-5 w-5" />
+      <ShoppingCart className="h-6 w-6" />
       {cartCount > 0 && (
-        <span className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-fg">
+        <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-accent-fg">
           {cartCount}
         </span>
       )}

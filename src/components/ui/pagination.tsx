@@ -1,10 +1,16 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { ButtonVariant } from "@/components/ui/button-styles";
 import { cn } from "@/utils/cn";
 
 export interface PaginationProps {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  // Page URL; when given, pages render as real links crawlers can follow.
+  getHref?: (page: number) => string;
   className?: string;
 }
 
@@ -22,54 +28,75 @@ function getPageList(current: number, total: number): (number | "ellipsis")[] {
   return pages;
 }
 
-export function Pagination({ page, totalPages, onPageChange, className }: PaginationProps) {
+interface PageControlProps {
+  target: number;
+  disabled?: boolean;
+  variant: ButtonVariant;
+  getHref?: (page: number) => string;
+  onPageChange: (page: number) => void;
+  className?: string;
+  children: ReactNode;
+  "aria-label"?: string;
+  "aria-current"?: "page";
+}
+
+function PageControl({ target, disabled, variant, getHref, onPageChange, className, children, ...aria }: PageControlProps) {
+  if (getHref && !disabled) {
+    return (
+      <Button asChild variant={variant} size="icon" className={className}>
+        <Link
+          to={getHref(target)}
+          {...aria}
+          onClick={(e) => {
+            e.preventDefault();
+            onPageChange(target);
+          }}
+        >
+          {children}
+        </Link>
+      </Button>
+    );
+  }
+  return (
+    <Button type="button" variant={variant} size="icon" disabled={disabled} onClick={() => onPageChange(target)} className={className} {...aria}>
+      {children}
+    </Button>
+  );
+}
+
+export function Pagination({ page, totalPages, onPageChange, getHref, className }: PaginationProps) {
   if (totalPages <= 1) return null;
   const pages = getPageList(page, totalPages);
+  const shared = { getHref, onPageChange };
 
   return (
-    <nav className={cn("flex items-center justify-center gap-2", className)} aria-label="Pagination">
-      <button
-        type="button"
-        disabled={page <= 1}
-        onClick={() => onPageChange(page - 1)}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:border-accent/40 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
-        aria-label="Previous page"
-      >
+    <nav className={cn("flex flex-wrap items-center justify-center gap-2", className)} aria-label="Pagination">
+      <PageControl {...shared} target={page - 1} disabled={page <= 1} variant="dark" aria-label="Previous page">
         <ChevronLeft className="h-4 w-4" />
-      </button>
+      </PageControl>
 
       {pages.map((p, i) =>
         p === "ellipsis" ? (
-          <span key={`ellipsis-${i}`} className="px-1 text-sm text-fg-muted">
+          <span key={`ellipsis-${i}`} className="px-1 font-display font-bold text-fg-muted">
             …
           </span>
         ) : (
-          <button
+          <PageControl
             key={p}
-            type="button"
-            onClick={() => onPageChange(p)}
+            {...shared}
+            target={p}
+            variant={p === page ? "primary" : "outline"}
             aria-current={p === page ? "page" : undefined}
-            className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-colors",
-              p === page
-                ? "bg-accent text-accent-fg"
-                : "text-fg-muted hover:bg-bg-2 hover:text-fg",
-            )}
+            className={cn("text-base", p !== page && "bg-bg")}
           >
             {p}
-          </button>
+          </PageControl>
         ),
       )}
 
-      <button
-        type="button"
-        disabled={page >= totalPages}
-        onClick={() => onPageChange(page + 1)}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:border-accent/40 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40"
-        aria-label="Next page"
-      >
+      <PageControl {...shared} target={page + 1} disabled={page >= totalPages} variant="dark" aria-label="Next page">
         <ChevronRight className="h-4 w-4" />
-      </button>
+      </PageControl>
     </nav>
   );
 }

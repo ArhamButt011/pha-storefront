@@ -8,7 +8,7 @@ interface PromoCodeStatusProps {
   quote: DiscountQuoteState;
 }
 
-/** One line under the promo field: checking, applied, welcome back or why not. */
+/** Promo field status: checking, applied, welcome back or why not. */
 export function PromoCodeStatus({ value, quote }: PromoCodeStatusProps) {
   if (quote.status === "loading") {
     return (

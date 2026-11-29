@@ -1,6 +1,8 @@
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import type { StockStatus } from "@/data/products";
 
+const LABEL = "w-24 shrink-0 font-display font-semibold tracking-wide text-fg-muted uppercase";
+
 export interface ProductConditionQuantityRowProps {
   condition?: string;
   qty: number;
@@ -9,10 +11,7 @@ export interface ProductConditionQuantityRowProps {
   stockStatus: StockStatus;
 }
 
-// Mirrors a marketplace listing's "Condition / Quantity available" block —
-// the exact count is only ever surfaced for low stock (status === "limited"),
-// same threshold as everywhere else stock is shown (see stockLabel()); plenty
-// in stock just reads "In Stock" rather than a fabricated "40 available".
+// Exact count only for low stock, matching stockLabel(); else "In Stock".
 export function ProductConditionQuantityRow({
   condition,
   qty,
@@ -27,15 +26,15 @@ export function ProductConditionQuantityRow({
     <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
       {condition && (
         <div className="flex items-center gap-2">
-          <span className="w-24 shrink-0 text-fg-muted">Condition:</span>
+          <span className={LABEL}>Condition</span>
           <span className="font-semibold text-fg">{condition}</span>
         </div>
       )}
       {!outOfStock && (
         <div className="flex items-center gap-3">
-          <span className="w-24 shrink-0 text-fg-muted">Quantity:</span>
+          <span className={LABEL}>Quantity</span>
           <QuantityStepper value={qty} onChange={onQtyChange} max={stockCount ?? undefined} />
-          <span className="text-xs text-fg-muted">
+          <span className="text-sm text-fg-muted">
             {stockStatus === "limited" && stockCount ? `${stockCount} available` : "In Stock"}
           </span>
         </div>

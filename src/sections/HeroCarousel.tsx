@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FlashSaleCard } from "@/components/common/FlashSaleCard";
+import { SliderDots } from "@/components/common/SliderDots";
 import { SmartLink } from "@/components/common/SmartLink";
 import { HERO_FOCUS_CLASS, HERO_HEIGHT_CLASS, HERO_MOBILE_MEDIA } from "@/constants/storefront";
 import type { FlashSale, HeroAlign, HeroSettings, HeroSlide, HeroVertical } from "@/types/storefront";
 import { cn } from "@/utils/cn";
-import { padTwo } from "@/utils/format";
+import { splitLastWord } from "@/utils/format";
 
 const ALIGN_CLASS: Record<HeroAlign, string> = {
   left: "items-start text-left mr-auto",
@@ -15,9 +16,9 @@ const ALIGN_CLASS: Record<HeroAlign, string> = {
 };
 // Bottom leaves room for the slide controls and the vehicle selector overlap.
 const VERTICAL_CLASS: Record<HeroVertical, string> = {
-  top: "items-start pt-28 lg:pt-36",
+  top: "items-start pt-32 lg:pt-40",
   center: "items-center",
-  bottom: "items-end pb-40",
+  bottom: "items-end pb-52",
 };
 
 interface HeroCarouselProps {
@@ -37,6 +38,7 @@ export function HeroCarousel({ slides, settings, sale }: HeroCarouselProps) {
   const dark = slide.text_tone === "dark";
   const autoplay = settings.autoplay && count > 1;
   const intervalMs = settings.interval_seconds * 1000;
+  const [titleHead, titleTail] = splitLastWord(slide.title);
 
   // Depends on index so a manual step restarts the autoplay timer.
   useEffect(() => {
@@ -47,8 +49,8 @@ export function HeroCarousel({ slides, settings, sale }: HeroCarouselProps) {
 
   const step = (delta: number) => setIndex((current + delta + count) % count);
   const arrowClass = cn(
-    "h-11 w-11 backdrop-blur-sm hover:border-accent hover:bg-accent hover:text-accent-fg",
-    dark ? "border-media-ink/25 bg-on-media/40 text-media-ink" : "border-on-media/25 bg-scrim/30 text-on-media",
+    "h-12 w-12 rounded-none border-2 hover:border-accent hover:bg-accent hover:text-accent-fg",
+    dark ? "border-media-ink/30 bg-transparent text-media-ink" : "border-on-media/30 bg-transparent text-on-media",
   );
 
   return (
@@ -56,7 +58,7 @@ export function HeroCarousel({ slides, settings, sale }: HeroCarouselProps) {
       id="home"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={cn("relative flex overflow-hidden bg-scrim lg:pt-16", HERO_HEIGHT_CLASS[settings.height], VERTICAL_CLASS[slide.vertical])}
+      className={cn("relative flex overflow-hidden bg-ink pt-24", HERO_HEIGHT_CLASS[settings.height], VERTICAL_CLASS[slide.vertical])}
     >
       {slides.map((s, i) => (
         <div
@@ -77,45 +79,41 @@ export function HeroCarousel({ slides, settings, sale }: HeroCarouselProps) {
           <div className={cn("absolute inset-0", s.text_tone === "dark" ? "bg-on-media" : "bg-scrim")} style={{ opacity: s.overlay / 100 }} />
         </div>
       ))}
-      <div className="absolute inset-0 z-0 bg-gradient-to-t from-bg via-transparent to-transparent" />
+      {!dark && <div className="absolute inset-0 z-0 bg-gradient-to-r from-ink/85 via-ink/40 to-transparent" />}
+      <div className="tread absolute inset-x-0 bottom-0 z-0 h-8 bg-ink/80" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center gap-10 px-4 sm:px-6 lg:px-8">
-        <div key={slide._id} className={cn("flex max-w-2xl flex-1 animate-fade-up flex-col", ALIGN_CLASS[slide.align])}>
-          {slide.badge && (
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 backdrop-blur-md">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-accent">{slide.badge}</span>
-            </div>
-          )}
-          <h1 className={cn("font-display text-4xl font-black leading-none drop-shadow-lg sm:text-5xl lg:text-7xl", dark ? "text-media-ink" : "text-on-media")}>
-            {slide.title}
+      <div className="relative z-10 mx-auto flex w-full max-w-site items-center gap-10 px-4 sm:px-6 lg:px-8">
+        <div key={slide._id} className={cn("flex max-w-3xl flex-1 animate-fade-up flex-col", ALIGN_CLASS[slide.align])}>
+          {slide.badge && <p className="font-display text-xl font-bold text-accent uppercase sm:text-2xl">{slide.badge}</p>}
+          <h1
+            className={cn(
+              "mt-5 font-display text-5xl font-bold uppercase sm:text-6xl xl:text-hero",
+              dark ? "text-media-ink" : "text-on-media",
+            )}
+          >
+            {titleHead && <span className="block">{titleHead}</span>}
+            <span className="text-accent">{titleTail}</span>
           </h1>
-          <span className="mt-5 h-1 w-20 rounded-full bg-accent" />
           {slide.subtitle && (
-            <p className={cn("mt-5 max-w-xl text-base sm:text-lg lg:text-xl", dark ? "text-media-ink/80" : "text-on-media/85")}>{slide.subtitle}</p>
+            <p className={cn("mt-6 max-w-132 text-base leading-relaxed sm:text-lg", dark ? "text-media-ink" : "text-on-media")}>
+              {slide.subtitle}
+            </p>
           )}
           {(slide.cta_label || slide.secondary_cta_label) && (
-            <div className={cn("mt-8 flex flex-col gap-3 sm:flex-row", slide.align === "center" && "sm:justify-center")}>
+            <div className={cn("mt-14 flex flex-col gap-3 sm:flex-row", slide.align === "center" && "sm:justify-center")}>
               {slide.cta_label && (
-                <Button asChild size="lg" className="gap-2 shadow-glow">
+                <Button asChild>
                   <SmartLink to={slide.cta_url || "/shop"}>
                     {slide.cta_label}
-                    <ArrowRight className="h-5 w-5" />
+                    <Plus className="h-5 w-5" />
                   </SmartLink>
                 </Button>
               )}
               {slide.secondary_cta_label && (
                 <Button
                   asChild
-                  size="lg"
                   variant="outline"
-                  className={cn(
-                    "backdrop-blur-sm",
-                    dark ? "border-media-ink/30 text-media-ink hover:bg-media-ink/10" : "border-on-media/30 bg-on-media/5 text-on-media hover:bg-on-media/15",
-                  )}
+                  className={cn("border-2", dark ? "border-media-ink text-media-ink" : "border-on-media text-on-media")}
                 >
                   <SmartLink to={slide.secondary_cta_url || "/shop"}>{slide.secondary_cta_label}</SmartLink>
                 </Button>
@@ -130,33 +128,15 @@ export function HeroCarousel({ slides, settings, sale }: HeroCarouselProps) {
       </div>
 
       {count > 1 && (settings.show_dots || settings.show_arrows) && (
-        <div className="absolute inset-x-0 bottom-24 z-10 mx-auto flex w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="absolute inset-x-0 bottom-36 z-10 mx-auto flex w-full max-w-site items-center gap-4 px-4 sm:px-6 lg:px-8">
           {settings.show_dots && (
-            <>
-              <span className={cn("font-display text-sm font-bold tabular-nums", dark ? "text-media-ink" : "text-on-media")}>
-                {padTwo(current + 1)} <span className="opacity-40">/ {padTwo(count)}</span>
-              </span>
-              <div className="flex flex-1 gap-2">
-                {slides.map((s, i) => (
-                  <button
-                    key={s._id}
-                    type="button"
-                    aria-label={`Go to slide ${i + 1}`}
-                    onClick={() => setIndex(i)}
-                    className={cn("h-1 flex-1 overflow-hidden rounded-full sm:max-w-24", dark ? "bg-media-ink/20" : "bg-on-media/25")}
-                  >
-                    {i === current && (
-                      <span
-                        key={`${s._id}-${index}`}
-                        className={cn("block h-full origin-left bg-accent", autoplay && "animate-progress")}
-                        style={autoplay ? { animationDuration: `${intervalMs}ms`, animationPlayState: paused ? "paused" : "running" } : undefined}
-                      />
-                    )}
-                    {i < current && <span className={cn("block h-full", dark ? "bg-media-ink/60" : "bg-on-media/70")} />}
-                  </button>
-                ))}
-              </div>
-            </>
+            <SliderDots
+              count={count}
+              active={current}
+              onSelect={setIndex}
+              tone={dark ? "dark" : "light"}
+              progress={autoplay ? { durationMs: intervalMs, paused, runKey: `${slide._id}-${index}` } : undefined}
+            />
           )}
           {settings.show_arrows && (
             <div className="ml-auto flex gap-2">

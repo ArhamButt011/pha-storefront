@@ -1,5 +1,6 @@
-import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { CollectionCard } from "@/components/categories/CollectionCard";
+import { SectionHeading } from "@/components/common/SectionHeading";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 import type { FeaturedCollectionLink } from "@/types/category";
 
 export function FeaturedCollections({ collections }: { collections: FeaturedCollectionLink[] }) {
@@ -9,14 +10,13 @@ export function FeaturedCollections({ collections }: { collections: FeaturedColl
   if (!collections.length) return null;
 
   return (
-    <section id="collections" className="py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div ref={headRef} className="reveal mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Featured Collections</p>
-          <h2 className="mt-2 font-display text-2xl font-black tracking-wide text-fg sm:text-3xl">Bundles &amp; Body Kits</h2>
+    <section id="collections" className="bg-bg-2 py-24 lg:py-28">
+      <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
+        <div ref={headRef} className="reveal">
+          <SectionHeading align="center" eyebrow="Featured collections" title="Bundles & Body Kits" />
         </div>
 
-        <div ref={gridRef} className="stagger grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div ref={gridRef} className="stagger mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
           {collections.map((c) => (
             <CollectionCard key={c.slug} collection={c} />
           ))}

@@ -1,5 +1,5 @@
 import type { Route } from "./+types/CustomPage";
-import { Breadcrumb } from "@/components/common/Breadcrumb";
+import { PageBanner } from "@/components/common/PageBanner";
 import { RichContent } from "@/components/common/RichContent";
 import { CONTENT_PAGE_PATH } from "@/constants/seo";
 import { ApiError } from "@/lib/api/client";
@@ -31,10 +31,11 @@ export function meta({ data, matches }: Route.MetaArgs) {
 export default function CustomPage({ loaderData }: Route.ComponentProps) {
   const { page } = loaderData;
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: page.title }]} />
-      <h1 className="mb-8 mt-6 font-display text-3xl font-black text-fg sm:text-4xl">{page.title}</h1>
-      <RichContent html={page.body_html} />
+    <main>
+      <PageBanner title={page.title} breadcrumbs={[{ label: page.title }]} />
+      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+        <RichContent html={page.body_html} />
+      </div>
     </main>
   );
 }

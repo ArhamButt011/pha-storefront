@@ -17,19 +17,19 @@ interface FeedbackItemRowProps {
 /** One bought product: photo, name, stars, and a comment once rated. */
 export function FeedbackItemRow({ item, rating, comment, onRate, onComment, disabled }: FeedbackItemRowProps) {
   const name = item.product_slug ? (
-    <Link to={`/product/${item.product_slug}`} className="font-medium text-fg hover:text-accent">
+    <Link to={`/product/${item.product_slug}`} className="font-display text-lg leading-snug font-bold text-fg transition-colors hover:text-accent">
       {item.name}
     </Link>
   ) : (
-    <span className="font-medium text-fg">{item.name}</span>
+    <span className="font-display text-lg leading-snug font-bold text-fg">{item.name}</span>
   );
 
   return (
-    <div className="flex gap-4 rounded-2xl border border-border bg-bg-2 p-4 sm:p-5">
+    <div className="flex gap-4 rounded-lg bg-bg p-4 shadow-soft sm:gap-5 sm:p-6">
       {item.image ? (
-        <img src={item.image} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover sm:h-20 sm:w-20" />
+        <img src={item.image} alt="" className="h-16 w-16 shrink-0 rounded-md border border-border object-cover sm:h-24 sm:w-24" />
       ) : (
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-bg-3 text-fg-muted sm:h-20 sm:w-20">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md bg-bg-2 text-fg-muted sm:h-24 sm:w-24">
           <Package className="h-7 w-7" />
         </span>
       )}

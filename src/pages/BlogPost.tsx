@@ -1,5 +1,7 @@
 import type { Route } from "./+types/BlogPost";
-import { Breadcrumb } from "@/components/common/Breadcrumb";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
+import { SectionHeading } from "@/components/common/SectionHeading";
 import { RichContent } from "@/components/common/RichContent";
 import { ArticleByline } from "@/components/blog/ArticleByline";
 import { ArticleCard } from "@/components/blog/ArticleCard";
@@ -74,36 +76,45 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
   const { site_name: siteName } = useSeo();
 
   return (
-    <main className="pb-16 pt-28">
+    <main>
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: safeJsonLd(buildArticleJsonLd(article, origin, siteName)) }}
       />
-      <article className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Blog", href: BLOG_PATH }, { label: article.title }]} />
-        <header className="mb-8 mt-6 space-y-4">
-          <ArticleTagLinks tags={article.tags} />
-          <h1 className="font-display text-3xl font-black leading-tight text-fg sm:text-4xl">{article.title}</h1>
-          <ArticleByline article={article} />
-        </header>
+      <PageBanner
+        title={article.title}
+        breadcrumbs={[{ label: "Blog", href: BLOG_PATH }, { label: article.title }]}
+        description={<ArticleByline article={article} tone="ink" />}
+        image={article.cover_image || PAGE_BANNER_IMAGES.blog}
+        structuredData={false}
+      />
+      <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         {article.cover_image ? (
           <img
             src={article.cover_image}
             alt={article.cover_alt || article.title}
-            className="mb-10 aspect-video w-full rounded-2xl border border-border object-cover"
+            className="mb-10 aspect-video w-full rounded-lg object-cover shadow-soft"
           />
         ) : null}
         <RichContent html={article.body_html} />
+        {article.tags.length ? (
+          <footer className="mt-12 flex flex-wrap items-center gap-4 border-t border-border pt-8">
+            <span className="font-display text-lg font-bold text-fg">Tags:</span>
+            <ArticleTagLinks tags={article.tags} />
+          </footer>
+        ) : null}
       </article>
 
       {article.related.length ? (
-        <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-6 font-display text-2xl font-bold text-fg">Keep reading</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {article.related.map((related) => (
-              <ArticleCard key={related._id} article={related} />
-            ))}
+        <section className="bg-bg-2">
+          <div className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
+            <SectionHeading eyebrow="From the blog" title="Keep reading" className="mb-10" />
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {article.related.map((related) => (
+                <ArticleCard key={related._id} article={related} />
+              ))}
+            </div>
           </div>
         </section>
       ) : null}

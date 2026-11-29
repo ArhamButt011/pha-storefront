@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { CreditCard, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import {
   Elements,
   PaymentElement,
@@ -10,7 +10,11 @@ import {
 } from "@stripe/react-stripe-js";
 import type { StripeElementsOptions } from "@stripe/stripe-js";
 // import { CheckoutHeader } from "@/components/checkout/CheckoutHeader";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
 import { CheckoutStepper } from "@/components/checkout/CheckoutStepper";
+import { CheckoutPanel } from "@/components/checkout/CheckoutPanel";
+import { CheckoutStatusMessage } from "@/components/checkout/CheckoutStatusMessage";
 import { PaymentOrderHeader } from "@/components/checkout/payment/PaymentOrderHeader";
 import { Button } from "@/components/ui/button";
 import { createPaymentIntent } from "@/lib/api/payments";
@@ -46,10 +50,7 @@ function PaymentForm({
     setSubmitting(true);
     setCardError(null);
 
-    // The confirmation page must be able to bootstrap entirely from this
-    // URL — a 3DS challenge does a full-page redirect away and back, so
-    // nothing in Redux/component state is guaranteed to survive.
-    // Token goes in the URL only if storage can't hold it across the redirect.
+    // 3DS redirects away and back, so confirmation must boot from the URL.
     saveGuestToken(orderId, guestToken);
     // Client's revenue tracking reads transaction_value; set before payment.
     const extra = totalCents !== null ? { transaction_value: formatTransactionValue(totalCents) } : undefined;
@@ -63,11 +64,7 @@ function PaymentForm({
       confirmParams: { return_url: returnUrl.toString() },
     });
 
-    // Only reached if confirmPayment fails synchronously without redirecting
-    // (e.g. a declined card) — a successful confirmation or a 3DS challenge
-    // navigates the browser away before this line would run. The backend
-    // reuses the same pending PaymentIntent for this order, so simply
-    // re-submitting this same form retries against the same intent.
+    // Only a non-redirecting failure lands here; resubmitting reuses the intent.
     if (error) {
       setCardError(error.message ?? "Payment failed — please check your card details and try again.");
       setSubmitting(false);
@@ -75,32 +72,32 @@ function PaymentForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-bg-2 p-6">
-      <h2 className="mb-4 text-lg font-bold text-fg">Payment</h2>
+    <form onSubmit={handleSubmit}>
+      <CheckoutPanel icon={CreditCard} title="Payment">
+        <PaymentElement />
 
-      <PaymentElement />
-
-      {cardError && (
-        <p role="alert" className="mt-4 text-sm font-medium text-danger">
-          {cardError}
-        </p>
-      )}
-
-      <Button type="submit" size="lg" className="mt-6 w-full gap-2" disabled={!stripe || submitting}>
-        {submitting ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Processing…
-          </>
-        ) : (
-          "Pay Now"
+        {cardError && (
+          <p role="alert" className="mt-4 rounded-sm border-l-4 border-danger bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+            {cardError}
+          </p>
         )}
-      </Button>
 
-      <p className="mt-4 flex items-center justify-center gap-2 text-xs text-fg-muted">
-        <ShieldCheck className="h-3.5 w-3.5" />
-        Payments are securely processed by Stripe{orderNumber ? ` — order ${orderNumber}` : ""}
-      </p>
+        <Button type="submit" size="lg" className="mt-6 w-full" disabled={!stripe || submitting}>
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Processing…
+            </>
+          ) : (
+            "Pay Now"
+          )}
+        </Button>
+
+        <p className="mt-4 flex items-center justify-center gap-2 text-xs text-fg-muted">
+          <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+          Payments are securely processed by Stripe{orderNumber ? ` — order ${orderNumber}` : ""}
+        </p>
+      </CheckoutPanel>
     </form>
   );
 }
@@ -113,11 +110,7 @@ export function CheckoutPayment() {
     (s: RootState) => s.checkout,
   );
 
-  // The slice is wiped on a hard refresh (it's excluded from redux-persist),
-  // but Shipping (and the cancelled-order retry path) always pass order_id
-  // and token as URL query params too — fall back to those so refreshing
-  // /checkout/payment resumes the same payment instead of bouncing to
-  // /checkout.
+  // Slice isn't persisted; URL params let a refresh resume the same payment.
   const orderId = sliceOrderId ?? paramOrderId;
   const guestToken = sliceGuestToken ?? paramGuestToken;
 
@@ -127,11 +120,7 @@ export function CheckoutPayment() {
   const [error, setError] = useState<string | null>(null);
   const [order, setOrderDetails] = useState<ApiOrder | null>(null);
 
-  // Fetched purely for the header (customer name / order # / collection
-  // info) — separate from the payment-intent flow below so a hiccup here
-  // (e.g. a slow response) never blocks the customer from actually paying.
-  // This is what lets someone open an admin-generated link cold, with no
-  // prior session/Redux state, and still see whose order this is.
+  // Header-only fetch, kept apart so a failure here never blocks paying.
   useEffect(() => {
     if (!orderId || !guestToken) return;
     let cancelled = false;
@@ -148,16 +137,14 @@ export function CheckoutPayment() {
   }, [orderId, guestToken]);
 
   useEffect(() => {
-    // Neither the slice nor the URL carries an order reference — genuinely
-    // nothing to resume. Send them back to start a new order.
+    // No order reference anywhere, so there is nothing to resume.
     if (!orderId || !guestToken) {
       if (!refReady) return;
       navigate("/checkout", { replace: true });
       return;
     }
 
-    // Slice was empty but the URL had what we needed — rehydrate it so the
-    // rest of the flow (e.g. the 3DS return_url built in PaymentForm) works.
+    // Rehydrate the slice from the URL so the 3DS return_url can be built.
     if (!sliceOrderId || !sliceGuestToken) {
       dispatch(setOrder({ orderId, guestToken, orderNumber: orderNumber ?? "" }));
     }
@@ -197,10 +184,12 @@ export function CheckoutPayment() {
     <div className="min-h-screen bg-bg">
       {/* <CheckoutHeader /> */}
 
-      <main className="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6 lg:px-8 lg:pt-28">
+      <PageBanner title="Checkout" breadcrumbs={[{ label: "Cart", href: "/cart" }, { label: "Payment" }]} image={PAGE_BANNER_IMAGES.checkout} />
+
+      <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
         <CheckoutStepper currentStep={2} />
 
-        <div className="mx-auto mt-8 max-w-xl">
+        <div className="mx-auto mt-12 max-w-2xl space-y-6">
           {order && (
             <PaymentOrderHeader
               customerName={order.customer.name}
@@ -211,22 +200,19 @@ export function CheckoutPayment() {
           )}
 
           {loading && (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-bg-2 p-10 text-center">
-              <Loader2 className="h-6 w-6 animate-spin text-accent" />
-              <p className="text-sm text-fg-muted">Preparing secure payment…</p>
-            </div>
+            <CheckoutStatusMessage icon={Loader2} spin title="Preparing secure payment…" className="max-w-none" />
           )}
 
           {!loading && error && (
-            <div className="rounded-2xl border border-border bg-bg-2 p-6 text-center">
-              <p className="text-sm font-medium text-danger">{error}</p>
-              <Button
-                className="mt-4"
-                onClick={() => window.location.reload()}
-              >
-                Try Again
-              </Button>
-            </div>
+            <CheckoutStatusMessage
+              icon={AlertTriangle}
+              tone="danger"
+              title="Couldn't start payment"
+              className="max-w-none"
+              actions={<Button onClick={() => window.location.reload()}>Try Again</Button>}
+            >
+              {error}
+            </CheckoutStatusMessage>
           )}
 
           {!loading && !error && clientSecret && publishableKey && (

@@ -44,11 +44,11 @@ export function StarRatingInput({ value, onChange, label, disabled }: StarRating
             onClick={() => onChange(n)}
             className="h-auto w-auto rounded-md p-0.5 hover:scale-110 hover:bg-transparent"
           >
-            <Star className={cn("h-7 w-7 sm:h-9 sm:w-9", n <= shown ? "fill-accent text-accent" : "text-bg-3")} />
+            <Star className={cn("h-7 w-7 sm:h-9 sm:w-9", n <= shown ? "fill-accent text-accent" : "text-border")} />
           </Button>
         ))}
       </div>
-      {shown ? <span className="text-sm font-medium text-fg-muted">{RATING_LABELS[shown]}</span> : null}
+      {shown ? <span className="font-display text-sm font-bold tracking-wide text-fg uppercase">{RATING_LABELS[shown]}</span> : null}
     </div>
   );
 }

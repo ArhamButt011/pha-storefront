@@ -41,17 +41,19 @@ export function ShippingReturnsPayments({ shippingCost, shippingMethod }: Shippi
   ];
 
   return (
-    <div className="mt-6 space-y-4 rounded-2xl bg-bg-2 p-5 text-sm">
-      <h2 className="font-display text-xs font-black uppercase tracking-wider text-fg-muted">
+    <div className="mt-8 rounded-lg bg-bg-2 p-6 text-sm">
+      <h2 className="font-display text-lg font-bold tracking-wide text-fg uppercase">
         Postage, Returns &amp; Payments
       </h2>
-      <div className="space-y-4">
+      <div className="mt-5 space-y-5">
         {rows.map((row) => (
-          <div key={row.label} className="flex gap-3">
-            <row.icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <div key={row.label} className="flex gap-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-fg">
+              <row.icon className="h-5 w-5" />
+            </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-semibold text-fg">{row.label}:</span>
+                <span className="font-display text-base font-bold text-fg">{row.label}:</span>
                 <span className="text-fg">{row.value}</span>
               </div>
               <p className="mt-0.5 text-fg-muted">{row.detail}</p>

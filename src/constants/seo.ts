@@ -2,12 +2,16 @@ import type { PageMetaOverride, PublicSeoSettings } from "@/types/seo";
 
 const BLANK_PAGE_META: PageMetaOverride = { meta_title: "", meta_description: "" };
 
+// Fallbacks for when the dashboard's SEO settings leave these blank.
+export const DEFAULT_SITE_DESCRIPTION =
+  "Shop genuine and aftermarket automotive parts online in Australia: lighting, exterior, engine, suspension and electrical parts, delivered Australia-wide from Melbourne.";
+export const DEFAULT_OG_IMAGE_PATH = "/images/og-default.jpg";
+
 // Used when the SEO API is down, so pages still render sane tags.
 export const EMPTY_SEO_SETTINGS: PublicSeoSettings = {
   site_name: "Parts Hub Australia",
   title_template: "%s | Parts Hub Australia",
-  default_description:
-    "Australia's #1 destination for premium automotive parts. Genuine parts, fast delivery, expert support.",
+  default_description: DEFAULT_SITE_DESCRIPTION,
   default_og_image: "",
   google_verification: "",
   bing_verification: "",
@@ -32,7 +36,7 @@ export const NOINDEX_PATH_PREFIXES = ["/cart", "/checkout"];
 export const META_DESCRIPTION_LENGTH = 160;
 
 // Static storefront pages listed in the sitemap ahead of catalogue URLs.
-export const SITEMAP_STATIC_PATHS = ["/", "/shop", "/categories", "/bundles", "/blog", "/returns-policy", "/shipping-policy"];
+export const SITEMAP_STATIC_PATHS = ["/", "/shop", "/categories", "/about", "/contact", "/blog", "/returns-policy", "/shipping-policy"];
 
 export const ROBOTS_DEFAULT_DISALLOW = ["/cart", "/checkout"];
 

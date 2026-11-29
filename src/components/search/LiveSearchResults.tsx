@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
-import { Loader2, PackageSearch } from "lucide-react";
+import { ArrowRight, Loader2, PackageSearch } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getSearchSuggestions } from "@/lib/api/product";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { PLACEHOLDER_IMG } from "@/utils/mapApiProduct";
 import { formatCurrency } from "@/utils/currency";
 import type { ApiProductSuggestion } from "@/types/apiProduct";
+import { formatProductTitle } from "@/utils/productTitle";
 
 const MIN_QUERY_LENGTH = 1;
 const SEARCH_DEBOUNCE_MS = 300;
 const MAX_RESULTS = 6;
 
-// Just the fields a suggestion row renders/navigates with — deliberately
-// smaller than the full `Product` type used by the /shop listing, since
-// these come from the lightweight suggest endpoint, not a full product fetch.
+// Lighter than Product: the suggest endpoint returns only these fields.
 export interface ProductSuggestion {
   id: string;
   slug: string;
@@ -27,7 +27,7 @@ function toSuggestion(item: ApiProductSuggestion): ProductSuggestion {
   return {
     id: item._id,
     slug: item.slug,
-    title: item.title,
+    title: formatProductTitle(item.title),
     img: item.attachments?.[0]?.url ?? PLACEHOLDER_IMG,
     sku: item.sku,
     mpn: item.mpn,
@@ -41,9 +41,7 @@ export interface LiveSearchResultsProps {
   onViewAll: () => void;
 }
 
-// Google-style live results: fuzzy/typo-tolerant, ranked SKU/MPN/title-first
-// matches via Typesense (see product.controller.js#suggestProducts),
-// debounced so every keystroke doesn't fire a request.
+// Typo-tolerant Typesense matches, debounced to spare a request per keystroke.
 export function LiveSearchResults({ query, onSelectProduct, onViewAll }: LiveSearchResultsProps) {
   const debouncedQuery = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const [results, setResults] = useState<ProductSuggestion[]>([]);
@@ -81,51 +79,54 @@ export function LiveSearchResults({ query, onSelectProduct, onViewAll }: LiveSea
   if (debouncedQuery.length < MIN_QUERY_LENGTH) return null;
 
   return (
-    <div className="mt-2 overflow-hidden rounded-lg border border-border bg-bg-2 shadow-lg">
+    <div className="mt-2 overflow-hidden rounded-lg border border-border bg-bg shadow-card">
       {loading ? (
         <div className="flex items-center gap-2 px-4 py-4 text-sm text-fg-muted">
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin text-accent" />
           Searching…
         </div>
       ) : results.length === 0 ? (
         <div className="flex items-center gap-2 px-4 py-4 text-sm text-fg-muted">
-          <PackageSearch className="h-4 w-4 shrink-0" />
+          <PackageSearch className="h-4 w-4 shrink-0 text-accent" />
           No parts match &quot;{debouncedQuery}&quot;
         </div>
       ) : (
         <>
+          <p className="border-b border-border bg-bg-2 px-4 py-2 font-display text-xs font-bold tracking-wide text-fg-muted uppercase">
+            Matching parts
+          </p>
           <ul className="max-h-72 divide-y divide-border overflow-y-auto">
             {results.map((p) => (
               <li key={p.id}>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => onSelectProduct(p)}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-bg-3"
+                  className="group h-auto w-full justify-start gap-3 rounded-none px-4 py-2.5 text-left font-sans font-normal tracking-normal normal-case"
                 >
-                  <img
-                    src={p.img}
-                    alt=""
-                    className="h-10 w-10 shrink-0 rounded-md border border-border object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-fg">{p.title}</p>
-                    <p className="truncate text-xs text-fg-muted">
+                  <img src={p.img} alt="" className="h-12 w-12 shrink-0 rounded-md border border-border object-cover" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-fg group-hover:text-accent">{p.title}</span>
+                    <span className="block truncate text-xs text-fg-muted">
                       {p.sku ? `SKU: ${p.sku}` : p.mpn ? `MPN: ${p.mpn}` : ""}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-sm font-bold text-accent">{formatCurrency(p.price)}</span>
-                </button>
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-display text-base font-bold text-fg">{formatCurrency(p.price)}</span>
+                </Button>
               </li>
             ))}
           </ul>
           {total > results.length && (
-            <button
+            <Button
               type="button"
+              variant="dark"
+              size="sm"
               onClick={onViewAll}
-              className="w-full border-t border-border px-4 py-2.5 text-center text-xs font-semibold text-accent hover:bg-bg-3"
+              className="w-full"
             >
               View all {total} results
-            </button>
+              <ArrowRight className="h-4 w-4" />
+            </Button>
           )}
         </>
       )}

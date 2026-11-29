@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { WhatsNextItem } from "@/constants/checkout";
 
 interface WhatsNextCardProps {
@@ -9,15 +10,19 @@ interface WhatsNextCardProps {
 
 export function WhatsNextCard({ item, icon: Icon }: WhatsNextCardProps) {
   return (
-    <div className="rounded-xl border border-border bg-bg-2 p-5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/15 text-accent">
-        <Icon className="h-4 w-4" />
+    <div className="flex flex-col rounded-lg border border-border bg-bg p-6 transition-colors hover:border-accent">
+      <span className="flex h-12 w-12 items-center justify-center rounded-md bg-accent text-accent-fg">
+        <Icon className="h-5 w-5" />
       </span>
-      <h3 className="mt-3 font-bold text-fg">{item.title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{item.description}</p>
-      <button type="button" className="mt-3 flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-accent transition-all hover:gap-1.5">
-        {item.actionLabel} <ArrowRight className="h-3 w-3" />
-      </button>
+      <h3 className="mt-4 font-display text-xl font-bold text-fg">{item.title}</h3>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-fg-muted">{item.description}</p>
+      {item.action && (
+        <Button asChild variant="outline" size="sm" className="mt-5 self-start">
+          <a href={item.action.href}>
+            {item.action.label} <ArrowRight className="h-4 w-4" />
+          </a>
+        </Button>
+      )}
     </div>
   );
 }

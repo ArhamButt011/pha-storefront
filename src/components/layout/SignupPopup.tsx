@@ -22,7 +22,6 @@ interface SignupResult {
   expired: boolean;
 }
 
-
 function noCodeMessage(done: SignupResult) {
   if (done.alreadyUsed) return "You've already used your welcome offer with this email. Thanks for being with us!";
   if (done.expired) return "Your welcome code for this email has expired, but you're on the list for future deals.";
@@ -74,20 +73,20 @@ export function SignupPopup({ popup }: SignupPopupProps) {
 
   return (
     <Modal open={open} onOpenChange={handleOpenChange}>
-      <ModalContent className="max-w-md overflow-hidden p-0">
+      <ModalContent className="max-w-md overflow-hidden p-0 sm:p-0">
         {popup.image_url ? <img src={popup.image_url} alt="" className="h-40 w-full object-cover" /> : null}
-        <div className="space-y-4 p-8 text-center">
+        <div className="space-y-4 p-6 text-center sm:p-8">
           {done ? (
             <>
               <ModalTitle>{popup.success_message || "You're subscribed!"}</ModalTitle>
               {done.code ? (
                 <div className="space-y-3">
                   <ModalDescription>Your personal code for checkout:</ModalDescription>
-                  <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-accent/60 bg-accent/10 p-3">
-                    <span className="font-display text-xl font-bold tracking-widest text-accent">{done.code}</span>
+                  <div className="flex items-center justify-between gap-2 rounded-md border-2 border-dashed border-accent bg-bg-2 py-2 pr-2 pl-5">
+                    <span className="font-display text-2xl font-bold tracking-widest text-fg">{done.code}</span>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="dark"
                       size="icon"
                       onClick={() => copy(done.code!)}
                       aria-label={copied ? "Code copied" : "Copy code"}
@@ -95,7 +94,7 @@ export function SignupPopup({ popup }: SignupPopupProps) {
                       {copied ? <Check className="h-4 w-4 text-ok" /> : <Copy className="h-4 w-4" />}
                     </Button>
                   </div>
-                  <p className="text-xs text-fg-muted">
+                  <p className="text-sm text-fg-muted">
                     Works once, with {done.email} at checkout
                     {popup.offer?.minimum_order ? ` on orders over $${popup.offer.minimum_order}` : ""}
                     {done.expiresAt ? `. Valid until ${formatDate(done.expiresAt)}.` : "."}
@@ -111,7 +110,7 @@ export function SignupPopup({ popup }: SignupPopupProps) {
           ) : (
             <>
               {offer ? (
-                <span className="inline-block rounded-full bg-accent/15 px-3 py-1 text-xs font-bold tracking-wide text-accent">
+                <span className="inline-block rounded-sm bg-ink px-3 py-1 font-display text-sm font-bold tracking-wide text-accent uppercase">
                   {offer}
                 </span>
               ) : null}
@@ -141,7 +140,7 @@ export function SignupPopup({ popup }: SignupPopupProps) {
                   {submitting ? "Signing up…" : popup.button_label || "Sign up"}
                 </Button>
               </form>
-              <Button type="button" variant="ghost" size="sm" onClick={() => handleOpenChange(false)}>
+              <Button type="button" variant="ghost" size="sm" className="text-fg-muted" onClick={() => handleOpenChange(false)}>
                 No thanks
               </Button>
             </>

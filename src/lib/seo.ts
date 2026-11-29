@@ -1,13 +1,21 @@
 // Shared by every SSR route's meta/loader: URLs, JSON-LD and meta tags.
 
 import type { MetaDescriptor } from "react-router";
-import { EMPTY_SEO_SETTINGS, LAYOUT_ROUTE_ID, META_DESCRIPTION_LENGTH } from "@/constants/seo";
+import { STORE_POSTAL_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/constants/contact";
+import { DEFAULT_OG_IMAGE_PATH, DEFAULT_SITE_DESCRIPTION, EMPTY_SEO_SETTINGS, LAYOUT_ROUTE_ID, META_DESCRIPTION_LENGTH } from "@/constants/seo";
+import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
+import type { ApiProduct } from "@/types/apiProduct";
 import type { LayoutSeoData, PageMetaKey, PublicSeoSettings, SeoMeta } from "@/types/seo";
 
-// NOTE: nginx terminates TLS, so trust X-Forwarded-*, not request.url's proto.
+// Pinned public origin (e.g. https://www.example.com.au) for canonical URLs.
+const PUBLIC_ORIGIN = typeof process !== "undefined" ? process.env.PUBLIC_ORIGIN?.replace(/\/$/, "") : undefined;
+
+// NOTE: container nginx always says "http", so non-local hosts get https.
 export function getOrigin(request: Request): string {
+  if (PUBLIC_ORIGIN) return PUBLIC_ORIGIN;
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
-  const proto = request.headers.get("x-forwarded-proto") ?? "https";
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+  const proto = local ? (request.headers.get("x-forwarded-proto") ?? "http") : "https";
   return `${proto}://${host}`;
 }
 
@@ -68,8 +76,10 @@ export interface PageMetaInput {
   extra?: MetaDescriptor[];
 }
 
-function applyTemplate(template: string, title: string) {
-  return template.includes("%s") ? template.replace("%s", title) : `${title} | ${template}`;
+// A blank or bare "%s" template would drop the brand, so append the site name.
+function applyTemplate(template: string, title: string, siteName: string) {
+  const usable = template.trim() && template.trim() !== "%s" ? template : `%s | ${siteName}`;
+  return usable.includes("%s") ? usable.replace("%s", title) : `${title} | ${usable}`;
 }
 
 function clip(text: string) {
@@ -82,11 +92,15 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
   const { seo: site, origin } = getLayoutSeo(matches);
   const override = input.pageKey ? site.page_meta?.[input.pageKey] : undefined;
   const ownTitle = input.seo?.meta_title || override?.meta_title;
-  const title = ownTitle || (input.rawTitle ? input.title : applyTemplate(site.title_template, input.title));
+  const title = ownTitle || (input.rawTitle ? input.title : applyTemplate(site.title_template, input.title, site.site_name));
   const description = clip(
-    input.seo?.meta_description || override?.meta_description || input.description || site.default_description,
+    input.seo?.meta_description ||
+      override?.meta_description ||
+      input.description ||
+      site.default_description ||
+      DEFAULT_SITE_DESCRIPTION,
   );
-  const image = input.seo?.og_image || input.image || site.default_og_image || "";
+  const image = input.seo?.og_image || input.image || site.default_og_image || `${origin}${DEFAULT_OG_IMAGE_PATH}`;
   const url = `${origin}${input.path}`;
   const canonical = input.seo?.canonical_url || url;
 
@@ -96,6 +110,7 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
     ...(input.seo?.noindex ? [{ name: "robots", content: "noindex,follow" }] : []),
     { tagName: "link", rel: "canonical", href: canonical },
     { property: "og:site_name", content: site.site_name },
+    { property: "og:locale", content: "en_AU" },
     { property: "og:type", content: input.type ?? "website" },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
@@ -109,14 +124,72 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
   ];
 }
 
-/** schema.org Organization for the whole site, from SEO settings. */
+/** schema.org store and website (with sitelinks search) for every page. */
 export function buildOrganizationJsonLd(seo: PublicSeoSettings, origin: string) {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: seo.site_name,
-    url: origin,
-    logo: `${origin}/branding/logo.svg`,
-    ...(seo.social_profiles.length ? { sameAs: seo.social_profiles } : {}),
+    "@graph": [
+      {
+        "@type": "AutoPartsStore",
+        "@id": `${origin}/#store`,
+        name: seo.site_name,
+        url: origin,
+        logo: `${origin}/branding/logo.svg`,
+        image: `${origin}${DEFAULT_OG_IMAGE_PATH}`,
+        description: seo.default_description || DEFAULT_SITE_DESCRIPTION,
+        telephone: `+61${SUPPORT_PHONE.slice(1)}`,
+        email: SUPPORT_EMAIL,
+        address: { "@type": "PostalAddress", ...STORE_POSTAL_ADDRESS },
+        areaServed: { "@type": "Country", name: "Australia" },
+        ...(seo.social_profiles.length ? { sameAs: seo.social_profiles } : {}),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${origin}/#website`,
+        name: seo.site_name,
+        url: origin,
+        publisher: { "@id": `${origin}/#store` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${origin}/shop?${SHOP_FILTER_PARAMS.search}={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
   };
+}
+
+/** schema.org BreadcrumbList; items without an href resolve to the page URL. */
+export function buildBreadcrumbJsonLd(items: { label: string; href?: string }[], origin: string, pageUrl: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.label,
+      item: item.href ? `${origin}${item.href}` : pageUrl,
+    })),
+  };
+}
+
+type DescribableProduct = Pick<ApiProduct, "title" | "description" | "brand" | "mpn" | "condition" | "authenticity" | "vehicle" | "categories">;
+
+/** Meta description from structured fields when the product has none. */
+export function buildProductDescription(product: DescribableProduct): string {
+  const own = stripHtml(product.description ?? "");
+  if (own) return own;
+  const v = product.vehicle;
+  const years = v?.year_from ? (v.year_to && v.year_to !== v.year_from ? `${v.year_from}–${v.year_to}` : `${v.year_from}`) : "";
+  const fits = [v?.make, v?.model, v?.model_code, years].filter(Boolean).join(" ");
+  const kind = [product.authenticity, product.categories?.[0]?.name].filter(Boolean).join(" ");
+  const condition = product.condition ? product.condition.charAt(0) + product.condition.slice(1).toLowerCase() : "";
+  return [
+    // Too little structured data to describe it, so lead with the title.
+    kind && fits ? `${kind} for ${fits}.` : `${product.title}${fits ? `, fits ${fits}` : ""}.`,
+    product.mpn ? `Part no. ${product.mpn}.` : "",
+    `${condition ? `${condition} condition, ` : ""}shipped Australia-wide from Melbourne.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

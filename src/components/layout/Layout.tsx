@@ -1,11 +1,10 @@
-import { useState } from "react";
 import { useLoaderData } from "react-router-dom";
 import type { Route } from "./+types/Layout";
-import { InquiryModal } from "@/components/InquiryModal";
 import { CartSync } from "@/components/cart/CartSync";
 import { LayoutChrome } from "@/components/layout/LayoutChrome";
-import { EMPTY_SEO_SETTINGS } from "@/constants/seo";
+import { DEFAULT_SITE_DESCRIPTION, EMPTY_SEO_SETTINGS } from "@/constants/seo";
 import { EMPTY_STOREFRONT_CONTENT } from "@/constants/storefront";
+import { InquiryModalProvider } from "@/context/InquiryModalContext";
 import { SearchModalProvider } from "@/context/SearchModalContext";
 import { SeoProvider } from "@/context/SeoContext";
 import { StorefrontContentProvider } from "@/context/StorefrontContentContext";
@@ -31,20 +30,23 @@ export async function loader({ request }: Route.LoaderArgs) {
 // Cart and checkout have no meta of their own; any page's meta replaces this.
 export function meta({ data }: Route.MetaArgs) {
   const seo = data?.seo ?? EMPTY_SEO_SETTINGS;
-  return [{ title: `${seo.site_name} | Premium Automotive Parts` }, { name: "description", content: seo.default_description }];
+  return [
+    { title: `Genuine & Aftermarket Car Parts Online | ${seo.site_name}` },
+    { name: "description", content: seo.default_description || DEFAULT_SITE_DESCRIPTION },
+  ];
 }
 
 export function Layout() {
-  const [inquiryOpen, setInquiryOpen] = useState(false);
   const { content, seo } = useLoaderData<typeof loader>();
 
   return (
     <StorefrontContentProvider value={content}>
       <SeoProvider value={seo}>
         <SearchModalProvider>
-          <LayoutChrome onInquiry={() => setInquiryOpen(true)} />
-          <InquiryModal open={inquiryOpen} onOpenChange={setInquiryOpen} />
-          <CartSync />
+          <InquiryModalProvider>
+            <LayoutChrome />
+            <CartSync />
+          </InquiryModalProvider>
         </SearchModalProvider>
       </SeoProvider>
     </StorefrontContentProvider>

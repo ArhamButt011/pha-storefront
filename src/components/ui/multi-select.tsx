@@ -17,9 +17,7 @@ export interface MultiSelectProps {
   isSearchable?: boolean;
 }
 
-// Multi-value counterpart to <Select> — same theming and the same
-// portal/z-index/pointer-events fixes (shared via select-shared.ts), plus
-// removable chips for each selected value instead of a single value.
+// Multi-value <Select>: shared portal fixes, one removable chip per value.
 export const MultiSelect = React.memo(function MultiSelect({
   value = [],
   onValueChange,
@@ -30,6 +28,7 @@ export const MultiSelect = React.memo(function MultiSelect({
   maxMenuHeight = 240,
   isSearchable = true,
 }: MultiSelectProps) {
+  const instanceId = React.useId();
   const selected = React.useMemo(
     () => options.filter((o) => value.includes(o.value)),
     [options, value],
@@ -37,6 +36,8 @@ export const MultiSelect = React.memo(function MultiSelect({
 
   return (
     <ReactSelect<SelectOption, true>
+      // SSR-stable id; react-select's own counter differs server vs client.
+      instanceId={instanceId}
       isMulti
       value={selected}
       onChange={(opts) => onValueChange?.(opts ? opts.map((o) => o.value) : [])}
@@ -55,7 +56,7 @@ export const MultiSelect = React.memo(function MultiSelect({
       classNames={{
         control: (state) =>
           cn(
-            "flex w-full flex-wrap items-center gap-1.5 rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-sm text-fg transition",
+            "flex w-full flex-wrap items-center gap-1.5 rounded-md border border-border bg-bg px-3 py-2 text-sm text-fg transition",
             state.isFocused && "border-accent/60 ring-2 ring-accent/20",
             state.isDisabled && "cursor-not-allowed opacity-50",
           ),
@@ -63,7 +64,7 @@ export const MultiSelect = React.memo(function MultiSelect({
         input: () => "text-fg",
         indicatorSeparator: () => "hidden",
         dropdownIndicator: () => "text-fg-muted",
-        menu: () => "overflow-hidden rounded-lg border border-border bg-bg-2 shadow-lg",
+        menu: () => "overflow-hidden rounded-md border border-border bg-bg shadow-lg",
         menuList: () => "p-1",
         option: (state) =>
           cn(

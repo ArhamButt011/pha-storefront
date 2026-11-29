@@ -1,10 +1,12 @@
 import { ArrowRight, ShieldCheck, BadgeCheck, Headphones, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SummaryRow } from "@/components/cart/SummaryRow";
 import { TRUST_BADGES } from "@/constants/checkout";
 import { formatCurrency } from "@/utils/currency";
 import { checkoutShippingTotal, hasCalculatedShipping } from "@/utils/shipping";
 import type { CartItem } from "@/store/cartSlice";
 import type { DeliveryMethod, ShippingQuoteState } from "@/types/checkout";
+import { formatProductTitle } from "@/utils/productTitle";
 
 const BADGE_ICONS = [ShieldCheck, BadgeCheck, Headphones];
 
@@ -44,50 +46,41 @@ export function CheckoutOrderSummary({
     shippingQuote.status === "loading" ? "Calculating…" : shippingQuote.status === "error" ? "Unavailable" : "Enter postcode";
 
   return (
-    <div className="rounded-2xl border border-border bg-bg-2 p-6">
-      <h2 className="text-lg font-bold text-fg">Order Summary</h2>
+    <div className="rounded-lg bg-ink p-6 text-ink-fg sm:p-8">
+      <h2 className="border-b border-ink-border pb-4 font-display text-2xl font-bold">Order Summary</h2>
 
       <div className="mt-5 space-y-4">
         {items.map((item) => (
           <div key={item.id} className="flex items-center gap-3">
-            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg">
-              <img src={item.img} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
+            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-ink-2">
+              <img src={item.img} alt={formatProductTitle(item.title)} className="h-full w-full object-cover" loading="lazy" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-fg">{item.title}</p>
-              {item.meta && <p className="truncate text-xs text-fg-muted">{item.meta}</p>}
-              <p className="text-xs text-fg-muted">Qty: {item.quantity}</p>
+              <p className="truncate font-display font-bold">{formatProductTitle(item.title)}</p>
+              {item.meta && <p className="truncate text-xs text-ink-muted">{item.meta}</p>}
+              <p className="text-xs text-ink-muted">Qty: {item.quantity}</p>
             </div>
-            <p className="shrink-0 text-sm font-bold text-fg">{formatCurrency(item.price * item.quantity)}</p>
+            <p className="shrink-0 font-display font-bold">{formatCurrency(item.price * item.quantity)}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-5 space-y-3 border-t border-border pt-4 text-sm">
-        <div className="flex items-center justify-between">
-          <span className="text-fg-muted">Subtotal</span>
-          <span className="font-semibold text-fg">{formatCurrency(subtotal)}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-fg-muted">{shippingLabel}</span>
+      <div className="mt-5 space-y-3 border-t border-ink-border pt-5">
+        <SummaryRow tone="ink" label="Subtotal">{formatCurrency(subtotal)}</SummaryRow>
+        <SummaryRow tone="ink" label={shippingLabel}>
           {awaitingQuote ? (
-            <span className="font-semibold text-fg-muted">{pendingText}</span>
+            <span className="text-ink-muted">{pendingText}</span>
           ) : (
-            <span className={shipping > 0 ? "font-semibold text-fg" : "font-semibold text-ok"}>
-              {shipping > 0 ? formatCurrency(shipping) : "Free"}
-            </span>
+            <span className={shipping > 0 ? undefined : "text-ok"}>{shipping > 0 ? formatCurrency(shipping) : "Free"}</span>
           )}
-        </div>
+        </SummaryRow>
         {discount && (
-          <div className="flex items-center justify-between">
-            <span className="text-fg-muted">{discount.label}</span>
-            <span className="font-semibold text-ok">
-              −{formatCurrency(discount.amount)}
-            </span>
-          </div>
+          <SummaryRow tone="ink" label={discount.label}>
+            <span className="text-ok">−{formatCurrency(discount.amount)}</span>
+          </SummaryRow>
         )}
         {awaitingQuote && shippingQuote.status === "needs_address" && (
-          <p className="text-xs text-fg-muted">Enter your postcode and suburb to see the courier price.</p>
+          <p className="text-xs text-ink-muted">Enter your postcode and suburb to see the courier price.</p>
         )}
         {!isPickup && shippingQuote.status === "error" && (
           <p role="alert" className="text-xs text-danger">
@@ -96,12 +89,14 @@ export function CheckoutOrderSummary({
         )}
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between border-t border-border pt-4">
-        <span className="font-bold text-fg">{awaitingQuote ? "Total (excl. shipping)" : "Total"}</span>
-        <span className="font-display text-2xl font-black text-accent">{formatCurrency(total)}</span>
+      <div className="mt-5 flex items-baseline justify-between gap-3 border-t border-ink-border pt-5">
+        <span className="font-display text-lg font-semibold uppercase tracking-wide">
+          {awaitingQuote ? "Total (excl. shipping)" : "Total"}
+        </span>
+        <span className="font-display text-3xl font-bold text-accent">{formatCurrency(total)}</span>
       </div>
 
-      <Button size="lg" className="mt-6 w-full gap-2" onClick={onContinue} disabled={disabled || submitting || awaitingQuote}>
+      <Button size="lg" className="mt-6 w-full" onClick={onContinue} disabled={disabled || submitting || awaitingQuote}>
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -115,16 +110,18 @@ export function CheckoutOrderSummary({
         )}
       </Button>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-6 divide-y divide-ink-border border-t border-ink-border">
         {TRUST_BADGES.map((badge, i) => {
           const Icon = BADGE_ICONS[i];
-          const description = badge.description.replace("{make}", vehicleMake ?? "your");
+          const description = badge.description.replace("{make} ", vehicleMake ? `${vehicleMake} ` : "");
           return (
-            <div key={badge.title} className="flex items-center gap-3 rounded-xl border border-border bg-bg-3 px-4 py-3">
-              <Icon className="h-5 w-5 shrink-0 text-accent" />
+            <div key={badge.title} className="flex items-center gap-3 py-4 last:pb-0">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ink-3 text-accent">
+                <Icon className="h-5 w-5" />
+              </span>
               <div>
-                <p className="text-sm font-bold text-fg">{badge.title}</p>
-                <p className="text-xs text-fg-muted">{description}</p>
+                <p className="font-display font-bold">{badge.title}</p>
+                <p className="text-xs text-ink-muted">{description}</p>
               </div>
             </div>
           );

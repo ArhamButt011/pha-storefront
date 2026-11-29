@@ -17,15 +17,19 @@ export interface SelectProps {
   className?: string;
   /** Max height (px) of the dropdown menu before it scrolls. */
   maxMenuHeight?: number;
-  /** Whether typing filters the options. Defaults to true; set false for short, fixed lists like sort order. */
+  /** Typing filters options; turn off for short fixed lists like sort order. */
   isSearchable?: boolean;
-  /** Shows a per-field "x" to reset back to no selection. Off by default (e.g. a sort-order field should never be empty). */
+  /** Per-field "x" to clear; off by default so e.g. sort never goes empty. */
   isClearable?: boolean;
+  /** "ink" renders a tall dark field for dark bands such as the home finder. */
+  tone?: "light" | "ink";
+  // Id for the inner input, so a <label htmlFor> or error link can target it.
+  inputId?: string;
+  // Red error state, mirroring aria-invalid on <Input>.
+  invalid?: boolean;
 }
 
-// react-select ships unstyled-friendly `classNames` (v5.7+) so we can theme
-// it entirely with Tailwind instead of the `styles` object. This keeps it
-// visually identical to the old native/Radix versions.
+// react-select's `classNames` (v5.7+) lets Tailwind theme it, not `styles`.
 export const Select = React.memo(function Select({
   value,
   onValueChange,
@@ -36,7 +40,12 @@ export const Select = React.memo(function Select({
   maxMenuHeight = 240, // ~15rem, matches previous dropdown cap
   isSearchable = true,
   isClearable = false,
+  tone = "light",
+  inputId,
+  invalid = false,
 }: SelectProps) {
+  const instanceId = React.useId();
+  const ink = tone === "ink";
   const selected = React.useMemo(
     () => options.find((o) => o.value === value) ?? null,
     [options, value],
@@ -44,6 +53,10 @@ export const Select = React.memo(function Select({
 
   return (
     <ReactSelect<SelectOption, false>
+      // SSR-stable id; react-select's own counter differs server vs client.
+      instanceId={instanceId}
+      inputId={inputId}
+      aria-invalid={invalid || undefined}
       value={selected}
       onChange={(opt) => onValueChange?.(opt ? opt.value : "")}
       options={options}
@@ -60,18 +73,20 @@ export const Select = React.memo(function Select({
       classNames={{
         control: (state) =>
           cn(
-            "flex w-full items-center rounded-lg border border-border bg-bg-2 px-3 py-1.5 text-sm text-fg transition",
+            "flex w-full items-center rounded-md border px-3 py-2 text-sm transition",
+            ink ? "h-16 border-ink-border bg-ink-3 px-5 text-base text-ink-fg" : "border-border bg-bg text-fg",
             state.isFocused && "border-accent/60 ring-2 ring-accent/20",
+            invalid && "border-danger ring-2 ring-danger/20",
             state.isDisabled && "cursor-not-allowed opacity-50",
           ),
-        placeholder: () => "text-fg-muted",
-        singleValue: () => "text-fg",
-        input: () => "text-fg",
+        placeholder: () => (ink ? "text-ink-muted" : "text-fg-muted"),
+        singleValue: () => (ink ? "text-ink-fg" : "text-fg"),
+        input: () => (ink ? "text-ink-fg" : "text-fg"),
         indicatorSeparator: () => "hidden",
-        dropdownIndicator: () => "text-fg-muted",
+        dropdownIndicator: () => (ink ? "text-ink-fg" : "text-fg-muted"),
         clearIndicator: () => "text-fg-muted transition-colors hover:text-danger cursor-pointer",
         menu: () =>
-          "overflow-hidden rounded-lg border border-border bg-bg-2 shadow-lg",
+          "overflow-hidden rounded-md border border-border bg-bg shadow-lg",
         menuList: () => "p-1",
         option: (state) =>
           cn(

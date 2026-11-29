@@ -6,8 +6,7 @@ export interface ProductGridSkeletonProps {
   className?: string;
 }
 
-// Same grid classes as the real product grid in ProductsListing, so swapping
-// skeleton <-> real cards doesn't reflow the page.
+// Same grid classes as ProductsListing, so swapping in cards never reflows.
 export function ProductGridSkeleton({ count, className }: ProductGridSkeletonProps) {
   return (
     <div className={cn("grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3", className)}>

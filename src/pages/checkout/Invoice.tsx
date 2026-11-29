@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, AlertTriangle, Printer, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageBanner } from "@/components/common/PageBanner";
+import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
+import { CheckoutStatusMessage } from "@/components/checkout/CheckoutStatusMessage";
 import { InvoiceTitleBlock } from "@/components/checkout/invoice/InvoiceTitleBlock";
 import { InvoiceAddressCard, type InvoiceAddress } from "@/components/checkout/invoice/InvoiceAddressCard";
 import { InvoicePickupCard } from "@/components/checkout/invoice/InvoicePickupCard";
@@ -58,12 +61,14 @@ export function Invoice() {
     };
   }, [orderId, token, ready]);
 
+  const banner = <PageBanner title="Tax Invoice" breadcrumbs={[{ label: "Invoice" }]} image={PAGE_BANNER_IMAGES.checkout} className="print:hidden" />;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-bg">
-        <main className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 pb-24 pt-20 text-center sm:px-6 lg:pt-28">
-          <Loader2 className="h-6 w-6 animate-spin text-accent" />
-          <p className="text-sm text-fg-muted">Loading invoice…</p>
+        {banner}
+        <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+          <CheckoutStatusMessage icon={Loader2} spin title="Loading invoice…" />
         </main>
       </div>
     );
@@ -72,9 +77,11 @@ export function Invoice() {
   if (error || !order) {
     return (
       <div className="min-h-screen bg-bg">
-        <main className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 pb-24 pt-20 text-center sm:px-6 lg:pt-28">
-          <AlertTriangle className="h-6 w-6 text-danger" />
-          <p className="text-sm text-fg-muted">{error ?? "Invoice not found."}</p>
+        {banner}
+        <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+          <CheckoutStatusMessage icon={AlertTriangle} tone="danger" title="Couldn't load this invoice">
+            {error ?? "Invoice not found."}
+          </CheckoutStatusMessage>
         </main>
       </div>
     );
@@ -95,16 +102,16 @@ export function Invoice() {
 
   return (
     <div className="min-h-screen bg-bg">
-      <main className="mx-auto max-w-5xl space-y-6 px-4 pb-10 pt-20 sm:px-6 lg:px-8 lg:pt-28">
-        <div className="flex items-center justify-between gap-3 print:hidden">
-          <Link
-            to={`/checkout/confirmation?${orderId && token ? guestOrderQuery(orderId, token) : ""}`}
-            className="flex items-center gap-1.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Confirmation
-          </Link>
-          <Button size="sm" variant="secondary" className="gap-2" onClick={() => window.print()}>
+      {banner}
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-16 sm:px-6 lg:px-8 print:max-w-none print:p-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <Button asChild variant="outline" size="sm">
+            <Link to={`/checkout/confirmation?${orderId && token ? guestOrderQuery(orderId, token) : ""}`}>
+              <ArrowLeft className="h-4 w-4" />
+              Back to Confirmation
+            </Link>
+          </Button>
+          <Button size="sm" variant="dark" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
             Print Invoice
           </Button>
