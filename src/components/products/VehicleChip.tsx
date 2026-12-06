@@ -4,7 +4,7 @@ import { useVehicle, type SelectedVehicle } from "@/context/VehicleContext";
 
 export function VehicleChip({ vehicle }: { vehicle: SelectedVehicle }) {
   const { setVehicle } = useVehicle();
-  const label = [vehicle.make, vehicle.model, vehicle.model_code].filter(Boolean).join(" ");
+  const label = [vehicle.make, vehicle.model, vehicle.model_code, vehicle.year_from].filter(Boolean).join(" ");
 
   return (
     <div className="flex shrink-0 items-center gap-3 rounded-sm bg-ink py-1.5 pr-1.5 pl-3 text-ink-fg">

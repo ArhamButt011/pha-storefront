@@ -73,7 +73,8 @@ export const Select = React.memo(function Select({
       classNames={{
         control: (state) =>
           cn(
-            "flex w-full items-center rounded-md border px-3 py-2 text-sm transition",
+            // 16px on phones: iOS zooms the page into any smaller focused field.
+            "flex w-full items-center rounded-md border px-3 py-2 text-base transition sm:text-sm",
             ink ? "h-16 border-ink-border bg-ink-3 px-5 text-base text-ink-fg" : "border-border bg-bg text-fg",
             state.isFocused && "border-accent/60 ring-2 ring-accent/20",
             invalid && "border-danger ring-2 ring-danger/20",

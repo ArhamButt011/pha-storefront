@@ -1,9 +1,11 @@
 import { memo } from "react";
-import { CarFront, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { FilterWidget } from "@/components/products/FilterWidget";
+import { VehicleFilter } from "@/components/products/VehicleFilter";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/utils/cn";
 import type { StockFilterValue } from "@/constants/shopFilters";
 
 export interface FacetOption {
@@ -28,7 +30,9 @@ export interface FilterSidebarProps {
   stock: StockFilterValue | null;
   onStockChange: (value: StockFilterValue | null) => void;
   onClearAll: () => void;
-  vehicleFitmentLabel?: string;
+  className?: string;
+  // The phone sheet has its own Clear all in its footer.
+  hideClearButton?: boolean;
 }
 
 const OPTION_ROW =
@@ -46,18 +50,12 @@ export const FilterSidebar = memo(function FilterSidebar({
   stock,
   onStockChange,
   onClearAll,
-  vehicleFitmentLabel,
+  className,
+  hideClearButton = false,
 }: FilterSidebarProps) {
   return (
-    <aside className="w-full shrink-0 space-y-6 lg:w-72">
-      {vehicleFitmentLabel && (
-        <FilterWidget title="Vehicle Fitment">
-          <div className="flex items-center gap-2.5 rounded-sm bg-ink px-4 py-3 text-sm font-semibold text-ink-fg">
-            <CarFront className="h-4 w-4 shrink-0 text-accent" />
-            Filtered for {vehicleFitmentLabel}
-          </div>
-        </FilterWidget>
-      )}
+    <aside className={cn("w-full shrink-0 space-y-6 lg:w-72", className)}>
+      <VehicleFilter />
 
       {partTypes.length > 0 && (
         <FilterWidget title="Part Type">
@@ -120,10 +118,12 @@ export const FilterSidebar = memo(function FilterSidebar({
         </div>
       </FilterWidget>
 
-      <Button variant="dark" className="w-full" onClick={onClearAll}>
-        <RotateCcw className="h-4 w-4" />
-        Clear All Filters
-      </Button>
+      {!hideClearButton && (
+        <Button variant="dark" className="w-full" onClick={onClearAll}>
+          <RotateCcw className="h-4 w-4" />
+          Clear All Filters
+        </Button>
+      )}
     </aside>
   );
 });

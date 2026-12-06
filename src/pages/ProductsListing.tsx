@@ -5,7 +5,8 @@ import { PageBanner } from "@/components/common/PageBanner";
 import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
 import { getCategoryImage } from "@/lib/categoryImages";
 import { ActiveFilters } from "@/components/products/ActiveFilters";
-import { FilterSidebar, type FacetOption } from "@/components/products/FilterSidebar";
+import { FilterSidebar, type FacetOption, type FilterSidebarProps } from "@/components/products/FilterSidebar";
+import { MobileFilterSheet } from "@/components/products/MobileFilterSheet";
 import { ResultsHeader } from "@/components/products/ResultsHeader";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductGridSkeleton } from "@/components/products/ProductGridSkeleton";
@@ -26,7 +27,8 @@ import {
   type AuthenticityFilterValue,
 } from "@/constants/shopFilters";
 
-const PAGE_SIZE = 9;
+// Divides evenly into the 2- and 3-column grids.
+const PAGE_SIZE = 12;
 
 // Query params that don't change what a listing is about; the rest noindex.
 const LISTING_INDEXABLE_PARAMS = new Set<string>([SHOP_FILTER_PARAMS.page, SHOP_FILTER_PARAMS.categories]);
@@ -230,9 +232,24 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
     ? [{ label: "Categories", href: "/categories" }, { label: category.name }]
     : [{ label: filters.search ? "Search Results" : "All Parts" }];
 
-  const vehicleLabel = vehicle?.make
-    ? [vehicle.make, vehicle.model, vehicle.model_code].filter(Boolean).join(" ")
-    : undefined;
+
+  const filterProps: FilterSidebarProps = {
+    partTypes,
+    selectedPartTypeIds: filters.categoryIds,
+    onTogglePartType: filters.toggleCategory,
+    priceMin: priceMinInput,
+    priceMax: priceMaxInput,
+    onPriceMinChange: setPriceMinInput,
+    onPriceMaxChange: setPriceMaxInput,
+    stock: filters.stock,
+    onStockChange: filters.setStock,
+    onClearAll: clearAll,
+  };
+  const activeFilterCount =
+    filters.categoryIds.length +
+    (filters.priceMin || filters.priceMax ? 1 : 0) +
+    (filters.stock ? 1 : 0) +
+    (vehicle?.make ? 1 : 0);
 
   return (
     <>
@@ -243,24 +260,20 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
         image={category ? getCategoryImage(category.slug, 0) : PAGE_BANNER_IMAGES.shop}
       />
 
-      <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
-          <FilterSidebar
-            partTypes={partTypes}
-            selectedPartTypeIds={filters.categoryIds}
-            onTogglePartType={filters.toggleCategory}
-            priceMin={priceMinInput}
-            priceMax={priceMaxInput}
-            onPriceMinChange={setPriceMinInput}
-            onPriceMaxChange={setPriceMaxInput}
-            stock={filters.stock}
-            onStockChange={filters.setStock}
-            onClearAll={clearAll}
-            vehicleFitmentLabel={vehicleLabel}
-          />
+          {/* Desktop sidebar; phones and tablets use the sheet in the results bar. */}
+          <FilterSidebar {...filterProps} className="hidden lg:block" />
 
           <div className="min-w-0 flex-1">
-            <ResultsHeader count={total} sort={filters.sort} onSortChange={filters.setSort} />
+            <ResultsHeader
+              count={total}
+              sort={filters.sort}
+              onSortChange={filters.setSort}
+              filterTrigger={
+                <MobileFilterSheet {...filterProps} activeCount={activeFilterCount} resultCount={total} />
+              }
+            />
             <ActiveFilters
               filters={filters}
               categories={partTypes}
@@ -274,7 +287,7 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
             ) : loaderData.error ? (
               <div className="rounded-lg bg-bg-2 px-6 py-16 text-center text-fg-muted">{loaderData.error}</div>
             ) : categoryProducts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3">
                 {categoryProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

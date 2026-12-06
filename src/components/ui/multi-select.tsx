@@ -56,7 +56,7 @@ export const MultiSelect = React.memo(function MultiSelect({
       classNames={{
         control: (state) =>
           cn(
-            "flex w-full flex-wrap items-center gap-1.5 rounded-md border border-border bg-bg px-3 py-2 text-sm text-fg transition",
+            "flex w-full flex-wrap items-center gap-1.5 rounded-md border border-border bg-bg px-3 py-2 text-base text-fg transition sm:text-sm",
             state.isFocused && "border-accent/60 ring-2 ring-accent/20",
             state.isDisabled && "cursor-not-allowed opacity-50",
           ),

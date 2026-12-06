@@ -26,7 +26,7 @@ export function Tabs({ options, value, onValueChange, className }: TabsProps) {
             aria-selected={active}
             onClick={() => onValueChange(o.value)}
             className={cn(
-              "flex-1 px-3 py-4 text-base font-semibold transition-colors sm:text-lg",
+              "flex-1 px-2 py-3 text-sm leading-tight font-semibold transition-colors sm:px-3 sm:py-4 sm:text-lg",
               active ? "bg-accent text-accent-fg" : "text-fg-muted hover:text-fg",
             )}
           >

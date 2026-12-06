@@ -73,6 +73,7 @@
   --animate-ken-burns: kenBurns 9s ease-out forwards;
   --animate-progress:  progressFill linear forwards;
   --animate-sheen:     sheen 3.5s ease-in-out infinite;
+  --animate-sheet-up:  sheetUp 0.3s cubic-bezier(0.16,1,0.3,1);
 }
 
 /* Keyframes */
@@ -103,6 +104,10 @@
 @keyframes sheen {
   0%, 60% { transform: translateX(-120%) skewX(-20deg); }
   100%    { transform: translateX(320%) skewX(-20deg); }
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
 }
 @keyframes counterUp {
   from { opacity: 0; transform: translateY(10px); }

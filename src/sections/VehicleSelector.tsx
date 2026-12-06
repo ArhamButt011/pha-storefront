@@ -1,19 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { HeaderSearchBar } from "@/components/search/HeaderSearchBar";
 import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
 import { cn } from "@/utils/cn";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useVehicle, type SelectedVehicle } from "@/context/VehicleContext";
-import {
-  getVehicleMakes,
-  getVehicleModels,
-  getVehicleModelCodes,
-  getVehicleYears,
-} from "@/lib/api/vehicle-model";
+import { useVehicleOptions } from "@/hooks/useVehicleOptions";
 import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/constants/contact";
 import { FINDER_TABS, type FinderMode } from "@/constants/home";
 
@@ -46,69 +40,7 @@ export function VehicleSelector({ embedded = false }: VehicleSelectorProps) {
 
   const { make, model, model_code, year_from } = draft;
 
-  const [makes, setMakes] = useState<string[]>([]);
-  const [models, setModels] = useState<string[]>([]);
-  const [modelCodes, setModelCodes] = useState<string[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      try {
-        const res = await getVehicleMakes();
-        if (!cancelled) setMakes(res.data);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    load();
-    return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    if (!make) { setModels([]); return; }
-    let cancelled = false;
-    async function load() {
-      try {
-        const res = await getVehicleModels(make);
-        if (!cancelled) setModels(res.data);
-      } catch (err) {
-        if (!cancelled) setModels([]);
-        console.error(err);
-      }
-    }
-    load();
-    return () => { cancelled = true; };
-  }, [make]);
-
-  useEffect(() => {
-    if (!make || !model) { setModelCodes([]); return; }
-    let cancelled = false;
-    async function load() {
-      try {
-        const res = await getVehicleModelCodes(make, model);
-        if (!cancelled) setModelCodes(res.data);
-      } catch (err) {
-        if (!cancelled) setModelCodes([]);
-        console.error(err);
-      }
-    }
-    load();
-    return () => { cancelled = true; };
-  }, [make, model]);
-
-  // Stable references so the memoised <Select> skips unrelated re-renders.
-  const makeOptions = useMemo(
-    () => makes.map((m) => ({ value: m, label: m })),
-    [makes],
-  );
-  const modelOptions = useMemo(
-    () => models.map((m) => ({ value: m, label: m })),
-    [models],
-  );
-  const modelCodeOptions = useMemo(
-    () => modelCodes.map((c) => ({ value: c, label: c })),
-    [modelCodes],
-  );
+  const { makeOptions, modelOptions, modelCodeOptions, yearOptions } = useVehicleOptions(make, model, model_code);
 
   function update(patch: Partial<SelectedVehicle>) {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -122,18 +54,13 @@ export function VehicleSelector({ embedded = false }: VehicleSelectorProps) {
     update({ model: nextModel, model_code: "", year_from: "", year_to: "" });
   }
 
-  async function handleModelCodeChange(nextModelCode: string) {
+  function handleModelCodeChange(nextModelCode: string) {
     update({ model_code: nextModelCode, year_from: "", year_to: "" });
-    try {
-      const res = await getVehicleYears(make, model, nextModelCode);
-      update({
-        model_code: nextModelCode,
-        year_from: String(res.data.year_from),
-        year_to: res.data.year_to != null ? String(res.data.year_to) : "",
-      });
-    } catch (err) {
-      console.error(err);
-    }
+  }
+
+  // One year: the shop matches it against each part's fitment range.
+  function handleYearChange(nextYear: string) {
+    update({ year_from: nextYear, year_to: nextYear });
   }
 
   function handleFindParts() {
@@ -156,7 +83,7 @@ export function VehicleSelector({ embedded = false }: VehicleSelectorProps) {
     >
       <div className="overflow-hidden rounded-lg bg-bg shadow-card">
         <Tabs options={FINDER_TABS} value={mode} onValueChange={(v) => setMode(v as FinderMode)} className="border-l-0" />
-        <div className="p-5 sm:p-6">
+        <div className="p-4 sm:p-6">
           {mode === "vehicle" ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
               <label className={FIELD_CLASS}>
@@ -165,28 +92,33 @@ export function VehicleSelector({ embedded = false }: VehicleSelectorProps) {
               </label>
               <label className={FIELD_CLASS}>
                 <span className={LABEL_CLASS}>Model</span>
-                <Select value={model} onValueChange={handleModelChange} placeholder="Select model" disabled={!make} options={modelOptions} />
+                <Select
+                  value={model}
+                  onValueChange={handleModelChange}
+                  placeholder={make ? "Select model" : "Select make first"}
+                  disabled={!make}
+                  options={modelOptions}
+                />
               </label>
               <label className={FIELD_CLASS}>
                 <span className={LABEL_CLASS}>Model code</span>
                 <Select
                   value={model_code}
                   onValueChange={handleModelCodeChange}
-                  placeholder="Select code"
+                  placeholder={model ? "Select code" : "Select model first"}
                   disabled={!model}
                   options={modelCodeOptions}
                 />
               </label>
               <label className={FIELD_CLASS}>
                 <span className={LABEL_CLASS}>Year</span>
-                <Input
-                  type="number"
-                  min="1900"
-                  max="2100"
+                <Select
                   value={year_from}
-                  onChange={(e) => update({ year_from: e.target.value })}
-                  placeholder="e.g. 2018"
-                  className="py-2.5"
+                  onValueChange={handleYearChange}
+                  placeholder={model_code ? "Select year" : "Select code first"}
+                  disabled={!model_code}
+                  options={yearOptions}
+                  isSearchable={false}
                 />
               </label>
               <Button className="h-12 sm:col-span-2 lg:col-span-1" onClick={handleFindParts}>

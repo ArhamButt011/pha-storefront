@@ -59,7 +59,7 @@ export function Footer() {
       <div className="relative mx-auto max-w-site px-4 pt-28 pb-20 sm:px-6 lg:px-8">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[19rem_12rem_17rem_1fr] lg:gap-6 xl:gap-12">
           <div>
-            <BrandLogo />
+            <BrandLogo singleLine />
             <p className="mt-6 leading-relaxed font-medium text-ink-subtle">
               Your destination for genuine and aftermarket automotive parts. Explore our extensive range of vehicle components with Australia-wide delivery from Campbellfield, Melbourne.
             </p>
@@ -107,12 +107,14 @@ export function Footer() {
 
       <div className="relative border-t border-ink-border">
         <div className="mx-auto flex max-w-site flex-col items-center justify-between gap-4 px-4 py-7 sm:px-6 md:flex-row lg:px-8">
-          <p className="font-semibold text-ink-subtle">
-            © Copyright {new Date().getFullYear()} <span className="text-accent">Parts Hub Australia</span>. All Rights
-            Reserved By{" "}
-            <a href="https://partsmanager.com.au/" target="_blank" rel="noreferrer" className="text-accent hover:underline">
-              Parts Manager
-            </a>
+          <p className="text-center font-semibold text-ink-subtle md:text-left">
+            © Copyright {new Date().getFullYear()} <span className="text-accent">Parts Hub Australia</span>. {" "}
+            <span className="whitespace-nowrap">
+              Powered by{" "}
+              <a href="https://partsmanager.com.au/" target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                Parts Manager
+              </a>
+            </span>
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {PAYMENT_BRANDS.map((brand) => (

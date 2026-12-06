@@ -53,22 +53,22 @@ export function ProductCard({ product }: { product: Product }) {
         <img src={product.img} alt={title} className="card-img h-full w-full object-cover" loading="lazy" />
         {sale ? (
           <span
-            className={cn("absolute top-3 left-3 flex items-center gap-1 rounded-sm px-2.5 py-1 font-display text-sm font-bold uppercase", badge?.className)}
+            className={cn("absolute top-2 left-2 flex items-center gap-1 rounded-sm px-2 py-0.5 font-display text-xs font-bold uppercase sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-sm", badge?.className)}
             style={badge?.style}
           >
             <Zap className="h-3 w-3 fill-current" />
             {sale.discount_type === "percent" ? `-${sale.discount_value}%` : "Flash sale"}
           </span>
         ) : product.badge && (
-          <span className={cn("absolute top-3 left-3 rounded-sm px-2.5 py-1 font-display text-sm font-bold uppercase", BADGE_CLASS[product.badge])}>
+          <span className={cn("absolute top-2 left-2 rounded-sm px-2 py-0.5 font-display text-xs font-bold uppercase sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-sm", BADGE_CLASS[product.badge])}>
             {BADGE_LABEL[product.badge]}
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col border-t-2 border-transparent p-5 transition-colors group-hover:border-accent">
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="truncate font-display text-sm font-semibold tracking-wide text-accent uppercase">{product.make}</span>
+      <div className="flex flex-1 flex-col border-t-2 border-transparent p-3 transition-colors sm:p-5 group-hover:border-accent">
+        <div className="mb-1 flex items-center justify-between gap-2 sm:mb-1.5">
+          <span className="truncate font-display text-xs font-semibold sm:text-sm tracking-wide text-accent uppercase">{product.make}</span>
           {/* <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-fg-muted">
             <Star className="h-3.5 w-3.5 fill-accent text-accent" />
             {product.rating.toFixed(1)}
@@ -77,29 +77,29 @@ export function ProductCard({ product }: { product: Product }) {
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <h3 className="mb-4 line-clamp-2 font-display text-lg leading-snug font-bold text-fg transition-colors group-hover:text-accent">{title}</h3>
+            <h3 className="mb-3 line-clamp-2 font-display text-sm leading-snug font-bold text-fg sm:mb-4 sm:text-lg transition-colors group-hover:text-accent">{title}</h3>
           </TooltipTrigger>
           <TooltipContent side="top">{title}</TooltipContent>
         </Tooltip>
 
-        <div className="mt-auto flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className={cn("font-display text-2xl font-bold", discounted !== null ? "text-danger" : "text-fg")}>
+        <div className="mt-auto flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className={cn("font-display text-lg font-bold sm:text-2xl", discounted !== null ? "text-danger" : "text-fg")}>
               {discounted !== null ? formatCurrency(discounted) : `A$${product.price.toLocaleString()}`}
             </span>
             {discounted !== null ? (
-              <span className="text-sm text-fg-muted/60 line-through">{formatCurrency(product.price)}</span>
+              <span className="text-xs text-fg-muted/60 line-through sm:text-sm">{formatCurrency(product.price)}</span>
             ) : (
               product.oldPrice && (
-                <span className="text-sm text-fg-muted/60 line-through">A${product.oldPrice.toLocaleString()}</span>
+                <span className="text-xs text-fg-muted/60 line-through sm:text-sm">A${product.oldPrice.toLocaleString()}</span>
               )
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Button size="icon" onClick={handleAdd} disabled={outOfStock} title="Add to Cart" aria-label="Add to cart">
+            <Button size="icon" className="h-9 w-9 sm:h-10 sm:w-10" onClick={handleAdd} disabled={outOfStock} title="Add to Cart" aria-label="Add to cart">
               <ShoppingCart className="h-4 w-4" />
             </Button>
-            <Button size="icon" variant="dark" onClick={handleBuyNow} disabled={outOfStock} title="Buy Now" aria-label="Buy now">
+            <Button size="icon" variant="dark" className="h-9 w-9 sm:h-10 sm:w-10" onClick={handleBuyNow} disabled={outOfStock} title="Buy Now" aria-label="Buy now">
               <Zap className="h-4 w-4" />
             </Button>
           </div>
@@ -108,7 +108,7 @@ export function ProductCard({ product }: { product: Product }) {
         {sale && discounted === null && (
           <p className="mt-2 text-xs font-bold uppercase text-danger">{saleNote(sale)}</p>
         )}
-        <div className="mt-3 flex items-center gap-2 text-xs text-fg-muted">
+        <div className="mt-2 flex items-center gap-2 text-xs text-fg-muted sm:mt-3">
           <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", STOCK_DOT[product.stock.status])} />
           {product.stock.label}
         </div>

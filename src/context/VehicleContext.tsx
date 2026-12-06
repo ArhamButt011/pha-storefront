@@ -1,5 +1,6 @@
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
+import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
 
 export interface SelectedVehicle {
   make: string;
@@ -41,6 +42,8 @@ export function useVehicle() {
         (prev) => {
           const params = new URLSearchParams(prev);
           VEHICLE_PARAM_KEYS.forEach((key) => params.delete(key));
+          // A new vehicle means a new result set: start from page 1.
+          params.delete(SHOP_FILTER_PARAMS.page);
           if (next?.make) {
             params.set("make", next.make);
             if (next.model) params.set("model", next.model);
