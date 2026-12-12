@@ -8,7 +8,17 @@ export interface SeoMeta {
   noindex: boolean;
 }
 
-export type PageMetaKey = "home" | "shop" | "categories" | "bundles" | "blog";
+export type PageMetaKey =
+  | "home"
+  | "shop"
+  | "categories"
+  | "bundles"
+  | "blog"
+  | "parts"
+  | "about"
+  | "contact"
+  | "returns_policy"
+  | "shipping_policy";
 
 export interface PageMetaOverride {
   meta_title: string;
@@ -88,12 +98,33 @@ export interface SitemapEntry {
   updated_at: string | null;
 }
 
+export interface VehicleModelLanding {
+  model: string;
+  slug: string;
+  count: number;
+}
+
+// A make with enough published parts for its own /parts page.
+export interface VehicleLanding {
+  make: string;
+  slug: string;
+  count: number;
+  models: VehicleModelLanding[];
+}
+
 export interface SitemapEntries {
   categories: SitemapEntry[];
   pages: SitemapEntry[];
   articles: SitemapEntry[];
-  products: SitemapEntry[];
+  vehicles: VehicleLanding[];
+  // Number of products-N.xml files.
+  product_files: number;
   truncated: boolean;
+}
+
+export interface SitemapProduct extends SitemapEntry {
+  title: string;
+  image: string | null;
 }
 
 // What the layout loader hands every route's meta.

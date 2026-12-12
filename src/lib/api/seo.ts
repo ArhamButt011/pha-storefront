@@ -8,6 +8,8 @@ import type {
   PublicSeoSettings,
   RedirectTarget,
   SitemapEntries,
+  SitemapProduct,
+  VehicleLanding,
 } from "@/types/seo";
 
 export const getPublicSeo = async () => {
@@ -44,5 +46,15 @@ export const resolveRedirect = async (path: string) => {
 
 export const getSitemapEntries = async () => {
   const { data } = await apiClient.get<BeResponse<SitemapEntries>>("/seo/public/sitemap");
+  return data;
+};
+
+export const getSitemapProducts = async (page: number) => {
+  const { data } = await apiClient.get<BeResponse<SitemapProduct[]>>("/seo/public/sitemap/products", { params: { page } });
+  return data;
+};
+
+export const getVehicleLandings = async () => {
+  const { data } = await apiClient.get<BeResponse<VehicleLanding[]>>("/seo/public/vehicles");
   return data;
 };

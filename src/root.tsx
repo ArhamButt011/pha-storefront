@@ -14,8 +14,23 @@ import {
 import { Provider } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-400-italic.css";
+import "@fontsource/barlow/latin-500.css";
+import "@fontsource/barlow/latin-600.css";
+import "@fontsource/barlow/latin-700.css";
+import "@fontsource/barlow/latin-800.css";
+import "@fontsource/roboto/latin-400.css";
+import "@fontsource/roboto/latin-400-italic.css";
+import "@fontsource/roboto/latin-500.css";
+import "@fontsource/roboto/latin-600.css";
+import "@fontsource/roboto/latin-700.css";
+import "@fontsource/roboto/latin-700-italic.css";
+import barlowBoldFont from "@fontsource/barlow/files/barlow-latin-700-normal.woff2?url";
+import robotoRegularFont from "@fontsource/roboto/files/roboto-latin-400-normal.woff2?url";
 import "./index.css";
 import { VehicleProvider } from "@/context/VehicleContext";
+import type { Route } from "./+types/root";
 import { createServerStore } from "@/store/store";
 import { getBrowserStore, startPersisting } from "@/store/browserStore";
 import { Button } from "@/components/ui/button";
@@ -57,12 +72,9 @@ export function Layout({ children }: { children: ReactNode }) {
             dangerouslySetInnerHTML={{ __html: safeJsonLd(buildOrganizationJsonLd(seo, layoutData.origin)) }}
           />
         ) : null}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Roboto:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap"
-          rel="stylesheet"
-        />
+        {/* Self-hosted; the two faces above the fold load before CSS asks. */}
+        <link rel="preload" href={barlowBoldFont} as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href={robotoRegularFont} as="font" type="font/woff2" crossOrigin="" />
         <Meta />
         <Links />
       </head>
@@ -117,6 +129,13 @@ export default function App() {
       </VehicleProvider>
     </Provider>
   );
+}
+
+// Error pages get a real tab title and stay out of the index.
+export function meta({ error }: Route.MetaArgs) {
+  if (!error) return [];
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  return [{ title: notFound ? "Page not found" : "Something went wrong" }, { name: "robots", content: "noindex,follow" }];
 }
 
 export function ErrorBoundary({ error }: { error: unknown }) {

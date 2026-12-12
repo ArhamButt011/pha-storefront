@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { redirect, useLocation, useParams, useNavigation } from "react-router-dom";
+import { redirect, useLocation, useNavigation } from "react-router-dom";
 import type { Route } from "./+types/ProductsListing";
 import { PageBanner } from "@/components/common/PageBanner";
 import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
@@ -10,15 +10,20 @@ import { MobileFilterSheet } from "@/components/products/MobileFilterSheet";
 import { ResultsHeader } from "@/components/products/ResultsHeader";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductGridSkeleton } from "@/components/products/ProductGridSkeleton";
+import { ListingIntro } from "@/components/products/ListingIntro";
+import { JsonLd } from "@/components/common/JsonLd";
 import { Pagination } from "@/components/ui/pagination";
 import { useVehicle } from "@/context/VehicleContext";
 import { useShopFilters } from "@/hooks/useShopFilters";
 import { getCategory, getCategories } from "@/lib/api/categories";
 import { getProducts } from "@/lib/api/product";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
-import { buildMeta, getOrigin } from "@/lib/seo";
+import { buildItemListJsonLd, buildMeta, getOrigin } from "@/lib/seo";
+import { formatProductTitle } from "@/utils/productTitle";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { ApiError } from "@/lib/api/client";
+import { categoryPath } from "@/utils/shopPaths";
+import type { ApiCategory } from "@/types/category";
 import {
   SHOP_FILTER_PARAMS,
   DEFAULT_SORT,
@@ -33,8 +38,24 @@ const PAGE_SIZE = 12;
 // Query params that don't change what a listing is about; the rest noindex.
 const LISTING_INDEXABLE_PARAMS = new Set<string>([SHOP_FILTER_PARAMS.page, SHOP_FILTER_PARAMS.categories]);
 
-// Category routes use Mongo ids; anything else is treated as a slug.
+const isFilteredView = (search: string) => [...new URLSearchParams(search).keys()].some((k) => !LISTING_INDEXABLE_PARAMS.has(k));
+
+// Old category links used Mongo ids; anything else is a slug.
 const OBJECT_ID = /^[a-f\d]{24}$/i;
+
+// Unknown id or slug resolves to null; an API outage still throws.
+async function findRouteCategory(key: string): Promise<ApiCategory | null> {
+  if (OBJECT_ID.test(key)) {
+    return getCategory(key)
+      .then((res) => res.data)
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) return null;
+        throw err;
+      });
+  }
+  const res = await getCategories({ slugs: key, limit: 1 });
+  return res.data.items[0] ?? null;
+}
 
 // UI sort to API sort; "newest" and "rating" have no API sort, so default.
 function mapSortToApiParam(sort: string): string | undefined {
@@ -55,7 +76,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const P = SHOP_FILTER_PARAMS;
 
   const categoryIds = sp.getAll(P.categories);
-  if (categoryIds.length === 0 && params.categoryId) categoryIds.push(params.categoryId);
 
   const priceMin = sp.get(P.priceMin) ?? "";
   const priceMax = sp.get(P.priceMax) ?? "";
@@ -75,17 +95,17 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const origin = getOrigin(request);
 
-  // Old and shared links use /shop/<slug>; send them to the id route.
-  if (params.categoryId && !OBJECT_ID.test(params.categoryId)) {
-    const match = await getCategories({ slugs: params.categoryId, limit: 1 })
-      .then((res) => res.data.items[0])
-      .catch(() => undefined);
-    if (match) {
+  // Slugs are canonical; old /shop/<id> links 301 to them.
+  let category: ApiCategory | null = null;
+  if (params.categoryId) {
+    category = await findRouteCategory(params.categoryId);
+    if (!category) return redirectOrNotFound(request);
+    if (OBJECT_ID.test(params.categoryId) && category.slug) {
       sp.delete(P.categories);
       const qs = sp.toString();
-      throw redirect(`/shop/${match._id}${qs ? `?${qs}` : ""}`, 301);
+      throw redirect(`${categoryPath(category.slug)}${qs ? `?${qs}` : ""}`, 301);
     }
-    return redirectOrNotFound(request);
+    if (categoryIds.length === 0) categoryIds.push(category._id);
   }
 
   // Facet counts follow the other filters but never `categories` itself.
@@ -104,8 +124,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   };
 
   try {
-    const [categoryRes, productsRes, partTypesRes] = await Promise.all([
-      params.categoryId ? getCategory(params.categoryId) : Promise.resolve(null),
+    const [productsRes, partTypesRes] = await Promise.all([
       getProducts({
         ...sharedFilterParams,
         page,
@@ -118,7 +137,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ]);
 
     return {
-      category: categoryRes?.data ?? null,
+      category,
       products: productsRes.data.items,
       total: productsRes.data.total,
       totalPages: Math.max(1, productsRes.data.totalPages),
@@ -131,11 +150,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       error: null as string | null,
     };
   } catch (err) {
-    // An unknown category is a real 404, not a 200 "failed to load" page.
-    if (err instanceof ApiError && err.status === 404) return redirectOrNotFound(request);
     console.error(err);
     return {
-      category: null,
+      category,
       products: [],
       total: 0,
       totalPages: 1,
@@ -146,14 +163,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 }
 
-export function meta({ data, matches, params, location }: Route.MetaArgs) {
+export function meta({ data, matches, location }: Route.MetaArgs) {
   if (!data) return [];
   const { category } = data;
   const sp = new URLSearchParams(location.search);
   const page = Number(sp.get(SHOP_FILTER_PARAMS.page) ?? "1") || 1;
   // Search, filter and sort views duplicate the category, so keep them out.
-  const filtered = [...sp.keys()].some((k) => !LISTING_INDEXABLE_PARAMS.has(k));
-  const basePath = params.categoryId ? `/shop/${params.categoryId}` : "/shop";
+  const filtered = isFilteredView(location.search);
+  const basePath = category ? categoryPath(category.slug) : "/shop";
   return buildMeta(matches, {
     title: category ? category.name : "Shop All Parts",
     description: category
@@ -167,8 +184,8 @@ export function meta({ data, matches, params, location }: Route.MetaArgs) {
 }
 
 export default function ProductsListing({ loaderData }: Route.ComponentProps) {
-  const { categoryId } = useParams();
-  const filters = useShopFilters(categoryId);
+  // The route holds a slug; the filters and API work in category ids.
+  const filters = useShopFilters(loaderData.category?._id);
   const { search } = useLocation();
   const pageHref = (page: number) => {
     const next = new URLSearchParams(search);
@@ -183,6 +200,8 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
   const loading = navigation.state !== "idle";
 
   const category = loaderData.category;
+  // Only the plain category view is indexed, so only it carries copy/JSON-LD.
+  const indexable = !isFilteredView(search);
   const partTypes: FacetOption[] = loaderData.partTypes;
   const categoryProducts = loaderData.products.map(mapApiProductToProduct);
   const total = loaderData.total;
@@ -261,6 +280,15 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
       />
 
       <main className="mx-auto max-w-site px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+        {indexable && categoryProducts.length > 0 && (
+          <JsonLd
+            data={buildItemListJsonLd(
+              categoryProducts.map((p) => ({ name: formatProductTitle(p.title), path: `/product/${p.slug}` })),
+              loaderData.origin,
+              (filters.page - 1) * PAGE_SIZE + 1,
+            )}
+          />
+        )}
         <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
           {/* Desktop sidebar; phones and tablets use the sheet in the results bar. */}
           <FilterSidebar {...filterProps} className="hidden lg:block" />
@@ -299,6 +327,10 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
             )}
 
             <Pagination page={filters.page} totalPages={totalPages} onPageChange={filters.setPage} getHref={pageHref} className="mt-12" />
+
+            {indexable && filters.page === 1 && category?.description && (
+              <ListingIntro eyebrow="About this range" title={category.name} text={category.description} className="mt-16" />
+            )}
           </div>
         </div>
       </main>

@@ -3,6 +3,7 @@ import { BlogListingView } from "@/components/blog/BlogListingView";
 import { loadArticleListing, pageSuffix, tagPath } from "@/lib/blog";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { buildMeta } from "@/lib/seo";
+import { BLOG_TAG_MIN_INDEXABLE } from "@/constants/seo";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const tag = params.tag;
@@ -19,6 +20,8 @@ export function meta({ data, matches }: Route.MetaArgs) {
     title: `${data.tag} articles${page > 1 ? `, page ${page}` : ""}`,
     description: `Articles about ${data.tag.toLowerCase()} from our team.`,
     path: `${tagPath(data.tag)}${pageSuffix(page)}`,
+    // A tag with a post or two is a thin near-copy of those posts.
+    seo: data.articles.total < BLOG_TAG_MIN_INDEXABLE ? { noindex: true } : null,
   });
 }
 

@@ -3,6 +3,7 @@ import { type RouteConfig, route, index, layout } from "@react-router/dev/routes
 export default [
   // Resource routes: plain text/XML, no page chrome.
   route("sitemap.xml", "pages/Sitemap.ts"),
+  route("sitemaps/:file", "pages/SitemapSection.ts"),
   route("robots.txt", "pages/Robots.ts"),
   // Every page shares the Navbar/Footer chrome; cart and checkout have no loader.
   layout("components/layout/Layout.tsx", [
@@ -11,6 +12,8 @@ export default [
     // One route with an optional param: RR7 rejects one file on two routes.
     route("shop/:categoryId?", "pages/ProductsListing.tsx"),
     route("product/:slug", "pages/ProductDetails.tsx"),
+    route("parts", "pages/VehiclesIndex.tsx"),
+    route("parts/:make/:model?", "pages/VehicleLanding.tsx"),
     route("bundles", "pages/BundlesListing.tsx"),
     route("blog", "pages/BlogIndex.tsx"),
     route("blog/tag/:tag", "pages/BlogTag.tsx"),

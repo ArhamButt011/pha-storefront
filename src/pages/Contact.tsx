@@ -14,6 +14,7 @@ export function meta({ matches }: Route.MetaArgs) {
     title: "Contact Us",
     description: CONTACT_META_DESCRIPTION,
     path: "/contact",
+    pageKey: "contact",
   });
 }
 

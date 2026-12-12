@@ -2,9 +2,16 @@
 
 import type { MetaDescriptor } from "react-router";
 import { STORE_POSTAL_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/constants/contact";
-import { DEFAULT_OG_IMAGE_PATH, DEFAULT_SITE_DESCRIPTION, EMPTY_SEO_SETTINGS, LAYOUT_ROUTE_ID, META_DESCRIPTION_LENGTH } from "@/constants/seo";
+import {
+  DEFAULT_OG_IMAGE_PATH,
+  DEFAULT_SITE_DESCRIPTION,
+  EMPTY_SEO_SETTINGS,
+  JSON_LD_MAX_FITMENTS,
+  LAYOUT_ROUTE_ID,
+  META_DESCRIPTION_LENGTH,
+} from "@/constants/seo";
 import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
-import type { ApiProduct } from "@/types/apiProduct";
+import type { ApiProduct, ApiVehicle } from "@/types/apiProduct";
 import type { LayoutSeoData, PageMetaKey, PublicSeoSettings, SeoMeta } from "@/types/seo";
 
 // Pinned public origin (e.g. https://www.example.com.au) for canonical URLs.
@@ -173,15 +180,49 @@ export function buildBreadcrumbJsonLd(items: { label: string; href?: string }[],
   };
 }
 
+/** schema.org ItemList of the cards on a listing page, in display order. */
+export function buildItemListJsonLd(items: { name: string; path: string }[], origin: string, startPosition = 1) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: startPosition + i,
+      name: item.name,
+      url: `${origin}${item.path}`,
+    })),
+  };
+}
+
+const yearRange = (from: number | null | undefined, to: number | null | undefined) =>
+  from ? (to && to !== from ? `${from}–${to}` : `${from}`) : "";
+
+/** "Toyota Hilux GUN126 2015–2020", the label shoppers search with. */
+export function vehicleLabel(v: Partial<ApiVehicle> | null | undefined): string {
+  return [v?.make, v?.model, v?.model_code, yearRange(v?.year_from, v?.year_to)].filter(Boolean).join(" ");
+}
+
+/** Vehicles a part fits, as schema.org Car entries for Product JSON-LD. */
+export function buildFitmentJsonLd(fitments: ApiVehicle[]) {
+  return fitments
+    .filter((v) => v.make)
+    .slice(0, JSON_LD_MAX_FITMENTS)
+    .map((v) => ({
+      "@type": "Car",
+      name: vehicleLabel(v),
+      brand: { "@type": "Brand", name: v.make },
+      ...(v.model ? { model: v.model } : {}),
+      ...(v.year_from ? { vehicleModelDate: String(v.year_from) } : {}),
+    }));
+}
+
 type DescribableProduct = Pick<ApiProduct, "title" | "description" | "brand" | "mpn" | "condition" | "authenticity" | "vehicle" | "categories">;
 
 /** Meta description from structured fields when the product has none. */
 export function buildProductDescription(product: DescribableProduct): string {
   const own = stripHtml(product.description ?? "");
   if (own) return own;
-  const v = product.vehicle;
-  const years = v?.year_from ? (v.year_to && v.year_to !== v.year_from ? `${v.year_from}–${v.year_to}` : `${v.year_from}`) : "";
-  const fits = [v?.make, v?.model, v?.model_code, years].filter(Boolean).join(" ");
+  const fits = vehicleLabel(product.vehicle);
   const kind = [product.authenticity, product.categories?.[0]?.name].filter(Boolean).join(" ");
   const condition = product.condition ? product.condition.charAt(0) + product.condition.slice(1).toLowerCase() : "";
   return [

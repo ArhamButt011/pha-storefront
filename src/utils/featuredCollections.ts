@@ -1,5 +1,4 @@
 import { FEATURED_COLLECTIONS } from "@/constants/collections";
-import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
 import type { ApiCategory, FeaturedCollectionLink } from "@/types/category";
 
 /** Collections whose category exists, in their configured order. */
@@ -10,7 +9,3 @@ export function toCollectionLinks(categories: ApiCategory[]): FeaturedCollection
     return categoryId ? [{ ...collection, categoryId }] : [];
   });
 }
-
-/** Shop page with only this category ticked in the filters. */
-export const shopCategoryHref = (categoryId: string) =>
-  `/shop?${new URLSearchParams({ [SHOP_FILTER_PARAMS.categories]: categoryId })}`;

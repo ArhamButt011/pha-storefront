@@ -4,6 +4,8 @@
     "target": "ES2020",
     "useDefineForClassFields": true,
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    // SSR code reads process.env; listed so every editor sees Node types.
+    "types": ["node", "vite/client"],
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -17,10 +19,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-    // Lets a route file's `import type { Route } from "./+types/X"` resolve
-    // to the file react-router-typegen generates under .react-router/types
-    // (mirroring src/'s layout, since react-router.config.ts sets
-    // appDirectory: "src") — run `react-router typegen` before `tsc -b`.
+    // Resolves "./+types/X" route imports to react-router typegen output.
     "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "@/*": ["./src/*"]

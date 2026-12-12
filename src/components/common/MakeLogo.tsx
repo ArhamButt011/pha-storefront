@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { makeShopHref, type StockedMake } from "@/constants/makes";
+import type { StockedMake } from "@/constants/makes";
+import { toSlug, vehiclePath } from "@/utils/shopPaths";
 import { cn } from "@/utils/cn";
 
 interface MakeLogoProps {
@@ -9,11 +10,11 @@ interface MakeLogoProps {
   className?: string;
 }
 
-/** White make logo (or wordmark) linking to that make's parts in the shop. */
+/** White make logo (or wordmark) linking to that make's vehicle page. */
 export function MakeLogo({ make, decorative = false, className }: MakeLogoProps) {
   return (
     <Link
-      to={makeShopHref(make.name)}
+      to={vehiclePath(toSlug(make.name))}
       aria-hidden={decorative || undefined}
       tabIndex={decorative ? -1 : undefined}
       title={`${make.name} parts`}

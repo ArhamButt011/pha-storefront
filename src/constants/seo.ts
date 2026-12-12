@@ -23,6 +23,11 @@ export const EMPTY_SEO_SETTINGS: PublicSeoSettings = {
     categories: BLANK_PAGE_META,
     bundles: BLANK_PAGE_META,
     blog: BLANK_PAGE_META,
+    parts: BLANK_PAGE_META,
+    about: BLANK_PAGE_META,
+    contact: BLANK_PAGE_META,
+    returns_policy: BLANK_PAGE_META,
+    shipping_policy: BLANK_PAGE_META,
   },
   footer_pages: [],
 };
@@ -36,7 +41,34 @@ export const NOINDEX_PATH_PREFIXES = ["/cart", "/checkout"];
 export const META_DESCRIPTION_LENGTH = 160;
 
 // Static storefront pages listed in the sitemap ahead of catalogue URLs.
-export const SITEMAP_STATIC_PATHS = ["/", "/shop", "/categories", "/about", "/contact", "/blog", "/returns-policy", "/shipping-policy"];
+export const SITEMAP_STATIC_PATHS = [
+  "/",
+  "/shop",
+  "/categories",
+  "/parts",
+  "/about",
+  "/contact",
+  "/blog",
+  "/returns-policy",
+  "/shipping-policy",
+];
+
+// Section files listed by the /sitemap.xml index.
+export const SITEMAP_DIR = "/sitemaps";
+export const SITEMAP_CORE_FILE = "core.xml";
+export const SITEMAP_BLOG_FILE = "blog.xml";
+export const SITEMAP_PRODUCTS_FILE = /^products-(\d+)\.xml$/;
+export const sitemapProductsFile = (page: number) => `products-${page}.xml`;
+export const SITEMAP_XMLNS = "http://www.sitemaps.org/schemas/sitemap/0.9";
+export const SITEMAP_IMAGE_XMLNS = "http://www.google.com/schemas/sitemap-image/1.1";
+
+// Fewer published posts than this makes a tag page thin, so noindex it.
+export const BLOG_TAG_MIN_INDEXABLE = 3;
+
+// Caps the fitment list in Product JSON-LD; the page shows them all.
+export const JSON_LD_MAX_FITMENTS = 25;
+
+export const VEHICLES_PATH = "/parts";
 
 export const ROBOTS_DEFAULT_DISALLOW = ["/cart", "/checkout"];
 
