@@ -9,7 +9,9 @@ import { CategoryCardSkeleton } from "@/components/categories/CategoryCardSkelet
 import { IconInput } from "@/components/ui/icon-input";
 import { getCategories } from "@/lib/api/categories";
 import { getCategoryImage } from "@/lib/categoryImages";
-import { buildMeta, getOrigin } from "@/lib/seo";
+import { buildItemListJsonLd, buildMeta, getOrigin } from "@/lib/seo";
+import { JsonLd } from "@/components/common/JsonLd";
+import { categoryPath } from "@/utils/shopPaths";
 import type { CategoryWithImage } from "@/types/category";
 
 const SEARCH_DEBOUNCE_MS = 400;
@@ -97,6 +99,12 @@ export default function CategoriesGrid({ loaderData }: Route.ComponentProps) {
       />
 
       <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
+        <JsonLd
+          data={buildItemListJsonLd(
+            loaderData.categories.map((c) => ({ name: c.name, path: categoryPath(c.slug) })),
+            loaderData.origin,
+          )}
+        />
         <SectionHeading
           eyebrow="Browse categories"
           title="Find Parts By System"

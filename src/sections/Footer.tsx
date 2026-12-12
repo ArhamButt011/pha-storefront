@@ -10,12 +10,13 @@ import { Input } from "@/components/ui/input";
 import { subscribeNewsletter } from "@/lib/api/newsletter";
 import { STORE_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/constants/contact";
 import { ACCEPTED_CARD_BRANDS, BNPL_OPTIONS } from "@/constants/payments";
-import { BLOG_PATH, CONTENT_PAGE_PATH } from "@/constants/seo";
+import { BLOG_PATH, CONTENT_PAGE_PATH, VEHICLES_PATH } from "@/constants/seo";
 import { useSeo } from "@/context/SeoContext";
 
 const MAIN_MENU: FooterLink[] = [
   { label: "Shop All Parts", to: "/shop" },
   { label: "Shop by Category", to: "/categories" },
+  { label: "Shop by Vehicle", to: VEHICLES_PATH },
   { label: "About Us", to: "/about" },
   { label: "Contact Us", to: "/contact" },
   { label: "Blog", to: BLOG_PATH },

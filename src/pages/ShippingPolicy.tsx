@@ -12,6 +12,7 @@ export function meta({ matches }: Route.MetaArgs) {
     title: "Shipping Policy",
     description: "Parts Hub Australia shipping policy: dispatch times, Australia-wide delivery costs, tracking and click and collect in Melbourne.",
     path: "/shipping-policy",
+    pageKey: "shipping_policy",
   });
 }
 

@@ -1,12 +1,14 @@
+import { HANDLING_DAYS, TRANSIT_DAYS } from "@/constants/policies";
+
 export const SHIPPING_POLICY_SECTIONS = [
   {
     title: "Shipping & Delivery",
     points: [
       "We deliver Australia-wide to both residential and business addresses.",
-      "All orders are dispatched within 1–2 business days of receiving your order.",
+      `All orders are dispatched within ${HANDLING_DAYS.min}–${HANDLING_DAYS.max} business days of receiving your order.`,
       "Shipping costs are calculated at checkout based on your delivery postcode and the items in your order.",
       "Once your order has been dispatched, you will receive an email with tracking details and updates.",
-      "Most orders arrive within 2–5 business days after dispatch.",
+      `Most orders arrive within ${TRANSIT_DAYS.min}–${TRANSIT_DAYS.max} business days after dispatch.`,
     ],
   },
   {

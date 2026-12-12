@@ -12,6 +12,7 @@ export function meta({ matches }: Route.MetaArgs) {
     title: "Returns Policy",
     description: "Parts Hub Australia returns policy: the 30-day return window, condition requirements and how refunds are processed.",
     path: "/returns-policy",
+    pageKey: "returns_policy",
   });
 }
 

@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { shopCategoryHref } from "@/utils/featuredCollections";
+import { categoryPath } from "@/utils/shopPaths";
 import type { FeaturedCollectionLink } from "@/types/category";
 
 export function CollectionCard({ collection }: { collection: FeaturedCollectionLink }) {
   return (
     <Link
-      to={shopCategoryHref(collection.categoryId)}
+      to={categoryPath(collection.slug)}
       className="product-card shine group relative block h-64 overflow-hidden rounded-lg sm:h-80"
     >
       <img src={collection.img} alt={collection.title} className="card-img h-full w-full object-cover" loading="lazy" />

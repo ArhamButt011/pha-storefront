@@ -12,8 +12,9 @@ import { ProductConditionQuantityRow } from "@/components/product/ProductConditi
 import { AcceptedPayments } from "@/components/product/AcceptedPayments";
 import { ShippingReturnsPayments } from "@/components/product/ShippingReturnsPayments";
 import { SimilarItems } from "@/components/product/SimilarItems";
+import { SIMILAR_ITEMS_LIMIT } from "@/constants/product";
 import { Button } from "@/components/ui/button";
-import { getProductBySlug } from "@/lib/api/product";
+import { getProductBySlug, getProducts } from "@/lib/api/product";
 import { ApiError } from "@/lib/api/client";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
 import { useCart } from "@/hooks/useCart";
@@ -23,7 +24,10 @@ import { cn } from "@/utils/cn";
 import { FlashSaleCard } from "@/components/common/FlashSaleCard";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { isProductOnSale, promoThemeStyle, saleNote, salePrice } from "@/utils/flashSale";
-import { buildMeta, buildProductDescription, getOrigin, safeJsonLd, mapAvailability, mapItemCondition } from "@/lib/seo";
+import { buildFitmentJsonLd, buildMeta, buildProductDescription, getOrigin, mapAvailability, mapItemCondition } from "@/lib/seo";
+import { JsonLd } from "@/components/common/JsonLd";
+import { HANDLING_DAYS, RETURN_WINDOW_DAYS, TRANSIT_DAYS } from "@/constants/policies";
+import { categoryPath } from "@/utils/shopPaths";
 import { redirectOrNotFound } from "@/lib/redirects";
 import type { ApiProduct } from "@/types/apiProduct";
 import { formatProductTitle } from "@/utils/productTitle";
@@ -32,6 +36,8 @@ function buildProductJsonLd(product: ApiProduct, origin: string) {
   const canonicalUrl = `${origin}/product/${product.slug}`;
   // Same MPN the Merchant feed sends (override, else product), not the SKU.
   const mpn = product.display?.mpn ?? product.mpn ?? null;
+  const fits = buildFitmentJsonLd(product.display?.vehicle_fitments ?? (product.vehicle ? [product.vehicle] : []));
+  const category = product.categories?.[0]?.name;
 
   return {
     "@context": "https://schema.org",
@@ -42,6 +48,9 @@ function buildProductJsonLd(product: ApiProduct, origin: string) {
     ...(product.sku ? { sku: product.sku } : {}),
     // No brand, no field: the feed never invents one, so neither does this.
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+    ...(mpn ? { mpn } : {}),
+    ...(category ? { category } : {}),
+    ...(fits.length ? { isAccessoryOrSparePartFor: fits } : {}),
     offers: {
       "@type": "Offer",
       // Unformatted backend value, so it can't drift from the Merchant feed.
@@ -57,15 +66,15 @@ function buildProductJsonLd(product: ApiProduct, origin: string) {
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "AU" },
         deliveryTime: {
           "@type": "ShippingDeliveryTime",
-          handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
-          transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 5, unitCode: "DAY" },
+          handlingTime: { "@type": "QuantitativeValue", minValue: HANDLING_DAYS.min, maxValue: HANDLING_DAYS.max, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: TRANSIT_DAYS.min, maxValue: TRANSIT_DAYS.max, unitCode: "DAY" },
         },
       },
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "AU",
         returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 30,
+        merchantReturnDays: RETURN_WINDOW_DAYS,
       },
     },
   };
@@ -75,8 +84,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const { slug } = params;
 
   try {
-    const res = await getProductBySlug(slug!);
-    return { product: res.data, origin: getOrigin(request) };
+    const { data: product } = await getProductBySlug(slug!);
+    const categoryId = product.categories?.[0]?._id;
+    // In the HTML, so crawlers follow these links; a failure hides the row.
+    const similar = categoryId
+      ? await getProducts({ categories: categoryId, limit: SIMILAR_ITEMS_LIMIT + 1 })
+          .then((res) => res.data.items.filter((p) => p._id !== product._id).slice(0, SIMILAR_ITEMS_LIMIT))
+          .catch(() => [])
+      : [];
+    return { product, similar, origin: getOrigin(request) };
   } catch (err) {
     // Only a real 404 is a 404, Google de-indexes it, so outages must 500.
     if (err instanceof ApiError && err.status === 404) return redirectOrNotFound(request);
@@ -109,7 +125,7 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
   const jsonLd = buildProductJsonLd(loaderData.product, loaderData.origin);
 
   // The product's own primary category; the static mock list has other slugs.
-  const category = product.categoryId && product.categoryName ? { id: product.categoryId, name: product.categoryName } : null;
+  const category = product.categorySlug && product.categoryName ? { slug: product.categorySlug, name: product.categoryName } : null;
   const gallery = product.gallery ?? [product.img];
   const sale = flash_sale?.show_product_badges && isProductOnSale(product.categoryIds, flash_sale) ? flash_sale : null;
   const discounted = sale ? salePrice(product.price, sale) : null;
@@ -149,18 +165,14 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
         title={<span className="line-clamp-2 block text-2xl sm:text-3xl">{title}</span>}
         breadcrumbs={[
           { label: "Shop", href: "/shop" },
-          ...(category ? [{ label: category.name, href: `/shop/${category.id}` }] : []),
+          ...(category ? [{ label: category.name, href: categoryPath(category.slug) }] : []),
           { label: title },
         ]}
         image={product.categorySlug ? getCategoryImage(product.categorySlug, 0) : PAGE_BANNER_IMAGES.shop}
       />
 
       <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
-        <script
-          type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
 
         <div className="grid gap-10 md:grid-cols-2 lg:gap-14">
           <ImageGallery images={gallery} alt={title} />
@@ -271,9 +283,9 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
         </div>
 
         <SimilarItems
-          categoryId={product.categoryId}
+          products={loaderData.similar.map(mapApiProductToProduct)}
+          categorySlug={category?.slug}
           categoryTitle={category?.name}
-          excludeProductId={product.id}
         />
       </main>
     </>

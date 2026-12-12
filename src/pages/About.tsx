@@ -16,6 +16,7 @@ export function meta({ matches }: Route.MetaArgs) {
     title: "About Us",
     description: ABOUT_META_DESCRIPTION,
     path: "/about",
+    pageKey: "about",
   });
 }
 

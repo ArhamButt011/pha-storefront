@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
+import { categoryPath } from "@/utils/shopPaths";
 import type { CategoryWithImage } from "@/types/category";
 
 /** Photo with a round "+" badge over a separate ink caption box. */
 export function CategoryCard({ category }: { category: CategoryWithImage }) {
   return (
-    <Link to={`/shop/${category._id}`} className="group flex flex-col gap-2">
+    <Link to={categoryPath(category.slug)} className="group flex flex-col gap-2">
       <div className="relative aspect-[1.05] overflow-hidden">
         <img
           src={category.img}
