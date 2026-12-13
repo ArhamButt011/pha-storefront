@@ -1,6 +1,7 @@
 import type { PageMetaOverride, PublicSeoSettings } from "@/types/seo";
 
 const BLANK_PAGE_META: PageMetaOverride = { meta_title: "", meta_description: "" };
+const BLANK_TEMPLATES = { product: BLANK_PAGE_META, category: BLANK_PAGE_META, vehicle: BLANK_PAGE_META, blog_tag: BLANK_PAGE_META };
 
 // Fallbacks for when the dashboard's SEO settings leave these blank.
 export const DEFAULT_SITE_DESCRIPTION =
@@ -17,6 +18,9 @@ export const EMPTY_SEO_SETTINGS: PublicSeoSettings = {
   bing_verification: "",
   social_profiles: [],
   robots_disallow: [],
+  meta_keywords: [],
+  meta_templates: BLANK_TEMPLATES,
+  template_defaults: BLANK_TEMPLATES,
   page_meta: {
     home: BLANK_PAGE_META,
     shop: BLANK_PAGE_META,

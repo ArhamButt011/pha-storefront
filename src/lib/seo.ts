@@ -1,7 +1,7 @@
 // Shared by every SSR route's meta/loader: URLs, JSON-LD and meta tags.
 
 import type { MetaDescriptor } from "react-router";
-import { STORE_POSTAL_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/constants/contact";
+import { SOCIAL_LINKS, STORE_POSTAL_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/constants/contact";
 import {
   DEFAULT_OG_IMAGE_PATH,
   DEFAULT_SITE_DESCRIPTION,
@@ -12,7 +12,7 @@ import {
 } from "@/constants/seo";
 import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
 import type { ApiProduct, ApiVehicle } from "@/types/apiProduct";
-import type { LayoutSeoData, PageMetaKey, PublicSeoSettings, SeoMeta } from "@/types/seo";
+import type { LayoutSeoData, MetaTemplateKey, PageMetaKey, PublicSeoSettings, SeoMeta } from "@/types/seo";
 
 // Pinned public origin (e.g. https://www.example.com.au) for canonical URLs.
 const PUBLIC_ORIGIN = typeof process !== "undefined" ? process.env.PUBLIC_ORIGIN?.replace(/\/$/, "") : undefined;
@@ -49,6 +49,12 @@ export function mapItemCondition(condition: string | null | undefined): string {
   return "NewCondition";
 }
 
+// Only real EAN/UPC lengths; an internal stock code would be a false GTIN.
+export function validGtin(barcode: string | null | undefined): string | null {
+  const digits = (barcode ?? "").trim();
+  return /^(\d{8}|\d{12,14})$/.test(digits) ? digits : null;
+}
+
 export function escapeXml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -80,7 +86,39 @@ export interface PageMetaInput {
   pageKey?: PageMetaKey;
   // Home's title is the site name, so it skips the template.
   rawTitle?: boolean;
+  // From the dashboard's item-page patterns: a final title, used as typed.
+  autoTitle?: string;
+  // Used only when the page has no description of its own.
+  autoDescription?: string;
   extra?: MetaDescriptor[];
+}
+
+const TOKEN = /\{(\w+)(?::([^}]*))?\}/g;
+
+/** "{title}{brand: by }" with values in; a blank token drops its prefix. */
+export function fillTemplate(pattern: string, tokens: Record<string, string | number | null | undefined>): string {
+  return pattern
+    .replace(TOKEN, (_, key: string, prefix = "") => {
+      const value = tokens[key];
+      return value === null || value === undefined || value === "" ? "" : `${prefix}${value}`;
+    })
+    .replace(/\s+/g, " ")
+    .replace(/\s+([.,:;!?])/g, "$1")
+    .replace(/([.,:;])(?:\s*[.,:;])+/g, "$1")
+    .replace(/^[\s.,:;|–-]+|[\s,:;|–-]+$/g, "");
+}
+
+/** Title and description from the store's pattern for this kind of page. */
+export function templateMeta(site: PublicSeoSettings, key: MetaTemplateKey, tokens: Record<string, string | number | null | undefined>) {
+  const own = site.meta_templates?.[key];
+  const fallback = site.template_defaults?.[key];
+  const fill = (pattern?: string) => (pattern ? fillTemplate(pattern, { site: site.site_name, ...tokens }) : "");
+  return {
+    title: fill(own?.meta_title || fallback?.meta_title),
+    // Staff-written pattern; outranks a product's own text when set.
+    customDescription: fill(own?.meta_description),
+    description: fill(own?.meta_description || fallback?.meta_description),
+  };
 }
 
 // A blank or bare "%s" template would drop the brand, so append the site name.
@@ -99,11 +137,13 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
   const { seo: site, origin } = getLayoutSeo(matches);
   const override = input.pageKey ? site.page_meta?.[input.pageKey] : undefined;
   const ownTitle = input.seo?.meta_title || override?.meta_title;
-  const title = ownTitle || (input.rawTitle ? input.title : applyTemplate(site.title_template, input.title, site.site_name));
+  const title =
+    ownTitle || input.autoTitle || (input.rawTitle ? input.title : applyTemplate(site.title_template, input.title, site.site_name));
   const description = clip(
     input.seo?.meta_description ||
       override?.meta_description ||
       input.description ||
+      input.autoDescription ||
       site.default_description ||
       DEFAULT_SITE_DESCRIPTION,
   );
@@ -114,6 +154,7 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
   return [
     { title },
     { name: "description", content: description },
+    ...(site.meta_keywords?.length ? [{ name: "keywords", content: site.meta_keywords.join(", ") }] : []),
     ...(input.seo?.noindex ? [{ name: "robots", content: "noindex,follow" }] : []),
     { tagName: "link", rel: "canonical", href: canonical },
     { property: "og:site_name", content: site.site_name },
@@ -148,7 +189,7 @@ export function buildOrganizationJsonLd(seo: PublicSeoSettings, origin: string) 
         email: SUPPORT_EMAIL,
         address: { "@type": "PostalAddress", ...STORE_POSTAL_ADDRESS },
         areaServed: { "@type": "Country", name: "Australia" },
-        ...(seo.social_profiles.length ? { sameAs: seo.social_profiles } : {}),
+        sameAs: [...new Set([...SOCIAL_LINKS.map((l) => l.url), ...seo.social_profiles])],
       },
       {
         "@type": "WebSite",

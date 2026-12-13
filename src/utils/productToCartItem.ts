@@ -12,7 +12,7 @@ export function productToCartItem(product: Product, quantity?: number) {
     id: product.id,
     title: product.title,
     brand: product.brand,
-    img: product.img,
+    img: product.thumb ?? product.img,
     price: product.price,
     quantity,
     category: categoryLabel,

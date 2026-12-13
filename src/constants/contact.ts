@@ -13,3 +13,8 @@ export const STORE_POSTAL_ADDRESS = {
   postalCode: "3061",
   addressCountry: "AU",
 };
+
+export const SOCIAL_LINKS = [
+  { network: "facebook", label: "Facebook", url: "https://www.facebook.com/p/Parts-Hub-Australia-61591083704746/" },
+  { network: "instagram", label: "Instagram", url: "https://www.instagram.com/partshubaustralia/" },
+] as const;

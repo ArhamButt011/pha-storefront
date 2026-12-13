@@ -24,7 +24,19 @@ import { cn } from "@/utils/cn";
 import { FlashSaleCard } from "@/components/common/FlashSaleCard";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { isProductOnSale, promoThemeStyle, saleNote, salePrice } from "@/utils/flashSale";
-import { buildFitmentJsonLd, buildMeta, buildProductDescription, getOrigin, mapAvailability, mapItemCondition } from "@/lib/seo";
+import {
+  buildFitmentJsonLd,
+  buildMeta,
+  buildProductDescription,
+  getLayoutSeo,
+  getOrigin,
+  mapAvailability,
+  mapItemCondition,
+  stripHtml,
+  templateMeta,
+  validGtin,
+  vehicleLabel,
+} from "@/lib/seo";
 import { JsonLd } from "@/components/common/JsonLd";
 import { HANDLING_DAYS, RETURN_WINDOW_DAYS, TRANSIT_DAYS } from "@/constants/policies";
 import { categoryPath } from "@/utils/shopPaths";
@@ -38,6 +50,7 @@ function buildProductJsonLd(product: ApiProduct, origin: string) {
   const mpn = product.display?.mpn ?? product.mpn ?? null;
   const fits = buildFitmentJsonLd(product.display?.vehicle_fitments ?? (product.vehicle ? [product.vehicle] : []));
   const category = product.categories?.[0]?.name;
+  const gtin = validGtin(product.barcode);
 
   return {
     "@context": "https://schema.org",
@@ -49,6 +62,7 @@ function buildProductJsonLd(product: ApiProduct, origin: string) {
     // No brand, no field: the feed never invents one, so neither does this.
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     ...(mpn ? { mpn } : {}),
+    ...(gtin ? { gtin } : {}),
     ...(category ? { category } : {}),
     ...(fits.length ? { isAccessoryOrSparePartFor: fits } : {}),
     offers: {
@@ -103,9 +117,19 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export function meta({ data, matches }: Route.MetaArgs) {
   if (!data) return [];
   const { product } = data;
+  const title = formatProductTitle(product.title);
+  const auto = templateMeta(getLayoutSeo(matches).seo, "product", {
+    title,
+    brand: product.brand,
+    part_number: product.mpn,
+    category: product.categories?.[0]?.name,
+    vehicle: vehicleLabel(product.vehicle),
+  });
   return buildMeta(matches, {
-    title: formatProductTitle(product.title),
-    description: buildProductDescription(product),
+    title,
+    description: auto.customDescription || stripHtml(product.description ?? ""),
+    autoTitle: auto.title,
+    autoDescription: auto.description || buildProductDescription(product),
     image: product.attachments?.[0]?.url,
     path: `/product/${product.slug}`,
     type: "product",
@@ -126,7 +150,7 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
 
   // The product's own primary category; the static mock list has other slugs.
   const category = product.categorySlug && product.categoryName ? { slug: product.categorySlug, name: product.categoryName } : null;
-  const gallery = product.gallery ?? [product.img];
+  const gallery = product.images ?? [{ src: product.img }];
   const sale = flash_sale?.show_product_badges && isProductOnSale(product.categoryIds, flash_sale) ? flash_sale : null;
   const discounted = sale ? salePrice(product.price, sale) : null;
   const saveBadge = sale ? promoThemeStyle(sale.badge_theme, sale.badge_bg_color, sale.badge_text_color) : null;

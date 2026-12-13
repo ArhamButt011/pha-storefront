@@ -3,6 +3,7 @@ import { SendHorizontal } from "lucide-react";
 import { toast } from "react-toastify";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { PhoneLink } from "@/components/common/PhoneLink";
+import { SocialLinks } from "@/components/common/SocialLinks";
 import { FooterLinkList, type FooterLink } from "@/components/layout/FooterLinkList";
 import { FooterRecentPosts } from "@/components/layout/FooterRecentPosts";
 import { PaymentBrandLogo } from "@/components/product/PaymentBrandLogo";
@@ -65,6 +66,7 @@ export function Footer() {
               Your destination for genuine and aftermarket automotive parts. Explore our extensive range of vehicle components with Australia-wide delivery from Campbellfield, Melbourne.
             </p>
             <PhoneLink prefix="Call :" size="lg" className="mt-7 text-ink-fg" />
+            <SocialLinks className="mt-7" />
           </div>
 
           <FooterLinkList title="Main Menu" links={menuLinks} />

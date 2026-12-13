@@ -5,12 +5,16 @@ import { useCart } from "@/hooks/useCart";
 import { productToCartItem } from "@/utils/productToCartItem";
 import { STOCK_DOT } from "@/constants/stock";
 import { Button } from "@/components/ui/button";
+import { ResponsiveImage } from "@/components/ui/responsive-image";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import type { Product } from "@/data/products";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { isProductOnSale, promoThemeStyle, saleNote, salePrice } from "@/utils/flashSale";
 import { formatCurrency } from "@/utils/currency";
 import { formatProductTitle } from "@/utils/productTitle";
+
+// Grids are 2 columns below xl, then 3 or 4 within max-w-site.
+const CARD_SIZES = "(min-width: 1280px) 420px, 50vw";
 
 const BADGE_LABEL: Record<NonNullable<Product["badge"]>, string> = {
   "top-rated": "Top Rated",
@@ -50,7 +54,12 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <Link to={`/product/${product.slug}`} className="product-card group flex flex-col overflow-hidden rounded-lg bg-bg">
       <div className="shine relative aspect-[4/3] overflow-hidden bg-bg-2">
-        <img src={product.img} alt={title} className="card-img h-full w-full object-cover" loading="lazy" />
+        <ResponsiveImage
+          image={product.images?.[0] ?? { src: product.img }}
+          fallbackAlt={title}
+          sizes={CARD_SIZES}
+          className="card-img h-full w-full object-cover"
+        />
         {sale ? (
           <span
             className={cn("absolute top-2 left-2 flex items-center gap-1 rounded-sm px-2 py-0.5 font-display text-xs font-bold uppercase sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-sm", badge?.className)}

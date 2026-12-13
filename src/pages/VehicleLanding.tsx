@@ -13,7 +13,7 @@ import { getCategories } from "@/lib/api/categories";
 import { getProducts } from "@/lib/api/product";
 import { getVehicleLandings } from "@/lib/api/seo";
 import { redirectOrNotFound } from "@/lib/redirects";
-import { buildItemListJsonLd, buildMeta, getOrigin } from "@/lib/seo";
+import { buildItemListJsonLd, buildMeta, getLayoutSeo, getOrigin, templateMeta } from "@/lib/seo";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
 import { formatProductTitle } from "@/utils/productTitle";
 import { categoryPath, toSlug, vehiclePath } from "@/utils/shopPaths";
@@ -60,9 +60,11 @@ export function meta({ data, matches, location }: Route.MetaArgs) {
   const base = vehiclePath(data.make.slug, data.model?.slug);
   // Any param but ?page is a filtered duplicate of this page.
   const extraParams = [...new URLSearchParams(location.search).keys()].some((k) => k !== SHOP_FILTER_PARAMS.page);
+  const auto = templateMeta(getLayoutSeo(matches).seo, "vehicle", { vehicle: name, count: data.total });
   return buildMeta(matches, {
     title: `${name} Parts${data.page > 1 ? `, Page ${data.page}` : ""}`,
-    description: `Shop ${data.total} genuine and aftermarket parts for the ${name}: lighting, body, engine and more, shipped Australia-wide from Melbourne.`,
+    autoTitle: data.page > 1 ? undefined : auto.title,
+    autoDescription: auto.description,
     path: data.page > 1 ? `${base}?${SHOP_FILTER_PARAMS.page}=${data.page}` : base,
     seo: extraParams ? { noindex: true } : null,
   });
