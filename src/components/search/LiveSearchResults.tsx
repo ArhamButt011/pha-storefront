@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { getSearchSuggestions } from "@/lib/api/product";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { PLACEHOLDER_IMG } from "@/utils/mapApiProduct";
+import { attachmentThumbUrl } from "@/utils/attachmentImage";
 import { formatCurrency } from "@/utils/currency";
 import type { ApiProductSuggestion } from "@/types/apiProduct";
 import { formatProductTitle } from "@/utils/productTitle";
@@ -28,7 +29,7 @@ function toSuggestion(item: ApiProductSuggestion): ProductSuggestion {
     id: item._id,
     slug: item.slug,
     title: formatProductTitle(item.title),
-    img: item.attachments?.[0]?.url ?? PLACEHOLDER_IMG,
+    img: item.attachments?.[0] ? attachmentThumbUrl(item.attachments[0]) : PLACEHOLDER_IMG,
     sku: item.sku,
     mpn: item.mpn,
     price: item.price,

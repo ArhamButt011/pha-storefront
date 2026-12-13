@@ -1,6 +1,8 @@
 import type { ApiProduct, ApiVehicle } from "@/types/apiProduct";
 import type { Product, VehicleFitmentRow } from "@/data/products";
 import { mapApiStockStatus, stockLabel } from "@/constants/stock";
+import type { ImageSource } from "@/types/image";
+import { attachmentThumbUrl, attachmentToImageSource } from "@/utils/attachmentImage";
 
 // Branded "photo coming soon" card for products uploaded without photos.
 export const PLACEHOLDER_IMG = "/images/placeholders/part.svg";
@@ -39,10 +41,9 @@ export function mapApiProductToProduct(item: ApiProduct): Product {
   const primaryCategory = item.categories?.[0];
   const display = item.display;
 
-  const galleryImages =
-    item.attachments && item.attachments.length > 0
-      ? item.attachments.map((a) => a.url)
-      : [PLACEHOLDER_IMG];
+  const photos = (item.attachments ?? []).filter((a) => a.url);
+  const images: ImageSource[] = photos.length ? photos.map(attachmentToImageSource) : [{ src: PLACEHOLDER_IMG }];
+  const galleryImages = images.map((img) => img.src);
 
   return {
     id: item._id,
@@ -57,6 +58,8 @@ export function mapApiProductToProduct(item: ApiProduct): Product {
     title: item.title,
     img: galleryImages[0],
     gallery: galleryImages,
+    images,
+    thumb: photos[0] ? attachmentThumbUrl(photos[0]) : PLACEHOLDER_IMG,
     rating: 0,
     price: item.price,
     oldPrice: hasDiscount ? item.compare_price! : undefined,

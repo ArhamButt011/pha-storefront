@@ -1,4 +1,5 @@
 import type { ShippingMethod } from "@/types/apiProduct";
+import type { ImageSource } from "@/types/image";
 export type StockStatus = "in-stock" | "limited" | "out-of-stock";
 export type Badge = "top-rated" | "sale";
 
@@ -55,6 +56,10 @@ make?: string | null;
   year_to?: number | null;
   grade?: string;
   gallery?: string[];
+  // Same photos as gallery, with srcset, size and per-photo alt.
+  images?: ImageSource[];
+  // Smallest variant of the cover, for cart and checkout thumbnails.
+  thumb?: string;
   sku?: string;
   mpn?: string;
   supersededPartNumbers?: string[];

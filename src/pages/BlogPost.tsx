@@ -85,6 +85,7 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
       <PageBanner
         title={article.title}
         breadcrumbs={[{ label: "Blog", href: BLOG_PATH }, { label: article.title }]}
+        structuredData={false}
         description={<ArticleByline article={article} tone="ink" />}
         image={article.cover_image || PAGE_BANNER_IMAGES.blog}
         structuredData={false}

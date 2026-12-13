@@ -20,6 +20,8 @@ export type PageMetaKey =
   | "returns_policy"
   | "shipping_policy";
 
+export type MetaTemplateKey = "product" | "category" | "vehicle" | "blog_tag";
+
 export interface PageMetaOverride {
   meta_title: string;
   meta_description: string;
@@ -41,7 +43,11 @@ export interface PublicSeoSettings {
   bing_verification: string;
   social_profiles: string[];
   robots_disallow: string[];
+  meta_keywords: string[];
   page_meta: Record<PageMetaKey, PageMetaOverride>;
+  // Staff patterns with {tokens}; blank fields use template_defaults.
+  meta_templates: Record<MetaTemplateKey, PageMetaOverride>;
+  template_defaults: Record<MetaTemplateKey, PageMetaOverride>;
   footer_pages: FooterPageLink[];
 }
 

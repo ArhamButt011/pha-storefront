@@ -1,11 +1,17 @@
 import { useState } from "react";
 import { ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ResponsiveImage } from "@/components/ui/responsive-image";
+import type { ImageSource } from "@/types/image";
 import { cn } from "@/utils/cn";
 import { HoverZoomImage } from "./HoverZoomImage";
 import { ImageLightbox } from "./ImageLightbox";
 
-export function ImageGallery({ images, alt }: { images: string[]; alt: string }) {
+// Thumbnail rail is w-20 (80px); the 320w variant covers 2x screens.
+const THUMB_SIZES = "80px";
+
+// `alt` is the product title, used for photos without their own alt.
+export function ImageGallery({ images, alt }: { images: ImageSource[]; alt: string }) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -15,7 +21,7 @@ export function ImageGallery({ images, alt }: { images: string[]; alt: string })
         <div className="scrollbar-on-hover flex h-full w-20 shrink-0 flex-col gap-3 overflow-y-auto pr-1">
           {images.map((img, i) => (
             <button
-              key={img}
+              key={img.src}
               type="button"
               onClick={() => setActive(i)}
               className={cn(
@@ -23,14 +29,19 @@ export function ImageGallery({ images, alt }: { images: string[]; alt: string })
                 i === active ? "border-accent" : "border-transparent hover:border-fg-muted/40",
               )}
             >
-              <img src={img} alt={`${alt}, photo ${i + 1}`} className="h-full w-full object-contain" loading="lazy" />
+              <ResponsiveImage
+                image={img}
+                fallbackAlt={`${alt}, photo ${i + 1}`}
+                sizes={THUMB_SIZES}
+                className="h-full w-full object-contain"
+              />
             </button>
           ))}
         </div>
       )}
 
       <div className="relative h-full flex-1 overflow-hidden rounded-lg bg-bg-2">
-        <HoverZoomImage src={images[active]} alt={alt} />
+        <HoverZoomImage image={images[active]} alt={alt} priority={active === 0} />
         <Button
           variant="dark"
           size="icon"
@@ -44,7 +55,7 @@ export function ImageGallery({ images, alt }: { images: string[]; alt: string })
 
       {lightboxOpen && (
         <ImageLightbox
-          images={images}
+          images={images.map((img) => img.src)}
           activeIndex={active}
           alt={alt}
           onClose={() => setLightboxOpen(false)}

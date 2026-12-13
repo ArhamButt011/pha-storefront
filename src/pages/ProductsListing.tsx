@@ -18,12 +18,13 @@ import { useShopFilters } from "@/hooks/useShopFilters";
 import { getCategory, getCategories } from "@/lib/api/categories";
 import { getProducts } from "@/lib/api/product";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
-import { buildItemListJsonLd, buildMeta, getOrigin } from "@/lib/seo";
+import { buildItemListJsonLd, buildMeta, getLayoutSeo, getOrigin, stripHtml, templateMeta } from "@/lib/seo";
 import { formatProductTitle } from "@/utils/productTitle";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { ApiError } from "@/lib/api/client";
 import { categoryPath } from "@/utils/shopPaths";
 import type { ApiCategory } from "@/types/category";
+import type { SeoMeta } from "@/types/seo";
 import {
   SHOP_FILTER_PARAMS,
   DEFAULT_SORT,
@@ -171,16 +172,23 @@ export function meta({ data, matches, location }: Route.MetaArgs) {
   // Search, filter and sort views duplicate the category, so keep them out.
   const filtered = isFilteredView(location.search);
   const basePath = category ? categoryPath(category.slug) : "/shop";
+  const auto = category ? templateMeta(getLayoutSeo(matches).seo, "category", { name: category.name }) : null;
   return buildMeta(matches, {
     title: category ? category.name : "Shop All Parts",
-    description: category
-      ? category.description || `Shop ${category.name.toLowerCase()} online: genuine and aftermarket parts delivered Australia-wide from Melbourne.`
-      : "Genuine and aftermarket car parts for every major make, shipped Australia-wide from Melbourne.",
+    description: category ? stripHtml(category.description ?? "") : "",
+    autoTitle: page > 1 ? undefined : auto?.title,
+    autoDescription: auto?.description,
     // Page 2+ is its own canonical so crawlers index the products on it.
     path: page > 1 ? `${basePath}?${SHOP_FILTER_PARAMS.page}=${page}` : basePath,
-    seo: filtered || data.error ? { ...category?.seo, noindex: true } : category?.seo,
-    pageKey: category ? undefined : "shop",
+    seo: filtered || data.error ? { ...category?.seo, noindex: true } : pagedSeo(category?.seo, page),
+    // Page 2+ keeps its own title, so pages don't share one.
+    pageKey: category || page > 1 ? undefined : "shop",
   });
+}
+
+// A canonical override names page 1, so page 2+ keeps its own canonical.
+function pagedSeo(seo: SeoMeta | undefined, page: number) {
+  return seo && page > 1 ? { ...seo, canonical_url: "" } : seo;
 }
 
 export default function ProductsListing({ loaderData }: Route.ComponentProps) {

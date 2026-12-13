@@ -7,6 +7,19 @@ export interface ApiAttachment {
   type: "image" | "video" | "file";
   uid: string;
   file_name: string | null;
+  // Staff-written; empty means fall back to the product title.
+  alt?: string;
+  // Original's pixel size and WebP widths; absent until resized.
+  width?: number | null;
+  height?: number | null;
+  srcset?: string | null;
+  variants?: ApiAttachmentVariant[];
+}
+
+export interface ApiAttachmentVariant {
+  width: number;
+  file_name: string;
+  url: string;
 }
 
 export interface ApiCategoryRef {
@@ -77,6 +90,7 @@ export interface ApiProduct {
   sku: string | null;
   // Manufacturer part number; `sku` is the internal stock code.
   mpn: string | null;
+  barcode?: string | null;
   shipping_cost: number | null;
   shipping_method?: ShippingMethod;
   brand: string | null;

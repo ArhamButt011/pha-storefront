@@ -31,7 +31,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export function meta({ data }: Route.MetaArgs) {
   const seo = data?.seo ?? EMPTY_SEO_SETTINGS;
   return [
-    { title: `Genuine & Aftermarket Car Parts Online | ${seo.site_name}` },
+    { title: seo.page_meta?.home?.meta_title || seo.site_name },
     { name: "description", content: seo.default_description || DEFAULT_SITE_DESCRIPTION },
   ];
 }
