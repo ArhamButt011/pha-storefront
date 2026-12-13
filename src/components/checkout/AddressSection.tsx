@@ -1,79 +1,12 @@
-import { Home, Building2, CreditCard, Store, MapPin } from "lucide-react";
-import { IconInput } from "@/components/ui/icon-input";
-import { Input } from "@/components/ui/input";
+import { Home, CreditCard, Store, MapPin } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { AddressFieldGroup } from "@/components/checkout/AddressFieldGroup";
 import { CheckoutPanel } from "@/components/checkout/CheckoutPanel";
 import { CheckoutField } from "@/components/checkout/CheckoutField";
-import { ADDRESS_TYPE_OPTIONS, AU_STATES, PICKUP_LOCATION } from "@/constants/checkout";
+import { ADDRESS_TYPE_OPTIONS, PICKUP_LOCATION } from "@/constants/checkout";
 import type { AddressFields, AddressType, DeliveryMethod } from "@/types/checkout";
-import { checkoutFieldId, type AddressPrefix, type ShippingErrors } from "@/utils/checkoutValidation";
-
-function AddressFieldGroup({
-  values,
-  onChange,
-  prefix,
-  errors,
-}: {
-  values: AddressFields;
-  onChange: (patch: Partial<AddressFields>) => void;
-  prefix: AddressPrefix;
-  errors: ShippingErrors;
-}) {
-  const id = (field: keyof AddressFields) => checkoutFieldId(`${prefix}.${field}`);
-  const err = (field: keyof AddressFields) => errors[`${prefix}.${field}`];
-  const invalid = (field: keyof AddressFields) => ({
-    id: id(field),
-    "aria-invalid": err(field) ? true : undefined,
-    "aria-describedby": err(field) ? `${id(field)}-error` : undefined,
-  });
-
-  return (
-    <div className="space-y-5">
-      <CheckoutField label="Street Address" htmlFor={id("address")} error={err("address")}>
-        <IconInput
-          {...invalid("address")}
-          autoComplete={prefix === "shipping" ? "shipping street-address" : "billing street-address"}
-          icon={Home}
-          placeholder="12 Example Street"
-          value={values.address}
-          onChange={(e) => onChange({ address: e.target.value })}
-        />
-      </CheckoutField>
-
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[1fr_120px_120px]">
-        <CheckoutField label="Suburb" htmlFor={id("suburb")} error={err("suburb")}>
-          <IconInput
-            {...invalid("suburb")}
-            icon={Building2}
-            placeholder="Melbourne"
-            value={values.suburb}
-            onChange={(e) => onChange({ suburb: e.target.value })}
-          />
-        </CheckoutField>
-        <CheckoutField label="State" htmlFor={id("state")} error={err("state")}>
-          <Select
-            inputId={id("state")}
-            invalid={!!err("state")}
-            value={values.state}
-            onValueChange={(v) => onChange({ state: v })}
-            options={AU_STATES.map((s) => ({ value: s, label: s }))}
-          />
-        </CheckoutField>
-        <CheckoutField label="Postcode" htmlFor={id("postcode")} error={err("postcode")}>
-          <Input
-            {...invalid("postcode")}
-            inputMode="numeric"
-            maxLength={4}
-            placeholder="3000"
-            value={values.postcode}
-            onChange={(e) => onChange({ postcode: e.target.value })}
-          />
-        </CheckoutField>
-      </div>
-    </div>
-  );
-}
+import type { ShippingErrors } from "@/utils/checkoutValidation";
 
 interface AddressSectionProps {
   deliveryMethod: DeliveryMethod;

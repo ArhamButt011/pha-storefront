@@ -16,7 +16,7 @@ export interface VehicleOptions {
   makeOptions: SelectOption[];
   modelOptions: SelectOption[];
   modelCodeOptions: SelectOption[];
-  // Years the chosen code was built in, newest first; empty until a code is picked.
+  // Build years of the chosen code, newest first; empty until one is picked.
   yearOptions: SelectOption[];
 }
 

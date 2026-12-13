@@ -1,3 +1,4 @@
+import { DottedArrow } from "@/components/common/DottedArrow";
 import { padTwo } from "@/utils/format";
 
 interface ProcessStepProps {
@@ -7,15 +8,6 @@ interface ProcessStepProps {
   image: string;
   // Dotted arrow pointing at the next step, hidden below lg.
   showArrow?: boolean;
-}
-
-function DottedArrow() {
-  return (
-    <svg viewBox="0 0 32 14" aria-hidden className="h-3.5 w-8 fill-none stroke-current">
-      <path d="M1 7h22" strokeWidth="2" strokeDasharray="2 2.5" />
-      <path d="M24 2l5 5-5 5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 /** Numbered photo step for "how it works" rows. */

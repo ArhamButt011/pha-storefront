@@ -11,7 +11,7 @@ interface MobileFilterSheetProps extends FilterSidebarProps {
   resultCount: number;
 }
 
-/** Phone/tablet filters: a compact trigger that opens the sidebar in a bottom sheet. */
+/** Phone/tablet filters: a trigger that opens the sidebar in a sheet. */
 export function MobileFilterSheet({ activeCount, resultCount, className, ...filters }: MobileFilterSheetProps) {
   const [open, setOpen] = useState(false);
 

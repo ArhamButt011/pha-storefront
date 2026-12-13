@@ -9,7 +9,7 @@ const LABEL_CLASS = "font-display text-xs font-semibold tracking-wide text-fg-mu
 
 const EMPTY: SelectedVehicle = { make: "", model: "", model_code: "", year_from: "", year_to: "" };
 
-/** Shop sidebar Make → Model → Model code → Year filter, URL-backed via useVehicle(). */
+/** Shop sidebar Make → Model → Code → Year filter, kept in the URL. */
 export const VehicleFilter = memo(function VehicleFilter() {
   const { vehicle, setVehicle } = useVehicle();
   const current = vehicle ?? EMPTY;

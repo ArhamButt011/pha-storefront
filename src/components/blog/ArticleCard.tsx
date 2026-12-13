@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
+import { ArticleDateBadge } from "@/components/blog/ArticleDateBadge";
 import { BLOG_PATH } from "@/constants/seo";
 import { ARTICLE_FALLBACK_IMAGE } from "@/constants/storefront";
 import type { ArticleCard as ArticleCardData } from "@/types/seo";
@@ -9,16 +10,6 @@ interface ArticleCardProps {
   article: ArticleCardData;
   // "horizontal" puts the photo beside the text from md up.
   layout?: "stacked" | "horizontal";
-}
-
-function DateBadge({ iso }: { iso: string }) {
-  const date = new Date(iso);
-  return (
-    <span className="absolute top-6 left-6 flex h-20 w-18 flex-col items-center justify-center rounded-lg border-2 border-bg bg-accent font-display leading-none font-bold text-accent-fg">
-      <span className="text-3xl">{date.getDate()}</span>
-      <span className="mt-1 text-base uppercase">{date.toLocaleDateString("en-AU", { month: "short" })}</span>
-    </span>
-  );
 }
 
 /** Dated cover, tag, title, excerpt and a "Read more" link. */
@@ -43,7 +34,7 @@ export function ArticleCard({ article, layout = "stacked" }: ArticleCardProps) {
           loading="lazy"
           className="h-full min-h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <DateBadge iso={article.published_at} />
+        <ArticleDateBadge iso={article.published_at} />
       </Link>
 
       <div className="flex flex-1 flex-col px-1 pt-5 pb-3 md:pr-4">

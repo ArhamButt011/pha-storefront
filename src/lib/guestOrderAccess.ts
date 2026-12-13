@@ -12,7 +12,7 @@ function encode(token: string) {
   return `${Date.now() + TOKEN_TTL_MS}:${token}`;
 }
 
-/** Runs inline before GTM: drop expired tokens, stash this one, strip secrets. */
+/** Runs before GTM: drop expired tokens, stash this one, strip secrets. */
 export const STRIP_URL_SECRETS_SCRIPT = `(function(){try{var P=${JSON.stringify(KEY_PREFIX)},n=Date.now(),ls=localStorage;for(var i=ls.length-1;i>=0;i--){var k=ls.key(i);if(k&&k.indexOf(P)===0){var v=ls.getItem(k)||"",x=v.indexOf(":");if(x>0&&Number(v.slice(0,x))<n)ls.removeItem(k)}}var u=new URL(location.href),p=u.searchParams,t=p.get("token"),o=p.get("order_id");if(t&&o){var val=(n+${TOKEN_TTL_MS})+":"+t;ls.setItem(P+o,val);if(ls.getItem(P+o)!==val)return}else if(t){return}var c=false;${JSON.stringify(SECRET_PARAMS)}.forEach(function(k){if(p.has(k)){p.delete(k);c=true}});if(c)history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}})();`;
 
 /** True only if the token is now readable back from storage. */
@@ -47,7 +47,7 @@ export function loadGuestToken(orderId: string) {
   }
 }
 
-/** order_id query string; the token is included only if storage can't hold it. */
+/** order_id query; includes the token only if storage can't hold it. */
 export function guestOrderQuery(orderId: string, token: string, extra: Record<string, string> = {}) {
   const params = new URLSearchParams({ order_id: orderId, ...extra });
   if (loadGuestToken(orderId) !== token) params.set("token", token);

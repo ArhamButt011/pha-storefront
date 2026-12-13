@@ -9,7 +9,7 @@ export interface CreateIntentPayload {
 export interface CreateIntentData {
   payment_id: string;
   client_secret: string;
-  // This store's own Stripe publishable key (BYOK) — see lib/stripe.ts#getStripe.
+  // This store's own Stripe key, not a platform one; see getStripe.
   stripe_publishable_key: string;
 }
 

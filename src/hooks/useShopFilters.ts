@@ -45,15 +45,11 @@ export interface ShopFiltersApi extends ShopFiltersState {
 
 const P = SHOP_FILTER_PARAMS;
 
-// URL-backed shop filter state (Part Type, price range, sort, stock, page,
-// plus condition/authenticity/mpn/sku from the search modal), following the
-// same useSearchParams + {replace:true} pattern as useVehicle().
+/** Shop filter state kept in the URL, like useVehicle(). */
 export function useShopFilters(routeCategoryId?: string): ShopFiltersApi {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Seeds `categories` from the route's :categoryId exactly once, only if no
-  // `categories` param is present yet — after that, checkboxes and the route
-  // both just read/write the same query param instead of one overriding the other.
+  // Seed from :categoryId once, so later checkbox changes aren't overridden.
   const seeded = useRef(false);
   useEffect(() => {
     if (seeded.current) return;

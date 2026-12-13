@@ -88,7 +88,6 @@ export default function BlogPost({ loaderData }: Route.ComponentProps) {
         structuredData={false}
         description={<ArticleByline article={article} tone="ink" />}
         image={article.cover_image || PAGE_BANNER_IMAGES.blog}
-        structuredData={false}
       />
       <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         {article.cover_image ? (
