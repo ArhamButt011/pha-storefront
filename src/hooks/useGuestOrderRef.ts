@@ -17,5 +17,6 @@ export function useGuestOrderRef() {
     setReady(true);
   }, [orderId, urlToken]);
 
-  return { orderId, token: urlToken ?? storedToken, ready };
+  // The URL token is stripped before hydration, so SSR must not use it.
+  return { orderId, token: ready ? (urlToken ?? storedToken) : null, ready };
 }
