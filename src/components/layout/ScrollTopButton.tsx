@@ -6,8 +6,13 @@ const SHOW_AFTER_PX = 200;
 // Circumference of the r=20 progress ring.
 const RING = 2 * Math.PI * 20;
 
+interface ScrollTopButtonProps {
+  // Sits above the chat bubble, which takes the bottom-right corner.
+  raised?: boolean;
+}
+
 /** Round "back to top" button whose accent ring fills as the page scrolls. */
-export function ScrollTopButton() {
+export function ScrollTopButton({ raised = false }: ScrollTopButtonProps) {
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
 
@@ -28,7 +33,8 @@ export function ScrollTopButton() {
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={cn(
-        "fixed right-6 bottom-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-bg text-fg shadow-card transition-all duration-300 hover:text-accent",
+        "fixed z-40 flex h-12 w-12 items-center justify-center rounded-full bg-bg text-fg shadow-card transition-all duration-300 hover:text-accent",
+        raised ? "right-7 bottom-24" : "right-6 bottom-6",
         visible ? "visible translate-y-0 opacity-100" : "invisible translate-y-4 opacity-0",
       )}
     >
