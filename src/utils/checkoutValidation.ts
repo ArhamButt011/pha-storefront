@@ -4,7 +4,7 @@ export type AddressPrefix = "shipping" | "billing";
 export type ShippingFieldKey = "fullName" | "email" | "phone" | `${AddressPrefix}.${keyof AddressFields}`;
 export type ShippingErrors = Partial<Record<ShippingFieldKey, string>>;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Australian postcodes are exactly four digits.
 const POSTCODE_PATTERN = /^\d{4}$/;
 // Digits only, so spaces, brackets and a leading + are all fine.

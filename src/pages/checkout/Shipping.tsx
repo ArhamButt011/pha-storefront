@@ -16,6 +16,7 @@ import { useDiscountQuote } from "@/hooks/useDiscountQuote";
 import { quotedDiscountLine } from "@/utils/discountQuote";
 import { checkoutShippingTotal } from "@/utils/shipping";
 import { useCart } from "@/hooks/useCart";
+import { useCheckoutCapture } from "@/hooks/useCheckoutCapture";
 import { useHasRehydrated } from "@/hooks/useHasRehydrated";
 import { useShippingQuote } from "@/hooks/useShippingQuote";
 import { useVehicle } from "@/context/VehicleContext";
@@ -58,6 +59,12 @@ export function CheckoutShipping() {
   // Never pre-filled: a code only applies when the shopper enters it.
   const [promoCode, setPromoCode] = useState("");
   const appliedCode = promoCode.trim().toUpperCase();
+  useCheckoutCapture({
+    email: shipping.email,
+    fullName: shipping.fullName,
+    marketingOptIn: shipping.marketingOptIn,
+    items,
+  });
   // Before redux-persist rehydrates, an empty cart may not really be empty.
   const hasRehydrated = useHasRehydrated();
   const shippingQuote = useShippingQuote(items, shipping.shippingAddress, shipping.addressType, shipping.deliveryMethod);
