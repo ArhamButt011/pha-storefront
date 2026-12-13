@@ -1,11 +1,13 @@
 import { Outlet } from "react-router-dom";
 import { InquiryModal } from "@/components/InquiryModal";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { SignupPopup } from "@/components/layout/SignupPopup";
 import { useInquiryModal } from "@/context/InquiryModalContext";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { useAnnouncementVisibility } from "@/hooks/useAnnouncementVisibility";
+import { useChatConfig } from "@/hooks/useChatConfig";
 import { Footer } from "@/sections/Footer";
 import { Navbar } from "@/sections/Navbar";
 // Disabled, not deleted: the Navbar search replaces the advanced-filter modal.
@@ -17,6 +19,7 @@ export function LayoutChrome() {
   const { announcement, signup_popup } = useStorefrontContent();
   const banner = useAnnouncementVisibility(announcement);
   const inquiry = useInquiryModal();
+  const chat = useChatConfig();
 
   return (
     <>
@@ -26,7 +29,8 @@ export function LayoutChrome() {
         <Outlet />
         <Footer />
       </div>
-      <ScrollTopButton />
+      <ScrollTopButton raised={chat?.enabled} />
+      {chat?.enabled ? <ChatWidget config={chat} /> : null}
       <InquiryModal open={inquiry.open} onOpenChange={inquiry.setOpen} />
       {signup_popup && <SignupPopup popup={signup_popup} />}
       {/* <SearchFiltersModal open={open} onOpenChange={setOpen} /> */}
