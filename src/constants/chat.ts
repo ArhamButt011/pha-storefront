@@ -1,3 +1,5 @@
+import type { ChatCloseReason } from "@/types/chat";
+
 // localStorage key for the visitor's thread token, one per store.
 export const CHAT_TOKEN_KEY = `pha-chat-token:${import.meta.env.VITE_TENANT_SLUG}`;
 
@@ -15,3 +17,12 @@ export const CHAT_EVENT = {
   conversation: "chat:conversation",
   typing: "chat:typing",
 } as const;
+
+export const CHAT_CLOSED_NOTICE: Record<ChatCloseReason, string> = {
+  inactive:
+    "Your previous chat has been closed due to inactivity. Click below to start a new conversation.",
+  manual: "This conversation has been closed. Click below to continue chatting with us.",
+};
+
+export const CHAT_REOPEN_LABEL = "Reopen Chat";
+export const CHAT_REOPEN_BUSY_LABEL = "Reopening…";

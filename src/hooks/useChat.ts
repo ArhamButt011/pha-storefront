@@ -6,6 +6,7 @@ import {
   chatSocketOrigin,
   getChatThread,
   markChatRead,
+  reopenChat,
   sendChatContact,
   sendChatMessage,
   startChat,
@@ -181,6 +182,8 @@ export function useChat() {
     [run],
   );
 
+  const reopen = useCallback(() => run(reopenChat), [run]);
+
   const markRead = useCallback(async () => {
     if (!token) return;
     setThread((prev) => prev && { ...prev, conversation: { ...prev.conversation, unread_by_visitor: 0 } });
@@ -202,6 +205,7 @@ export function useChat() {
     send,
     chooseTopic,
     sendContact,
+    reopen,
     markRead,
     notifyTyping,
   };

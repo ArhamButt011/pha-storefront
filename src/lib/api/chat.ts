@@ -44,6 +44,11 @@ export const sendChatContact = async (token: string, payload: ChatContactPayload
   return data;
 };
 
+export const reopenChat = async (token: string) => {
+  const { data } = await apiClient.post<BeResponse<ChatThread>>(`${ME}/reopen`, {}, auth(token));
+  return data;
+};
+
 export const markChatRead = async (token: string) => {
   const { data } = await apiClient.post<BeResponse<unknown>>(`${ME}/read`, {}, auth(token));
   return data;
