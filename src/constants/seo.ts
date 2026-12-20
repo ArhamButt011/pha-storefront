@@ -52,7 +52,6 @@ export const SITEMAP_STATIC_PATHS = [
   "/parts",
   "/about",
   "/contact",
-  "/blog",
   "/returns-policy",
   "/shipping-policy",
 ];
@@ -73,6 +72,16 @@ export const BLOG_TAG_MIN_INDEXABLE = 3;
 export const JSON_LD_MAX_FITMENTS = 25;
 
 export const VEHICLES_PATH = "/parts";
+
+// How long a server process reuses the list of vehicle pages.
+export const VEHICLE_PAGES_CACHE_MS = 5 * 60 * 1000;
+
+// Vehicle links shown on one category or product page.
+export const CATEGORY_VEHICLE_LINKS = 24;
+export const PRODUCT_VEHICLE_LINKS = 8;
+
+// Names listed in a listing page's copy.
+export const LISTING_COPY_HIGHLIGHTS = 5;
 
 export const ROBOTS_DEFAULT_DISALLOW = ["/cart", "/checkout"];
 

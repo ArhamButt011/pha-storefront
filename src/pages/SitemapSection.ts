@@ -10,6 +10,7 @@ import {
 import { getSitemapEntries, getSitemapProducts } from "@/lib/api/seo";
 import { getOrigin } from "@/lib/seo";
 import { renderUrlSet, xmlResponse, type SitemapUrl } from "@/lib/sitemap";
+import { vehicleCategoryHref } from "@/lib/vehiclePages";
 import { categoryPath, vehiclePath } from "@/utils/shopPaths";
 import type { SitemapEntries, SitemapEntry } from "@/types/seo";
 
@@ -25,6 +26,7 @@ function coreUrls(entries: SitemapEntries): SitemapUrl[] {
     ...SITEMAP_STATIC_PATHS.map((path) => ({ path })),
     ...entries.categories.map((c) => ({ path: categoryPath(c.slug), lastmod: c.updated_at })),
     ...vehicles,
+    ...(entries.vehicle_categories ?? []).map((row) => ({ path: vehicleCategoryHref(row) })),
     ...toUrls(entries.pages, CONTENT_PAGE_PATH),
   ];
 }
@@ -49,7 +51,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
   if (params.file === SITEMAP_CORE_FILE || params.file === SITEMAP_BLOG_FILE) {
     const { data: entries } = await getSitemapEntries();
-    const urls = params.file === SITEMAP_CORE_FILE ? coreUrls(entries) : toUrls(entries.articles, BLOG_PATH);
+    const urls = params.file === SITEMAP_CORE_FILE ? coreUrls(entries) : [{ path: BLOG_PATH }, ...toUrls(entries.articles, BLOG_PATH)];
     return xmlResponse(renderUrlSet(origin, urls));
   }
   throw new Response("Not Found", { status: 404 });

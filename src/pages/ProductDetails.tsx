@@ -12,9 +12,8 @@ import { ProductConditionQuantityRow } from "@/components/product/ProductConditi
 import { AcceptedPayments } from "@/components/product/AcceptedPayments";
 import { ShippingReturnsPayments } from "@/components/product/ShippingReturnsPayments";
 import { SimilarItems } from "@/components/product/SimilarItems";
-import { SIMILAR_ITEMS_LIMIT } from "@/constants/product";
 import { Button } from "@/components/ui/button";
-import { getProductBySlug, getProducts } from "@/lib/api/product";
+import { getProductBySlug } from "@/lib/api/product";
 import { ApiError } from "@/lib/api/client";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
 import { useCart } from "@/hooks/useCart";
@@ -25,88 +24,37 @@ import { FlashSaleCard } from "@/components/common/FlashSaleCard";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { isProductOnSale, promoThemeStyle, saleNote, salePrice } from "@/utils/flashSale";
 import {
-  buildFitmentJsonLd,
   buildMeta,
   buildProductDescription,
   getLayoutSeo,
   getOrigin,
-  mapAvailability,
-  mapItemCondition,
   stripHtml,
   templateMeta,
-  validGtin,
   vehicleLabel,
 } from "@/lib/seo";
 import { JsonLd } from "@/components/common/JsonLd";
-import { HANDLING_DAYS, RETURN_WINDOW_DAYS, TRANSIT_DAYS } from "@/constants/policies";
+import { PRODUCT_VEHICLE_LINKS } from "@/constants/seo";
+import { buildProductJsonLd } from "@/lib/productJsonLd";
+import { loadSimilarProducts } from "@/lib/similarProducts";
+import { loadVehicleCategories, loadVehicleLandings, productVehicleLinks } from "@/lib/vehiclePages";
+import { VehicleLinkChips } from "@/components/vehicles/VehicleLinkChips";
 import { categoryPath } from "@/utils/shopPaths";
 import { redirectOrNotFound } from "@/lib/redirects";
-import type { ApiProduct } from "@/types/apiProduct";
-import { formatProductTitle } from "@/utils/productTitle";
-
-function buildProductJsonLd(product: ApiProduct, origin: string) {
-  const canonicalUrl = `${origin}/product/${product.slug}`;
-  // Same MPN the Merchant feed sends (override, else product), not the SKU.
-  const mpn = product.display?.mpn ?? product.mpn ?? null;
-  const fits = buildFitmentJsonLd(product.display?.vehicle_fitments ?? (product.vehicle ? [product.vehicle] : []));
-  const category = product.categories?.[0]?.name;
-  const gtin = validGtin(product.barcode);
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: formatProductTitle(product.title),
-    description: buildProductDescription(product),
-    ...(product.attachments?.length ? { image: product.attachments.map((a) => a.url) } : {}),
-    ...(product.sku ? { sku: product.sku } : {}),
-    // No brand, no field: the feed never invents one, so neither does this.
-    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
-    ...(mpn ? { mpn } : {}),
-    ...(gtin ? { gtin } : {}),
-    ...(category ? { category } : {}),
-    ...(fits.length ? { isAccessoryOrSparePartFor: fits } : {}),
-    offers: {
-      "@type": "Offer",
-      // Unformatted backend value, so it can't drift from the Merchant feed.
-      price: String(product.price),
-      priceCurrency: "AUD",
-      availability: `https://schema.org/${mapAvailability(product.stock_status)}`,
-      itemCondition: `https://schema.org/${mapItemCondition(product.display?.condition ?? product.condition)}`,
-      url: canonicalUrl,
-      ...(mpn ? { mpn } : {}),
-      // Mirrors the published shipping and returns policies.
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingDestination: { "@type": "DefinedRegion", addressCountry: "AU" },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: { "@type": "QuantitativeValue", minValue: HANDLING_DAYS.min, maxValue: HANDLING_DAYS.max, unitCode: "DAY" },
-          transitTime: { "@type": "QuantitativeValue", minValue: TRANSIT_DAYS.min, maxValue: TRANSIT_DAYS.max, unitCode: "DAY" },
-        },
-      },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "AU",
-        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: RETURN_WINDOW_DAYS,
-      },
-    },
-  };
-}
+import { formatProductTitle, titleWithPartNumber } from "@/utils/productTitle";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { slug } = params;
 
   try {
     const { data: product } = await getProductBySlug(slug!);
-    const categoryId = product.categories?.[0]?._id;
-    // In the HTML, so crawlers follow these links; a failure hides the row.
-    const similar = categoryId
-      ? await getProducts({ categories: categoryId, limit: SIMILAR_ITEMS_LIMIT + 1 })
-          .then((res) => res.data.items.filter((p) => p._id !== product._id).slice(0, SIMILAR_ITEMS_LIMIT))
-          .catch(() => [])
-      : [];
-    return { product, similar, origin: getOrigin(request) };
+    const [similar, vehicles, vehicleCategories] = await Promise.all([
+      loadSimilarProducts(product),
+      loadVehicleLandings().catch(() => []),
+      loadVehicleCategories(),
+    ]);
+    const fitments = product.display?.vehicle_fitments ?? [product.vehicle];
+    const vehicleLinks = productVehicleLinks(fitments, product.categories?.[0]?.slug, vehicles, vehicleCategories, PRODUCT_VEHICLE_LINKS);
+    return { product, similar, vehicleLinks, origin: getOrigin(request) };
   } catch (err) {
     // Only a real 404 is a 404, Google de-indexes it, so outages must 500.
     if (err instanceof ApiError && err.status === 404) return redirectOrNotFound(request);
@@ -117,7 +65,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export function meta({ data, matches }: Route.MetaArgs) {
   if (!data) return [];
   const { product } = data;
-  const title = formatProductTitle(product.title);
+  const title = titleWithPartNumber(formatProductTitle(product.title), product.display?.mpn ?? product.mpn);
   const auto = templateMeta(getLayoutSeo(matches).seo, "product", {
     title,
     brand: product.brand,
@@ -193,6 +141,7 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
           { label: title },
         ]}
         image={product.categorySlug ? getCategoryImage(product.categorySlug, 0) : PAGE_BANNER_IMAGES.shop}
+        imagePriority={false}
       />
 
       <main className="mx-auto max-w-site px-4 py-16 sm:px-6 lg:px-8">
@@ -208,11 +157,11 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
               </span>
             )}
 
-            <h2 className="mt-4 font-display text-3xl leading-tight font-bold text-fg sm:text-4xl">
-              {title}
-            </h2>
-            {product.shortDescription && (
-              <p className="mt-3 leading-relaxed text-fg-muted">{product.shortDescription}</p>
+            {/* The banner's h1 already carries the title; one heading is enough. */}
+            <p className="mt-4 font-display text-3xl leading-tight font-bold text-fg sm:text-4xl">{title}</p>
+            {/* Staff's own description shows as the Product Note further down. */}
+            {!product.productNote && (
+              <p className="mt-3 leading-relaxed text-fg-muted">{buildProductDescription(loaderData.product)}</p>
             )}
 
             {product.fitmentConfirmedFor && (
@@ -305,6 +254,8 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
         <div className="mt-20">
           <ProductTabs product={product} />
         </div>
+
+        <VehicleLinkChips heading="More parts for this vehicle" links={loaderData.vehicleLinks} className="mt-14" />
 
         <SimilarItems
           products={loaderData.similar.map(mapApiProductToProduct)}

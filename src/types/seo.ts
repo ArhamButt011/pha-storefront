@@ -118,11 +118,37 @@ export interface VehicleLanding {
   models: VehicleModelLanding[];
 }
 
+// One "make [model] category" page; a null model covers the whole make.
+export interface VehicleCategoryLanding {
+  make: string;
+  make_slug: string;
+  model: string | null;
+  model_slug: string | null;
+  category_id: string;
+  category: string;
+  category_slug: string;
+  count: number;
+}
+
+// Live stock facts behind one listing page's copy.
+export interface ListingFacts {
+  count: number;
+  price_min: number | null;
+  price_max: number | null;
+  genuine: number;
+  aftermarket: number;
+  used: number;
+  year_from: number | null;
+  year_to: number | null;
+  series: string[];
+}
+
 export interface SitemapEntries {
   categories: SitemapEntry[];
   pages: SitemapEntry[];
   articles: SitemapEntry[];
   vehicles: VehicleLanding[];
+  vehicle_categories: VehicleCategoryLanding[];
   // Number of products-N.xml files.
   product_files: number;
   truncated: boolean;

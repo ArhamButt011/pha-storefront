@@ -5,10 +5,12 @@ import type {
   ArticlePage,
   ArticleTagCount,
   ContentPage,
+  ListingFacts,
   PublicSeoSettings,
   RedirectTarget,
   SitemapEntries,
   SitemapProduct,
+  VehicleCategoryLanding,
   VehicleLanding,
 } from "@/types/seo";
 
@@ -56,5 +58,21 @@ export const getSitemapProducts = async (page: number) => {
 
 export const getVehicleLandings = async () => {
   const { data } = await apiClient.get<BeResponse<VehicleLanding[]>>("/seo/public/vehicles");
+  return data;
+};
+
+export const getVehicleCategories = async () => {
+  const { data } = await apiClient.get<BeResponse<VehicleCategoryLanding[]>>("/seo/public/vehicle-categories");
+  return data;
+};
+
+export interface ListingFactsParams {
+  make?: string;
+  model?: string;
+  category?: string;
+}
+
+export const getListingFacts = async (params: ListingFactsParams) => {
+  const { data } = await apiClient.get<BeResponse<ListingFacts>>("/seo/public/listing-facts", { params });
   return data;
 };

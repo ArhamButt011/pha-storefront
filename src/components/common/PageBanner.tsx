@@ -5,6 +5,7 @@ import { LAYOUT_ROUTE_ID } from "@/constants/seo";
 import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
 import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo";
 import type { LayoutSeoData } from "@/types/seo";
+import { BACKDROP_SIZES, backdropSrcSet } from "@/utils/backdropImage";
 import { cn } from "@/utils/cn";
 
 interface PageBannerProps {
@@ -15,6 +16,8 @@ interface PageBannerProps {
   image?: string;
   // Off for pages that already emit their own BreadcrumbList JSON-LD.
   structuredData?: boolean;
+  // Off where the page has its own main photo to load first.
+  imagePriority?: boolean;
   className?: string;
 }
 
@@ -25,6 +28,7 @@ export function PageBanner({
   description,
   image = PAGE_BANNER_IMAGES.default,
   structuredData = true,
+  imagePriority = true,
   className,
 }: PageBannerProps) {
   const { pathname } = useLocation();
@@ -33,7 +37,14 @@ export function PageBanner({
 
   return (
     <section className={cn("relative overflow-hidden bg-ink pt-28 pb-8 sm:pt-30 sm:pb-10", className)}>
-      <img src={image} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+      <img
+        src={image}
+        srcSet={backdropSrcSet(image)}
+        sizes={BACKDROP_SIZES}
+        alt=""
+        fetchPriority={imagePriority ? "high" : "low"}
+        className="absolute inset-0 h-full w-full object-cover opacity-35"
+      />
       <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/20" />
       <div className="relative mx-auto max-w-site px-4 sm:px-6 lg:px-8">
         <h1 className="font-display text-3xl leading-tight font-bold text-ink-fg sm:text-4xl">{title}</h1>

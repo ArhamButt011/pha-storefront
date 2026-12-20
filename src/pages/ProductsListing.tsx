@@ -22,9 +22,13 @@ import { buildItemListJsonLd, buildMeta, getLayoutSeo, getOrigin, stripHtml, tem
 import { formatProductTitle } from "@/utils/productTitle";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { ApiError } from "@/lib/api/client";
+import { CATEGORY_VEHICLE_LINKS, LISTING_COPY_HIGHLIGHTS } from "@/constants/seo";
+import { broadestNames, buildListingCopy, categoryNoun } from "@/lib/listingCopy";
+import { categoryVehicleLinks, loadListingFacts, loadVehicleCategories } from "@/lib/vehiclePages";
+import { VehicleLinkChips, type VehicleLinkChip } from "@/components/vehicles/VehicleLinkChips";
 import { categoryPath } from "@/utils/shopPaths";
 import type { ApiCategory } from "@/types/category";
-import type { SeoMeta } from "@/types/seo";
+import type { ListingFacts, SeoMeta } from "@/types/seo";
 import {
   SHOP_FILTER_PARAMS,
   DEFAULT_SORT,
@@ -137,8 +141,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       getCategories({ ...sharedFilterParams, limit: 100 }),
     ]);
 
+    // Past the last page is a dead URL, not an empty page to index.
+    if (page > 1 && page > productsRes.data.totalPages) return redirectOrNotFound(request);
+
+    const plain = category !== null && page === 1 && !isFilteredView(url.search);
+    const [facts, vehicleCategories] = plain
+      ? await Promise.all([loadListingFacts({ category: category!._id }), loadVehicleCategories()])
+      : [null, []];
+
     return {
       category,
+      facts,
+      vehicleLinks: category ? categoryVehicleLinks(vehicleCategories, category.slug, CATEGORY_VEHICLE_LINKS) : [],
       products: productsRes.data.items,
       total: productsRes.data.total,
       totalPages: Math.max(1, productsRes.data.totalPages),
@@ -151,9 +165,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       error: null as string | null,
     };
   } catch (err) {
+    // Redirects and 404s are thrown responses, not load failures.
+    if (err instanceof Response) throw err;
     console.error(err);
     return {
       category,
+      facts: null,
+      vehicleLinks: [],
       products: [],
       total: 0,
       totalPages: 1,
@@ -174,13 +192,16 @@ export function meta({ data, matches, location }: Route.MetaArgs) {
   const basePath = category ? categoryPath(category.slug) : "/shop";
   const auto = category ? templateMeta(getLayoutSeo(matches).seo, "category", { name: category.name }) : null;
   return buildMeta(matches, {
-    title: category ? category.name : "Shop All Parts",
+    title: `${category ? category.name : "Shop All Parts"}${page > 1 ? `, Page ${page}` : ""}`,
+    pageNumber: page,
     description: category ? stripHtml(category.description ?? "") : "",
     autoTitle: page > 1 ? undefined : auto?.title,
     autoDescription: auto?.description,
     // Page 2+ is its own canonical so crawlers index the products on it.
     path: page > 1 ? `${basePath}?${SHOP_FILTER_PARAMS.page}=${page}` : basePath,
-    seo: filtered || data.error ? { ...category?.seo, noindex: true } : pagedSeo(category?.seo, page),
+    // An empty category is a thin page until parts are added to it.
+    seo: filtered || data.error || data.total === 0 ? { ...category?.seo, noindex: true } : pagedSeo(category?.seo, page),
+    image: category ? data.products[0]?.attachments?.[0]?.url : undefined,
     // Page 2+ keeps its own title, so pages don't share one.
     pageKey: category || page > 1 ? undefined : "shop",
   });
@@ -190,6 +211,14 @@ export function meta({ data, matches, location }: Route.MetaArgs) {
 function pagedSeo(seo: SeoMeta | undefined, page: number) {
   return seo && page > 1 ? { ...seo, canonical_url: "" } : seo;
 }
+
+const listingIntro = (name: string, facts: ListingFacts | null, links: VehicleLinkChip[]) =>
+  facts?.count
+    ? buildListingCopy(facts, {
+        noun: categoryNoun(name).toLowerCase(),
+        highlights: broadestNames(links.map((l) => l.label), LISTING_COPY_HIGHLIGHTS),
+      })
+    : "";
 
 export default function ProductsListing({ loaderData }: Route.ComponentProps) {
   // The route holds a slug; the filters and API work in category ids.
@@ -253,8 +282,10 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
   const description = filters.search
     ? `Showing parts matching "${filters.search}"${category ? ` in ${category.name}` : ""}.`
     : category
-    ? `Browse our full range of ${category.name.toLowerCase()} parts for your vehicle.`
+    ? `Browse our full range of ${categoryNoun(category.name).toLowerCase()} for your vehicle.`
     : "Genuine and aftermarket car parts for every major make, shipped Australia-wide from Melbourne.";
+  // Staff's own words win; otherwise the copy comes from live stock.
+  const intro = category ? category.description || listingIntro(category.name, loaderData.facts, loaderData.vehicleLinks) : "";
   const breadcrumbItems = category
     ? [{ label: "Categories", href: "/categories" }, { label: category.name }]
     : [{ label: filters.search ? "Search Results" : "All Parts" }];
@@ -336,8 +367,11 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
 
             <Pagination page={filters.page} totalPages={totalPages} onPageChange={filters.setPage} getHref={pageHref} className="mt-12" />
 
-            {indexable && filters.page === 1 && category?.description && (
-              <ListingIntro eyebrow="About this range" title={category.name} text={category.description} className="mt-16" />
+            {indexable && filters.page === 1 && category && (
+              <>
+                <VehicleLinkChips heading={`${categoryNoun(category.name)} by vehicle`} links={loaderData.vehicleLinks} className="mt-16" />
+                <ListingIntro eyebrow="About this range" title={categoryNoun(category.name)} text={intro} className="mt-16" />
+              </>
             )}
           </div>
         </div>

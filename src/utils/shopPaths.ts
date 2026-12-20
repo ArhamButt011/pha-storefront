@@ -7,6 +7,10 @@ export const categoryPath = (slug: string) => `/shop/${encodeURIComponent(slug)}
 export const vehiclePath = (makeSlug: string, modelSlug?: string) =>
   `${VEHICLES_PATH}/${encodeURIComponent(makeSlug)}${modelSlug ? `/${encodeURIComponent(modelSlug)}` : ""}`;
 
+/** /parts/<make>[/<model>]/<category>. */
+export const vehicleCategoryPath = (makeSlug: string, modelSlug: string | null, categorySlug: string) =>
+  `${vehiclePath(makeSlug, modelSlug ?? undefined)}/${encodeURIComponent(categorySlug)}`;
+
 /** Same rules as the API's generateSlug, so links match its vehicle slugs. */
 export const toSlug = (text: string) =>
   text
