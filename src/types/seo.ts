@@ -118,11 +118,69 @@ export interface VehicleLanding {
   models: VehicleModelLanding[];
 }
 
+// One "make [model] category" page; a null model covers the whole make.
+export interface VehicleCategoryLanding {
+  make: string;
+  make_slug: string;
+  model: string | null;
+  model_slug: string | null;
+  category_id: string;
+  category: string;
+  category_slug: string;
+  count: number;
+}
+
+// What a /parts URL resolves to.
+export interface VehicleTarget {
+  make: VehicleLanding;
+  model: VehicleModelLanding | null;
+  category: VehicleCategoryLanding | null;
+}
+
+// The /parts/:make/:model?/:category? URL params.
+export interface VehicleParams {
+  make?: string;
+  // A model, or a category when the make has no such model.
+  model?: string;
+  category?: string;
+}
+
+// A crawlable link to a listing, with its part count.
+export interface VehicleLinkChip {
+  label: string;
+  to: string;
+  count: number;
+}
+
+// What a listing page's generated copy is about.
+export interface ListingSubject {
+  // What's listed, e.g. "headlights" or "parts".
+  noun: string;
+  // "Jeep" or "the Jeep Wrangler"; left out on a plain category page.
+  vehicle?: string;
+  // Names worth listing: part types on a vehicle page, makes on a category.
+  highlights?: string[];
+}
+
+// Live stock facts behind one listing page's copy.
+export interface ListingFacts {
+  count: number;
+  price_min: number | null;
+  price_max: number | null;
+  genuine: number;
+  aftermarket: number;
+  used: number;
+  year_from: number | null;
+  year_to: number | null;
+  series: string[];
+}
+
 export interface SitemapEntries {
   categories: SitemapEntry[];
   pages: SitemapEntry[];
   articles: SitemapEntry[];
   vehicles: VehicleLanding[];
+  vehicle_categories: VehicleCategoryLanding[];
   // Number of products-N.xml files.
   product_files: number;
   truncated: boolean;

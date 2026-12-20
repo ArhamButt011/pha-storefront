@@ -13,7 +13,7 @@ export default [
     route("shop/:categoryId?", "pages/ProductsListing.tsx"),
     route("product/:slug", "pages/ProductDetails.tsx"),
     route("parts", "pages/VehiclesIndex.tsx"),
-    route("parts/:make/:model?", "pages/VehicleLanding.tsx"),
+    route("parts/:make/:model?/:category?", "pages/VehicleLanding.tsx"),
     route("bundles", "pages/BundlesListing.tsx"),
     route("blog", "pages/BlogIndex.tsx"),
     route("blog/tag/:tag", "pages/BlogTag.tsx"),

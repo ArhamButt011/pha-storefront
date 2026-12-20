@@ -1,5 +1,7 @@
 import { MapPin } from "lucide-react";
 import { HOME_HERO_IMAGE } from "@/constants/home";
+import { BACKDROP_SIZES } from "@/constants/storefront";
+import { backdropSrcSet } from "@/utils/backdropImage";
 import { VehicleSelector } from "@/sections/VehicleSelector";
 
 /** Full-width, centred hero: heading, intro and the part finder. */
@@ -8,6 +10,8 @@ export function Hero() {
     <section id="home" className="relative overflow-hidden bg-ink pt-36 pb-20 lg:pt-44 lg:pb-28">
       <img
         src={HOME_HERO_IMAGE}
+        srcSet={backdropSrcSet(HOME_HERO_IMAGE)}
+        sizes={BACKDROP_SIZES}
         alt="Car raised on a hoist in an automotive workshop"
         fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover"
@@ -22,7 +26,7 @@ export function Hero() {
           Campbellfield, Melbourne · Delivering Australia-wide
         </p>
         <h1 className="mx-auto mt-6 max-w-4xl font-display text-4xl leading-tight font-bold text-ink-fg sm:text-5xl lg:text-6xl">
-          Your destination for <span className="text-accent">quality automotive parts</span>
+          Genuine &amp; aftermarket <span className="text-accent">car parts</span>, delivered Australia-wide
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">
           Genuine and aftermarket parts for a wide range of vehicle makes and models, from lighting and exterior

@@ -48,6 +48,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','${GTM_ID}');`;
 
+// Product photos come from the API's host; absent on a relative API URL.
+const UPLOADS_ORIGIN = /^https?:\/\/[^/]+/.exec(import.meta.env.VITE_API_URL ?? "")?.[0];
+
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const layoutData = useRouteLoaderData(LAYOUT_ROUTE_ID) as LayoutSeoData | undefined;
@@ -73,6 +76,7 @@ export function Layout({ children }: { children: ReactNode }) {
           />
         ) : null}
         {/* Self-hosted; the two faces above the fold load before CSS asks. */}
+        {UPLOADS_ORIGIN ? <link rel="preconnect" href={UPLOADS_ORIGIN} /> : null}
         <link rel="preload" href={barlowBoldFont} as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href={robotoRegularFont} as="font" type="font/woff2" crossOrigin="" />
         <Meta />

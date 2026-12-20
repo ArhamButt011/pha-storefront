@@ -1,4 +1,5 @@
 import { useId, type KeyboardEvent } from "react";
+import { ChatClosedNotice } from "@/components/chat/ChatClosedNotice";
 import { ChatComposer } from "@/components/chat/ChatComposer";
 import { ChatHeader } from "@/components/chat/ChatHeader";
 import { ChatIntro } from "@/components/chat/ChatIntro";
@@ -17,7 +18,8 @@ interface ChatPanelProps {
 export function ChatPanel({ config, chat, onClose }: ChatPanelProps) {
   const titleId = useId();
   const { thread, expired, busy, error } = chat;
-  const ended = expired || thread?.conversation.status === "closed";
+  // A closed thread with a valid token can be reopened; sending also reopens.
+  const closed = !expired && thread?.conversation.status === "closed";
 
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.key !== "Escape") return;
@@ -32,7 +34,7 @@ export function ChatPanel({ config, chat, onClose }: ChatPanelProps) {
         thread={thread}
         botName={config.bot_name}
         staffTyping={chat.staffTyping}
-        busy={busy || ended}
+        busy={busy || expired || closed}
         onChooseTopic={chat.chooseTopic}
         onSubmitContact={chat.sendContact}
       />
@@ -67,8 +69,11 @@ export function ChatPanel({ config, chat, onClose }: ChatPanelProps) {
           {error}
         </p>
       ) : null}
-      {ended ? <ChatRestart expired={expired} busy={busy} onStart={chat.start} /> : null}
-      {thread && !ended ? <ChatComposer busy={busy} onSend={chat.send} onTyping={chat.notifyTyping} /> : null}
+      {expired ? <ChatRestart busy={busy} onStart={chat.start} /> : null}
+      {closed && thread ? (
+        <ChatClosedNotice reason={thread.conversation.close_reason} busy={busy} onReopen={chat.reopen} />
+      ) : null}
+      {thread && !expired ? <ChatComposer busy={busy} onSend={chat.send} onTyping={chat.notifyTyping} /> : null}
     </div>
   );
 }

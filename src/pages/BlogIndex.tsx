@@ -18,6 +18,8 @@ export function meta({ data, matches }: Route.MetaArgs) {
     description: INTRO,
     path: `${BLOG_PATH}${pageSuffix(page)}`,
     pageKey: page > 1 ? undefined : "blog",
+    // Nothing published yet, or past the last page: no content to index.
+    seo: data?.articles.items.length ? null : { noindex: true },
   });
 }
 

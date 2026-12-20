@@ -2,6 +2,7 @@ export type ChatTopic = "product" | "order" | "stock" | "general";
 export type ChatStatus = "bot" | "open" | "pending" | "closed";
 export type ChatBotStep = "topic" | "contact" | "details" | "handoff";
 export type ChatSender = "visitor" | "staff" | "bot" | "system";
+export type ChatCloseReason = "manual" | "inactive";
 
 export type ChatPublicConfig =
   | { enabled: false }
@@ -23,6 +24,7 @@ export interface ChatCustomer {
 export interface ChatConversation {
   _id: string;
   status: ChatStatus;
+  close_reason: ChatCloseReason | null;
   bot_step: ChatBotStep;
   customer: ChatCustomer;
   unread_by_visitor: number;
@@ -31,6 +33,15 @@ export interface ChatConversation {
 export interface ChatOption {
   value: ChatTopic;
   label: string;
+}
+
+// A stock listing shared by staff; url is the absolute storefront URL.
+export interface ChatStockLink {
+  product_id: string;
+  title: string;
+  subtitle: string | null;
+  url: string;
+  image_url: string | null;
 }
 
 export interface ChatMessage {
@@ -42,6 +53,7 @@ export interface ChatMessage {
   prompt: "contact_form" | null;
   // Staff first name only.
   author_name: string | null;
+  links?: ChatStockLink[];
   created_at: string;
 }
 

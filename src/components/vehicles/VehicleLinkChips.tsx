@@ -1,11 +1,6 @@
 import { Link } from "react-router-dom";
+import type { VehicleLinkChip } from "@/types/seo";
 import { cn } from "@/utils/cn";
-
-export interface VehicleLinkChip {
-  label: string;
-  to: string;
-  count: number;
-}
 
 interface VehicleLinkChipsProps {
   heading: string;

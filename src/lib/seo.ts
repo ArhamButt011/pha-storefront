@@ -9,7 +9,9 @@ import {
   JSON_LD_MAX_FITMENTS,
   LAYOUT_ROUTE_ID,
   META_DESCRIPTION_LENGTH,
+  WWW_PREFIX,
 } from "@/constants/seo";
+import { SHIPPING_METHOD } from "@/constants/shipping";
 import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
 import type { ApiProduct, ApiVehicle } from "@/types/apiProduct";
 import type { LayoutSeoData, MetaTemplateKey, PageMetaKey, PublicSeoSettings, SeoMeta } from "@/types/seo";
@@ -20,7 +22,7 @@ const PUBLIC_ORIGIN = typeof process !== "undefined" ? process.env.PUBLIC_ORIGIN
 // NOTE: container nginx always says "http", so non-local hosts get https.
 export function getOrigin(request: Request): string {
   if (PUBLIC_ORIGIN) return PUBLIC_ORIGIN;
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").replace(WWW_PREFIX, "");
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
   const proto = local ? (request.headers.get("x-forwarded-proto") ?? "http") : "https";
   return `${proto}://${host}`;
@@ -90,6 +92,8 @@ export interface PageMetaInput {
   autoTitle?: string;
   // Used only when the page has no description of its own.
   autoDescription?: string;
+  // Page 2+ of a listing, so paged descriptions aren't duplicates.
+  pageNumber?: number;
   extra?: MetaDescriptor[];
 }
 
@@ -129,7 +133,10 @@ function applyTemplate(template: string, title: string, siteName: string) {
 
 function clip(text: string) {
   const plain = stripHtml(text).replace(/\s+/g, " ").trim();
-  return plain.length > META_DESCRIPTION_LENGTH ? `${plain.slice(0, META_DESCRIPTION_LENGTH - 1).trimEnd()}…` : plain;
+  if (plain.length <= META_DESCRIPTION_LENGTH) return plain;
+  const cut = plain.slice(0, META_DESCRIPTION_LENGTH - 1);
+  // Ends on a whole word, unless the text is one unbroken run.
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), META_DESCRIPTION_LENGTH / 2)).replace(/[\s,.;:]+$/, "")}…`;
 }
 
 /** Title, description, Open Graph, Twitter, canonical and robots tags. */
@@ -139,13 +146,15 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
   const ownTitle = input.seo?.meta_title || override?.meta_title;
   const title =
     ownTitle || input.autoTitle || (input.rawTitle ? input.title : applyTemplate(site.title_template, input.title, site.site_name));
+  const pagePrefix = (input.pageNumber ?? 1) > 1 ? `Page ${input.pageNumber}: ` : "";
   const description = clip(
-    input.seo?.meta_description ||
-      override?.meta_description ||
-      input.description ||
-      input.autoDescription ||
-      site.default_description ||
-      DEFAULT_SITE_DESCRIPTION,
+    pagePrefix +
+      (input.seo?.meta_description ||
+        override?.meta_description ||
+        input.description ||
+        input.autoDescription ||
+        site.default_description ||
+        DEFAULT_SITE_DESCRIPTION),
   );
   const image = input.seo?.og_image || input.image || site.default_og_image || `${origin}${DEFAULT_OG_IMAGE_PATH}`;
   const url = `${origin}${input.path}`;
@@ -155,7 +164,8 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
     { title },
     { name: "description", content: description },
     ...(site.meta_keywords?.length ? [{ name: "keywords", content: site.meta_keywords.join(", ") }] : []),
-    ...(input.seo?.noindex ? [{ name: "robots", content: "noindex,follow" }] : []),
+    // Large previews let search and Discover show the part's photo full size.
+    { name: "robots", content: input.seo?.noindex ? "noindex,follow" : "index,follow,max-image-preview:large" },
     { tagName: "link", rel: "canonical", href: canonical },
     { property: "og:site_name", content: site.site_name },
     { property: "og:locale", content: "en_AU" },
@@ -163,7 +173,7 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:url", content: url },
-    ...(image ? [{ property: "og:image", content: image }] : []),
+    ...(image ? [{ property: "og:image", content: image }, { property: "og:image:alt", content: title }] : []),
     { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
@@ -257,20 +267,22 @@ export function buildFitmentJsonLd(fitments: ApiVehicle[]) {
     }));
 }
 
-type DescribableProduct = Pick<ApiProduct, "title" | "description" | "brand" | "mpn" | "condition" | "authenticity" | "vehicle" | "categories">;
+type DescribableProduct = Pick<ApiProduct, "title" | "description" | "brand" | "mpn" | "condition" | "authenticity" | "vehicle" | "categories" | "shipping_method">;
 
 /** Meta description from structured fields when the product has none. */
 export function buildProductDescription(product: DescribableProduct): string {
   const own = stripHtml(product.description ?? "");
   if (own) return own;
   const fits = vehicleLabel(product.vehicle);
-  const kind = [product.authenticity, product.categories?.[0]?.name].filter(Boolean).join(" ");
+  const category = product.categories?.[0]?.name;
+  const kind = product.authenticity || category ? [product.authenticity, category ?? "part"].filter(Boolean).join(" ") : "";
+  const delivery = product.shipping_method === SHIPPING_METHOD.PICKUP ? "pickup from Melbourne" : "shipped Australia-wide from Melbourne";
   const condition = product.condition ? product.condition.charAt(0) + product.condition.slice(1).toLowerCase() : "";
   return [
     // Too little structured data to describe it, so lead with the title.
     kind && fits ? `${kind} for ${fits}.` : `${product.title}${fits ? `, fits ${fits}` : ""}.`,
     product.mpn ? `Part no. ${product.mpn}.` : "",
-    `${condition ? `${condition} condition, ` : ""}shipped Australia-wide from Melbourne.`,
+    condition ? `${condition} condition, ${delivery}.` : `${delivery.charAt(0).toUpperCase()}${delivery.slice(1)}.`,
   ]
     .filter(Boolean)
     .join(" ");

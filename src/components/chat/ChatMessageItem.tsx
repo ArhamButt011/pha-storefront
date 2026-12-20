@@ -1,3 +1,4 @@
+import { ChatStockLinks } from "@/components/chat/ChatStockLinks";
 import type { ChatMessage } from "@/types/chat";
 import { cn } from "@/utils/cn";
 
@@ -26,6 +27,7 @@ export function ChatMessageItem({ message, botName }: ChatMessageItemProps) {
       >
         {message.body}
       </p>
+      {message.links?.length ? <ChatStockLinks links={message.links} /> : null}
     </div>
   );
 }
