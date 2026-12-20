@@ -7,7 +7,6 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { VehicleLinkChips } from "@/components/vehicles/VehicleLinkChips";
 import { Pagination } from "@/components/ui/pagination";
 import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
-import { STOCKED_MAKES, makeShopHref } from "@/constants/makes";
 import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
 import { LISTING_COPY_HIGHLIGHTS, VEHICLES_PATH } from "@/constants/seo";
 import { getCategories } from "@/lib/api/categories";
@@ -21,36 +20,19 @@ import {
   loadVehicleCategories,
   loadVehicleLandings,
   resolveVehicleTarget,
-  vehicleCategoryHref,
-  vehicleName,
-  type VehicleTarget,
+  targetHeading,
+  targetPath,
+  targetVehicle,
+  vehicleFallbackPath,
+  vehicleModelLinks,
+  vehicleTypeLinks,
 } from "@/lib/vehiclePages";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
 import { formatProductTitle } from "@/utils/productTitle";
-import { categoryPath, toSlug, vehiclePath } from "@/utils/shopPaths";
+import { vehiclePath } from "@/utils/shopPaths";
 
 // Divides evenly into the 2- and 3-column grids, like the shop.
 const PAGE_SIZE = 12;
-
-const targetPath = ({ make, model, category }: VehicleTarget) =>
-  category ? vehicleCategoryHref(category) : vehiclePath(make.slug, model?.slug);
-
-/** Where a vehicle page that no longer qualifies should send people. */
-async function fallbackPath(params: Route.LoaderArgs["params"]): Promise<string | null> {
-  const vehicles = await loadVehicleLandings();
-  const make = vehicles.find((v) => v.slug === params.make);
-  if (!make) {
-    // A stocked make with too few parts for a page still has a shop filter.
-    const stocked = !params.model && STOCKED_MAKES.find((m) => toSlug(m.name) === params.make);
-    return stocked ? makeShopHref(stocked.name) : null;
-  }
-  // Too few parts in a real category now, so show that vehicle's others.
-  const model = make.models.find((m) => m.slug === params.model);
-  const categorySlug = params.category ? model && params.category : params.model;
-  if (!categorySlug) return null;
-  const { data } = await getCategories({ slugs: categorySlug, limit: 1 });
-  return data.items.length ? vehiclePath(make.slug, model?.slug) : null;
-}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const url = new URL(request.url);
@@ -59,7 +41,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const target = resolveVehicleTarget(params, vehicles, rows);
 
   if (!target) {
-    const fallback = await fallbackPath(params);
+    const fallback = await vehicleFallbackPath(params);
     if (fallback) throw redirect(fallback, 302);
     return redirectOrNotFound(request);
   }
@@ -74,31 +56,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Past the last page is a dead URL, not an empty page to index.
   if (page > 1 && page > productsRes.data.totalPages) return redirectOrNotFound(request);
 
-  // A part type with its own page links there; small ones to the filter.
-  const fitQuery = new URLSearchParams({ make: make.make, ...(model ? { model: model.model } : {}) }).toString();
-  const ownRows = rows.filter((r) => r.make_slug === make.slug && r.model_slug === (model?.slug ?? null));
-  const typeLinks = categoriesRes.data.items
-    .filter((c) => (c.product_count ?? 0) > 0 && c.slug !== category?.category_slug)
-    .sort((a, b) => b.product_count - a.product_count)
-    .map((c) => {
-      const row = ownRows.find((r) => r.category_slug === c.slug);
-      return { label: c.name, to: row ? vehicleCategoryHref(row) : `${categoryPath(c.slug)}?${fitQuery}`, count: c.product_count };
-    });
-
-  // Models of the make, or the same part type for its other models.
-  const modelLinks = category
-    ? rows
-        .filter((r) => r.make_slug === make.slug && r.model_slug && r.model_slug !== model?.slug && r.category_slug === category.category_slug)
-        .map((r) => ({ label: vehicleName(r), to: vehicleCategoryHref(r), count: r.count }))
-    : model
-      ? []
-      : make.models.map((m) => ({ label: m.model, to: vehiclePath(make.slug, m.slug), count: m.count }));
-
   return {
     target,
     facts,
-    typeLinks,
-    modelLinks,
+    typeLinks: vehicleTypeLinks(target, rows, categoriesRes.data.items),
+    modelLinks: vehicleModelLinks(target, rows),
     products: productsRes.data.items,
     total: productsRes.data.total,
     totalPages: Math.max(1, productsRes.data.totalPages),
@@ -106,12 +68,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     origin: getOrigin(request),
   };
 }
-
-const targetVehicle = ({ make, model }: VehicleTarget) => vehicleName({ make: make.make, model: model?.model });
-
-/** "Jeep Parts", or "Jeep Wrangler Headlights" on a part type page. */
-const targetHeading = (target: VehicleTarget) =>
-  `${targetVehicle(target)} ${target.category ? categoryNoun(target.category.category) : "Parts"}`;
 
 export function meta({ data, matches, location }: Route.MetaArgs) {
   if (!data) return [];

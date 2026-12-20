@@ -1,6 +1,7 @@
 // Listing page copy built from live stock facts, so it's never boilerplate.
 
-import type { ListingFacts } from "@/types/seo";
+import { LISTING_COPY_HIGHLIGHTS } from "@/constants/seo";
+import type { ListingFacts, ListingSubject, VehicleLinkChip } from "@/types/seo";
 
 const joinList = (items: string[]) =>
   items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}` : (items[0] ?? "");
@@ -33,17 +34,8 @@ function mixText({ genuine, aftermarket, used }: ListingFacts) {
 export const categoryNoun = (name: string) => (/s$/i.test(name.trim()) ? name.trim() : `${name.trim()} Parts`);
 
 /** "Jeep" already covers "Jeep Wrangler", so only the broader name stays. */
-export const broadestNames = (names: string[], limit: number) =>
+const broadestNames = (names: string[], limit: number) =>
   names.filter((name) => !names.some((other) => name.startsWith(`${other} `))).slice(0, limit);
-
-interface ListingSubject {
-  // What's listed, e.g. "headlights" or "parts".
-  noun: string;
-  // "Jeep" or "the Jeep Wrangler"; left out on a plain category page.
-  vehicle?: string;
-  // Names worth listing: part types on a vehicle page, makes on a category.
-  highlights?: string[];
-}
 
 /** Paragraphs for ListingIntro, split by blank lines. */
 export function buildListingCopy(facts: ListingFacts, { noun, vehicle, highlights = [] }: ListingSubject): string {
@@ -57,4 +49,11 @@ export function buildListingCopy(facts: ListingFacts, { noun, vehicle, highlight
   const help =
     "Match the part number on your old part to the one on the listing, or check the make, model and years under Vehicle Compatibility. Not sure it fits? Call us before you order and we'll help confirm it.";
   return [[opening, mixText(facts), series, named].filter(Boolean).join(" "), help].join("\n\n");
+}
+
+/** Copy for a category page without its own description. */
+export function buildCategoryCopy(name: string, facts: ListingFacts | null, links: VehicleLinkChip[]): string {
+  if (!facts?.count) return "";
+  const highlights = broadestNames(links.map((l) => l.label), LISTING_COPY_HIGHLIGHTS);
+  return buildListingCopy(facts, { noun: categoryNoun(name).toLowerCase(), highlights });
 }

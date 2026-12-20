@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import { HOME_HERO_IMAGE } from "@/constants/home";
-import { BACKDROP_SIZES, backdropSrcSet } from "@/utils/backdropImage";
+import { BACKDROP_SIZES } from "@/constants/storefront";
+import { backdropSrcSet } from "@/utils/backdropImage";
 import { VehicleSelector } from "@/sections/VehicleSelector";
 
 /** Full-width, centred hero: heading, intro and the part finder. */

@@ -98,3 +98,6 @@ export const PAGE_BANNER_IMAGES = {
   checkout: "/images/banners/headlight.webp",
   policy: "/images/banners/parts-shelves.webp",
 };
+
+// Dimmed behind text, so phones can take half the pixels without it showing.
+export const BACKDROP_SIZES = "(min-width: 768px) 100vw, 50vw";

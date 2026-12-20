@@ -9,6 +9,7 @@ import {
   JSON_LD_MAX_FITMENTS,
   LAYOUT_ROUTE_ID,
   META_DESCRIPTION_LENGTH,
+  WWW_PREFIX,
 } from "@/constants/seo";
 import { SHIPPING_METHOD } from "@/constants/shipping";
 import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
@@ -17,9 +18,6 @@ import type { LayoutSeoData, MetaTemplateKey, PageMetaKey, PublicSeoSettings, Se
 
 // Pinned public origin (e.g. https://www.example.com.au) for canonical URLs.
 const PUBLIC_ORIGIN = typeof process !== "undefined" ? process.env.PUBLIC_ORIGIN?.replace(/\/$/, "") : undefined;
-
-// The bare domain is the one address search engines should know.
-export const WWW_PREFIX = /^www\./i;
 
 // NOTE: container nginx always says "http", so non-local hosts get https.
 export function getOrigin(request: Request): string {

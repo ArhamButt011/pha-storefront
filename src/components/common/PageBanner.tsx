@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { useLocation, useRouteLoaderData } from "react-router";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/common/Breadcrumb";
 import { LAYOUT_ROUTE_ID } from "@/constants/seo";
-import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
+import { BACKDROP_SIZES, PAGE_BANNER_IMAGES } from "@/constants/storefront";
 import { buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/seo";
 import type { LayoutSeoData } from "@/types/seo";
-import { BACKDROP_SIZES, backdropSrcSet } from "@/utils/backdropImage";
+import { backdropSrcSet } from "@/utils/backdropImage";
 import { cn } from "@/utils/cn";
 
 interface PageBannerProps {

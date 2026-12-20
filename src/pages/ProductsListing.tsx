@@ -22,13 +22,13 @@ import { buildItemListJsonLd, buildMeta, getLayoutSeo, getOrigin, stripHtml, tem
 import { formatProductTitle } from "@/utils/productTitle";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { ApiError } from "@/lib/api/client";
-import { CATEGORY_VEHICLE_LINKS, LISTING_COPY_HIGHLIGHTS } from "@/constants/seo";
-import { broadestNames, buildListingCopy, categoryNoun } from "@/lib/listingCopy";
+import { CATEGORY_VEHICLE_LINKS } from "@/constants/seo";
+import { buildCategoryCopy, categoryNoun } from "@/lib/listingCopy";
 import { categoryVehicleLinks, loadListingFacts, loadVehicleCategories } from "@/lib/vehiclePages";
-import { VehicleLinkChips, type VehicleLinkChip } from "@/components/vehicles/VehicleLinkChips";
+import { VehicleLinkChips } from "@/components/vehicles/VehicleLinkChips";
 import { categoryPath } from "@/utils/shopPaths";
 import type { ApiCategory } from "@/types/category";
-import type { ListingFacts, SeoMeta } from "@/types/seo";
+import type { SeoMeta } from "@/types/seo";
 import {
   SHOP_FILTER_PARAMS,
   DEFAULT_SORT,
@@ -212,14 +212,6 @@ function pagedSeo(seo: SeoMeta | undefined, page: number) {
   return seo && page > 1 ? { ...seo, canonical_url: "" } : seo;
 }
 
-const listingIntro = (name: string, facts: ListingFacts | null, links: VehicleLinkChip[]) =>
-  facts?.count
-    ? buildListingCopy(facts, {
-        noun: categoryNoun(name).toLowerCase(),
-        highlights: broadestNames(links.map((l) => l.label), LISTING_COPY_HIGHLIGHTS),
-      })
-    : "";
-
 export default function ProductsListing({ loaderData }: Route.ComponentProps) {
   // The route holds a slug; the filters and API work in category ids.
   const filters = useShopFilters(loaderData.category?._id);
@@ -285,7 +277,7 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
     ? `Browse our full range of ${categoryNoun(category.name).toLowerCase()} for your vehicle.`
     : "Genuine and aftermarket car parts for every major make, shipped Australia-wide from Melbourne.";
   // Staff's own words win; otherwise the copy comes from live stock.
-  const intro = category ? category.description || listingIntro(category.name, loaderData.facts, loaderData.vehicleLinks) : "";
+  const intro = category ? category.description || buildCategoryCopy(category.name, loaderData.facts, loaderData.vehicleLinks) : "";
   const breadcrumbItems = category
     ? [{ label: "Categories", href: "/categories" }, { label: category.name }]
     : [{ label: filters.search ? "Search Results" : "All Parts" }];

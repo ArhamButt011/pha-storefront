@@ -39,6 +39,9 @@ export const EMPTY_SEO_SETTINGS: PublicSeoSettings = {
 // RR7 derives a route's id from its file path under appDirectory.
 export const LAYOUT_ROUTE_ID = "components/layout/Layout";
 
+// The bare domain is the one address search engines should know.
+export const WWW_PREFIX = /^www\./i;
+
 // Shopping flow pages search engines should never index.
 export const NOINDEX_PATH_PREFIXES = ["/cart", "/checkout"];
 

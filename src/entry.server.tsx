@@ -3,7 +3,8 @@ import type { EntryContext } from "react-router";
 import { createReadableStreamFromReadable } from "@react-router/node";
 import { ServerRouter } from "react-router";
 import { renderToPipeableStream } from "react-dom/server";
-import { WWW_PREFIX, getOrigin } from "@/lib/seo";
+import { WWW_PREFIX } from "@/constants/seo";
+import { getOrigin } from "@/lib/seo";
 
 const STREAM_TIMEOUT_MS = 10_000;
 
