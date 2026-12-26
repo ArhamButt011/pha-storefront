@@ -77,6 +77,8 @@ export type ShippingMethod = "standard" | "calculated" | "pickup";
 
 export interface ApiProduct {
   seo?: SeoMeta;
+  // Set on a same-title twin: the main copy search engines should index.
+  canonical_slug?: string | null;
   _id: string;
   title: string;
   slug: string;

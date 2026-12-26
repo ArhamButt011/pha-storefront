@@ -64,7 +64,10 @@ export function Layout({ children }: { children: ReactNode }) {
         {/* Must run before GTM so its first page_view never carries the token. */}
         <script dangerouslySetInnerHTML={{ __html: STRIP_URL_SECRETS_SCRIPT }} />
         {GTM_ID && <script dangerouslySetInnerHTML={{ __html: GTM_SCRIPT }} />}
-        <link rel="icon" type="image/svg+xml" href="/branding/logo.svg" />
+        {/* Search results show the 48px icon; Apple uses the 180px one. */}
+        <link rel="icon" type="image/png" sizes="48x48" href="/branding/favicon-48.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/branding/favicon-32.png" />
+        <link rel="apple-touch-icon" href="/branding/apple-touch-icon.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         {noindex ? <meta name="robots" content="noindex,follow" /> : null}
         {seo.google_verification ? <meta name="google-site-verification" content={seo.google_verification} /> : null}

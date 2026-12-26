@@ -40,7 +40,7 @@ import { loadVehicleCategories, loadVehicleLandings, productVehicleLinks } from 
 import { VehicleLinkChips } from "@/components/vehicles/VehicleLinkChips";
 import { categoryPath } from "@/utils/shopPaths";
 import { redirectOrNotFound } from "@/lib/redirects";
-import { formatProductTitle, titleWithPartNumber } from "@/utils/productTitle";
+import { conditionWord, formatProductTitle, titleWithCondition, titleWithPartNumber } from "@/utils/productTitle";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { slug } = params;
@@ -65,9 +65,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export function meta({ data, matches }: Route.MetaArgs) {
   if (!data) return [];
   const { product } = data;
-  const title = titleWithPartNumber(formatProductTitle(product.title), product.display?.mpn ?? product.mpn);
-  const auto = templateMeta(getLayoutSeo(matches).seo, "product", {
+  const { seo: site, origin } = getLayoutSeo(matches);
+  const condition = product.display?.condition ?? product.condition;
+  const title = titleWithCondition(titleWithPartNumber(formatProductTitle(product.title), product.display?.mpn ?? product.mpn), condition);
+  const auto = templateMeta(site, "product", {
     title,
+    // The title already says "Used", so only a new part repeats its condition.
+    condition: title.startsWith(conditionWord(condition)) ? "" : conditionWord(condition),
     brand: product.brand,
     part_number: product.mpn,
     category: product.categories?.[0]?.name,
@@ -81,7 +85,10 @@ export function meta({ data, matches }: Route.MetaArgs) {
     image: product.attachments?.[0]?.url,
     path: `/product/${product.slug}`,
     type: "product",
-    seo: product.seo,
+    // A same-title twin sends search engines to its main copy.
+    seo: product.canonical_slug && !product.seo?.canonical_url
+      ? { ...product.seo, canonical_url: `${origin}/product/${product.canonical_slug}` }
+      : product.seo,
   });
 }
 

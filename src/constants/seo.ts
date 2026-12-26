@@ -8,6 +8,9 @@ export const DEFAULT_SITE_DESCRIPTION =
   "Shop genuine and aftermarket automotive parts online in Australia: lighting, exterior, engine, suspension and electrical parts, delivered Australia-wide from Melbourne.";
 export const DEFAULT_OG_IMAGE_PATH = "/images/og-default.jpg";
 
+// Square raster logo for search engines; header and icons use smaller files.
+export const STORE_LOGO_PATH = "/branding/logo-512.webp";
+
 // Used when the SEO API is down, so pages still render sane tags.
 export const EMPTY_SEO_SETTINGS: PublicSeoSettings = {
   site_name: "Parts Hub Australia",
@@ -46,6 +49,9 @@ export const WWW_PREFIX = /^www\./i;
 export const NOINDEX_PATH_PREFIXES = ["/cart", "/checkout"];
 
 export const META_DESCRIPTION_LENGTH = 160;
+
+// Results cut longer titles; they show the site's name beside them anyway.
+export const META_TITLE_LENGTH = 60;
 
 // Static storefront pages listed in the sitemap ahead of catalogue URLs.
 export const SITEMAP_STATIC_PATHS = [
