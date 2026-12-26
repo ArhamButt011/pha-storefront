@@ -14,7 +14,7 @@ interface BrandLogoProps {
 export function BrandLogo({ onClick, compact = false, singleLine = false, className }: BrandLogoProps) {
   return (
     <Link to="/" onClick={onClick} className={cn("flex shrink-0 items-center gap-2", className)}>
-      <img src="/branding/logo.svg" alt="Parts Hub Australia" className={cn("object-contain", singleLine ? "h-12 w-12" : "h-14 w-14")} />
+      <img src="/branding/logo-112.webp" alt="Parts Hub Australia" width={56} height={56} className={cn("object-contain", singleLine ? "h-12 w-12" : "h-14 w-14")} />
       <span
         className={cn(
           "font-display text-xl leading-none font-extrabold tracking-wide text-ink-fg uppercase",

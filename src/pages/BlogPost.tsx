@@ -7,7 +7,7 @@ import { ArticleByline } from "@/components/blog/ArticleByline";
 import { ArticleCard } from "@/components/blog/ArticleCard";
 import { ArticleTagLinks } from "@/components/blog/ArticleTagLinks";
 import { useSeo } from "@/context/SeoContext";
-import { BLOG_PATH } from "@/constants/seo";
+import { BLOG_PATH, STORE_LOGO_PATH } from "@/constants/seo";
 import { ApiError } from "@/lib/api/client";
 import { getArticle } from "@/lib/api/seo";
 import { redirectOrNotFound } from "@/lib/redirects";
@@ -55,7 +55,7 @@ function buildArticleJsonLd(article: Article, origin: string, siteName: string) 
       datePublished: article.published_at,
       dateModified: article.updated_at,
       author: article.author_name ? { "@type": "Person", name: article.author_name } : { "@type": "Organization", name: siteName },
-      publisher: { "@type": "Organization", name: siteName, logo: { "@type": "ImageObject", url: `${origin}/branding/logo.svg` } },
+      publisher: { "@type": "Organization", name: siteName, logo: { "@type": "ImageObject", url: `${origin}${STORE_LOGO_PATH}` } },
       mainEntityOfPage: url,
       ...(article.tags.length ? { keywords: article.tags.join(", ") } : {}),
     },

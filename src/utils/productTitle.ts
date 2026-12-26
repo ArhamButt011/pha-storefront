@@ -24,6 +24,21 @@ function formatWord(word: string, index: number): string {
   return word.charAt(0) + word.slice(1).toLowerCase();
 }
 
+/** "Used", "Refurbished" or "New" from the free-text condition, else "". */
+export function conditionWord(condition: string | null | undefined): string {
+  const normalized = (condition ?? "").toLowerCase();
+  if (normalized.includes("refurb")) return "Refurbished";
+  if (normalized.includes("used")) return "Used";
+  return normalized.includes("new") ? "New" : "";
+}
+
+/** Leads with "Used" or "Refurbished": the word parts buyers search with. */
+export function titleWithCondition(title: string, condition: string | null | undefined): string {
+  const word = conditionWord(condition);
+  if (!word || word === "New" || new RegExp(`\\b${word}\\b`, "i").test(title)) return title;
+  return `${word} ${title}`;
+}
+
 const compact = (text: string) => text.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
 
 /** Title plus its part number, the text buyers search, unless it's there. */

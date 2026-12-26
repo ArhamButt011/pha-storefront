@@ -1,14 +1,16 @@
 // Shared by every SSR route's meta/loader: URLs, JSON-LD and meta tags.
 
 import type { MetaDescriptor } from "react-router";
-import { SOCIAL_LINKS, STORE_POSTAL_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/constants/contact";
+import { SOCIAL_LINKS, STORE_MAP_URL, STORE_POSTAL_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/constants/contact";
 import {
   DEFAULT_OG_IMAGE_PATH,
   DEFAULT_SITE_DESCRIPTION,
   EMPTY_SEO_SETTINGS,
+  STORE_LOGO_PATH,
   JSON_LD_MAX_FITMENTS,
   LAYOUT_ROUTE_ID,
   META_DESCRIPTION_LENGTH,
+  META_TITLE_LENGTH,
   WWW_PREFIX,
 } from "@/constants/seo";
 import { SHIPPING_METHOD } from "@/constants/shipping";
@@ -131,6 +133,14 @@ function applyTemplate(template: string, title: string, siteName: string) {
   return usable.includes("%s") ? usable.replace("%s", title) : `${title} | ${usable}`;
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Drops a trailing "| Site" from a long title, so the part number shows. */
+export function fitTitle(title: string, siteName: string): string {
+  if (title.length <= META_TITLE_LENGTH || !siteName) return title;
+  return title.replace(new RegExp(`\\s*[|–—-]\\s*${escapeRegExp(siteName)}$`), "") || title;
+}
+
 function clip(text: string) {
   const plain = stripHtml(text).replace(/\s+/g, " ").trim();
   if (plain.length <= META_DESCRIPTION_LENGTH) return plain;
@@ -144,8 +154,10 @@ export function buildMeta(matches: readonly RouteMatch[], input: PageMetaInput):
   const { seo: site, origin } = getLayoutSeo(matches);
   const override = input.pageKey ? site.page_meta?.[input.pageKey] : undefined;
   const ownTitle = input.seo?.meta_title || override?.meta_title;
+  // Staff-typed titles are used as written; built ones lose the brand if long.
   const title =
-    ownTitle || input.autoTitle || (input.rawTitle ? input.title : applyTemplate(site.title_template, input.title, site.site_name));
+    ownTitle ||
+    (input.rawTitle ? input.title : fitTitle(input.autoTitle || applyTemplate(site.title_template, input.title, site.site_name), site.site_name));
   const pagePrefix = (input.pageNumber ?? 1) > 1 ? `Page ${input.pageNumber}: ` : "";
   const description = clip(
     pagePrefix +
@@ -192,12 +204,13 @@ export function buildOrganizationJsonLd(seo: PublicSeoSettings, origin: string) 
         "@id": `${origin}/#store`,
         name: seo.site_name,
         url: origin,
-        logo: `${origin}/branding/logo.svg`,
+        logo: `${origin}${STORE_LOGO_PATH}`,
         image: `${origin}${DEFAULT_OG_IMAGE_PATH}`,
         description: seo.default_description || DEFAULT_SITE_DESCRIPTION,
         telephone: `+61${SUPPORT_PHONE.slice(1)}`,
         email: SUPPORT_EMAIL,
         address: { "@type": "PostalAddress", ...STORE_POSTAL_ADDRESS },
+        hasMap: STORE_MAP_URL,
         areaServed: { "@type": "Country", name: "Australia" },
         sameAs: [...new Set([...SOCIAL_LINKS.map((l) => l.url), ...seo.social_profiles])],
       },
