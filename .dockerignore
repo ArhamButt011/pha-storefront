@@ -1,0 +1,13 @@
+# Keeps secrets, git history and local builds out of the image layers.
+node_modules
+build
+dist
+.react-router
+.git
+.claude
+.env
+.env.*
+*.log
+src.zip
+*.tsbuildinfo
+.DS_Store

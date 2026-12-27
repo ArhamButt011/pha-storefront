@@ -6,7 +6,7 @@
 # the pre-SSR static SPA, see MIGRATION.md — that build no longer exists in
 # this Dockerfile since it needs the pre-migration source tree, not just an
 # old Dockerfile stage.
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -33,7 +33,7 @@ ARG VITE_GTM_ID
 ENV VITE_GTM_ID=$VITE_GTM_ID
 RUN npm run build
 
-FROM node:20-alpine AS server
+FROM node:22-alpine AS server
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package*.json ./
@@ -48,10 +48,13 @@ COPY package*.json ./
 # the server image".)
 RUN npm ci --omit=dev --omit=optional
 COPY --from=builder /app/build ./build
+# Rendering needs no root, so a compromised process has none.
+USER node
 EXPOSE 3000
 CMD ["npx", "react-router-serve", "./build/server/index.js"]
 
 FROM nginx:alpine AS nginx
 COPY --from=builder /app/build/client /usr/share/nginx/html/client
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
+COPY nginx/security-headers.conf /etc/nginx/security-headers.conf
 EXPOSE 80
