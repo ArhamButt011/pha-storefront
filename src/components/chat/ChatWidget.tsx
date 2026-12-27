@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { CHAT_OPEN_PARAM, CHAT_OPEN_VALUE } from "@/constants/chat";
+import { useChatLauncher } from "@/context/ChatLauncherContext";
 import { useChat } from "@/hooks/useChat";
 import type { ChatPublicConfig } from "@/types/chat";
 
@@ -14,15 +15,20 @@ interface ChatWidgetProps {
 export function ChatWidget({ config }: ChatWidgetProps) {
   const chat = useChat();
   const [searchParams] = useSearchParams();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, setAvailable } = useChatLauncher();
   const launcherRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
   const unread = (chat.thread?.conversation.unread_by_visitor ?? 0) > 0;
   const { markRead } = chat;
 
   useEffect(() => {
+    setAvailable(true);
+    return () => setAvailable(false);
+  }, [setAvailable]);
+
+  useEffect(() => {
     if (searchParams.get(CHAT_OPEN_PARAM) === CHAT_OPEN_VALUE) setOpen(true);
-  }, [searchParams]);
+  }, [searchParams, setOpen]);
 
   useEffect(() => {
     if (open && unread) void markRead();
@@ -38,7 +44,7 @@ export function ChatWidget({ config }: ChatWidgetProps) {
   const close = useCallback(() => {
     returnFocus.current = true;
     setOpen(false);
-  }, []);
+  }, [setOpen]);
 
   return (
     <>

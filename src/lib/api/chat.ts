@@ -5,7 +5,7 @@ import type {
   ChatPublicConfig,
   ChatStartResult,
   ChatThread,
-  ChatTopic,
+  ChatMessagePayload,
 } from "@/types/chat";
 
 const ME = "/chat/public/conversations/me";
@@ -34,7 +34,7 @@ export const getChatThread = async (token: string) => {
   return data;
 };
 
-export const sendChatMessage = async (token: string, payload: { body: string } | { topic: ChatTopic }) => {
+export const sendChatMessage = async (token: string, payload: ChatMessagePayload) => {
   const { data } = await apiClient.post<BeResponse<ChatThread>>(`${ME}/messages`, payload, auth(token));
   return data;
 };

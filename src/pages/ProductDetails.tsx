@@ -9,6 +9,7 @@ import { ImageGallery } from "@/components/product/ImageGallery";
 import { FitmentBadge } from "@/components/product/FitmentBadge";
 import { ProductTabs } from "@/components/product/ProductTabs";
 import { ProductConditionQuantityRow } from "@/components/product/ProductConditionQuantityRow";
+import { AskAboutProductButton } from "@/components/product/AskAboutProductButton";
 import { AcceptedPayments } from "@/components/product/AcceptedPayments";
 import { ShippingReturnsPayments } from "@/components/product/ShippingReturnsPayments";
 import { SimilarItems } from "@/components/product/SimilarItems";
@@ -18,6 +19,7 @@ import { ApiError } from "@/lib/api/client";
 import { mapApiProductToProduct } from "@/utils/mapApiProduct";
 import { useCart } from "@/hooks/useCart";
 import { productToCartItem } from "@/utils/productToCartItem";
+import { toInquiryProduct } from "@/utils/inquiryProduct";
 import { formatCurrency } from "@/utils/currency";
 import { cn } from "@/utils/cn";
 import { FlashSaleCard } from "@/components/common/FlashSaleCard";
@@ -238,6 +240,8 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
                 Buy Now
               </Button>
             </div>
+
+            <AskAboutProductButton product={toInquiryProduct(loaderData.product)} />
 
             <AcceptedPayments />
 

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { ChatProductLink } from "@/components/chat/ChatProductLink";
 import { useSeo } from "@/context/SeoContext";
 
 interface ChatIntroProps {
@@ -23,6 +24,7 @@ export function ChatIntro({ greeting, offlineMessage, online, busy, onStart }: C
       {!online && offlineMessage ? (
         <p className="text-sm text-fg-muted">{fillSite(offlineMessage, site)}</p>
       ) : null}
+      <ChatProductLink disabled={busy} />
       <Button type="button" size="sm" autoFocus disabled={busy} onClick={onStart} className="w-full">
         {busy ? "Starting…" : "Start chat"}
       </Button>

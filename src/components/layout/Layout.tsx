@@ -4,6 +4,7 @@ import { CartSync } from "@/components/cart/CartSync";
 import { LayoutChrome } from "@/components/layout/LayoutChrome";
 import { DEFAULT_SITE_DESCRIPTION, EMPTY_SEO_SETTINGS } from "@/constants/seo";
 import { EMPTY_STOREFRONT_CONTENT } from "@/constants/storefront";
+import { ChatLauncherProvider } from "@/context/ChatLauncherContext";
 import { InquiryModalProvider } from "@/context/InquiryModalContext";
 import { SearchModalProvider } from "@/context/SearchModalContext";
 import { SeoProvider } from "@/context/SeoContext";
@@ -44,8 +45,10 @@ export function Layout() {
       <SeoProvider value={seo}>
         <SearchModalProvider>
           <InquiryModalProvider>
-            <LayoutChrome />
-            <CartSync />
+            <ChatLauncherProvider>
+              <LayoutChrome />
+              <CartSync />
+            </ChatLauncherProvider>
           </InquiryModalProvider>
         </SearchModalProvider>
       </SeoProvider>
