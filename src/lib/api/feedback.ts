@@ -1,6 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
 import type { FeedbackForm, FeedbackRatingInput, FeedbackSaveResult } from "@/types/feedback";
+import type { BeResponse } from "@/types/api";
 
 export const getFeedbackForm = async (token: string) => {
   const { data } = await apiClient.get<BeResponse<FeedbackForm>>(`/feedback/public/${encodeURIComponent(token)}`);

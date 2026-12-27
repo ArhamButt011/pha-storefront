@@ -1,6 +1,6 @@
 import { StarRating } from "@/components/ui/star-rating";
 import { Button } from "@/components/ui/button";
-import type { Product } from "@/data/products";
+import type { Product } from "@/types/product";
 
 export function ReviewsSection({ product }: { product: Product }) {
   const reviews = product.reviews ?? [];

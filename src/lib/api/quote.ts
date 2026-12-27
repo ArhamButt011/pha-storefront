@@ -1,6 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
 import type { CustomerQuote, QuoteAnswerInput } from "@/types/quote";
+import type { BeResponse } from "@/types/api";
 
 const quoteUrl = (token: string) => `/quotes/public/${encodeURIComponent(token)}`;
 

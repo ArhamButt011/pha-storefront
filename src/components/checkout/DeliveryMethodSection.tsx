@@ -1,5 +1,6 @@
 import { Truck, Store, type LucideIcon } from "lucide-react";
 import { cn } from "@/utils/cn";
+import { Button } from "@/components/ui/button";
 import { CheckoutPanel } from "@/components/checkout/CheckoutPanel";
 import { DELIVERY_METHOD_OPTIONS } from "@/constants/checkout";
 import type { DeliveryMethod } from "@/types/checkout";
@@ -26,7 +27,8 @@ export function DeliveryMethodSection({ value, onChange, pickupOnly }: DeliveryM
           const Icon = ICONS[opt.value];
           return (
             // NOTE: raw button, ui/Button can't render a two-line option card.
-            <button
+            <Button
+              variant="bare"
               key={opt.value}
               type="button"
               onClick={() => onChange(opt.value)}
@@ -50,7 +52,7 @@ export function DeliveryMethodSection({ value, onChange, pickupOnly }: DeliveryM
                 <span className="block font-display text-lg font-bold text-fg">{opt.label}</span>
                 <span className="block text-sm text-fg-muted">{opt.description}</span>
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>

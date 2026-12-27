@@ -3,19 +3,12 @@
 import { STOCKED_MAKES, makeShopHref } from "@/constants/makes";
 import { VEHICLE_PAGES_CACHE_MS } from "@/constants/seo";
 import { getCategories } from "@/lib/api/categories";
-import { getListingFacts, getVehicleCategories, getVehicleLandings, type ListingFactsParams } from "@/lib/api/seo";
+import { getListingFacts, getVehicleCategories, getVehicleLandings } from "@/lib/api/seo";
 import { categoryNoun } from "@/lib/listingCopy";
 import { cached } from "@/lib/serverCache";
 import type { ApiVehicle } from "@/types/apiProduct";
 import type { ApiCategory } from "@/types/category";
-import type {
-  ListingFacts,
-  VehicleCategoryLanding,
-  VehicleLanding,
-  VehicleLinkChip,
-  VehicleParams,
-  VehicleTarget,
-} from "@/types/seo";
+import type { ListingFacts, ListingFactsParams, VehicleCategoryLanding, VehicleLanding, VehicleLinkChip, VehicleParams, VehicleTarget } from "@/types/seo";
 import { categoryPath, toSlug, vehicleCategoryPath, vehiclePath } from "@/utils/shopPaths";
 
 export const loadVehicleLandings = () =>

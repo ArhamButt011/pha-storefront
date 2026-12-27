@@ -1,5 +1,5 @@
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
-import type { StockStatus } from "@/data/products";
+import type { StockStatus } from "@/types/product";
 
 const LABEL = "w-24 shrink-0 font-display font-semibold tracking-wide text-fg-muted uppercase";
 

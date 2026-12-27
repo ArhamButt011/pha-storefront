@@ -1,6 +1,6 @@
 import { getCategoryBySlug } from "@/data/categories";
-import type { Product } from "@/data/products";
-import type { CartItemUpdate } from "@/store/cartSlice";
+import type { Product } from "@/types/product";
+import type { CartItemUpdate } from "@/types/cart";
 
 export function productToCartItem(product: Product, quantity?: number) {
   const categoryLabel = product.categoryName ?? getCategoryBySlug(product.categorySlug)?.title;

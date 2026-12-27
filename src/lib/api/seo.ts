@@ -1,18 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
-import type {
-  Article,
-  ArticlePage,
-  ArticleTagCount,
-  ContentPage,
-  ListingFacts,
-  PublicSeoSettings,
-  RedirectTarget,
-  SitemapEntries,
-  SitemapProduct,
-  VehicleCategoryLanding,
-  VehicleLanding,
-} from "@/types/seo";
+import type { Article, ArticlePage, ArticleTagCount, ContentPage, ListingFacts, ListingFactsParams, PublicSeoSettings, RedirectTarget, SitemapEntries, SitemapProduct, VehicleCategoryLanding, VehicleLanding } from "@/types/seo";
+import type { BeResponse } from "@/types/api";
 
 export const getPublicSeo = async () => {
   const { data } = await apiClient.get<BeResponse<PublicSeoSettings>>("/seo/public/settings");
@@ -65,12 +53,6 @@ export const getVehicleCategories = async () => {
   const { data } = await apiClient.get<BeResponse<VehicleCategoryLanding[]>>("/seo/public/vehicle-categories");
   return data;
 };
-
-export interface ListingFactsParams {
-  make?: string;
-  model?: string;
-  category?: string;
-}
 
 export const getListingFacts = async (params: ListingFactsParams) => {
   const { data } = await apiClient.get<BeResponse<ListingFacts>>("/seo/public/listing-facts", { params });

@@ -1,5 +1,4 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
 import type {
   ChatContactPayload,
   ChatPublicConfig,
@@ -7,6 +6,7 @@ import type {
   ChatThread,
   ChatMessagePayload,
 } from "@/types/chat";
+import type { BeResponse } from "@/types/api";
 
 const ME = "/chat/public/conversations/me";
 

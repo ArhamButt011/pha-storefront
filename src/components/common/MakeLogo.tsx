@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import type { StockedMake } from "@/constants/makes";
 import { toSlug, vehiclePath } from "@/utils/shopPaths";
 import { cn } from "@/utils/cn";
+import type { StockedMake } from "@/types/vehicle";
 
 interface MakeLogoProps {
   make: StockedMake;

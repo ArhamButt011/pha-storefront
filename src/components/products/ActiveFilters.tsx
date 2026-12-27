@@ -1,9 +1,9 @@
 import { VehicleChip } from "./VehicleChip";
 import { FilterPill } from "./FilterPill";
 import type { ShopFiltersApi } from "@/hooks/useShopFilters";
-import type { SelectedVehicle } from "@/context/VehicleContext";
 import { cn } from "@/utils/cn";
 import { CONDITION_LABELS, AUTHENTICITY_LABELS } from "@/constants/shopFilters";
+import type { SelectedVehicle } from "@/types/vehicle";
 
 export interface CategoryLookup {
   id: string;

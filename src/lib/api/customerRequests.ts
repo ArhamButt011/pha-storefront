@@ -1,6 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
 import type { PartRequestInput, ReturnableOrder, ReturnLookupInput, ReturnRequestInput, StockAlertInput } from "@/types/customerRequest";
+import type { BeResponse } from "@/types/api";
 
 export const submitPartRequest = async (payload: PartRequestInput) => {
   const { data } = await apiClient.post<BeResponse<null>>("/part-requests", payload);

@@ -1,6 +1,7 @@
 import { CarFront, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useVehicle, type SelectedVehicle } from "@/context/VehicleContext";
+import { useVehicle } from "@/context/VehicleContext";
+import type { SelectedVehicle } from "@/types/vehicle";
 
 export function VehicleChip({ vehicle }: { vehicle: SelectedVehicle }) {
   const { setVehicle } = useVehicle();

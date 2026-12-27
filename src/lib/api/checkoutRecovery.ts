@@ -1,6 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
 import type { CheckoutCapturePayload, RecoveryCart } from "@/types/checkoutRecovery";
+import type { BeResponse } from "@/types/api";
 
 /** Saves the checkout for a cart reminder; without consent it's dropped. */
 export const captureCheckout = async (payload: CheckoutCapturePayload) => {

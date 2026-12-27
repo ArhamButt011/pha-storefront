@@ -1,4 +1,5 @@
 import type { SeoMeta } from "@/types/seo";
+import type { AuthenticityFilterValue, ConditionFilterValue, StockFilterValue } from "@/constants/shopFilters";
 export interface ApiAttachment {
   _id: string;
   url: string;
@@ -119,4 +120,41 @@ export interface ApiProductSuggestion {
   mpn: string | null;
   price: number;
   attachments: ApiAttachment[];
+}
+
+export type ApiStockStatus = "in_stock" | "low_stock" | "out_of_stock";
+
+export interface ProductListParams {
+  page?: number;
+  search?: string;
+  categories?: string;
+  type?: string;
+  limit?: number;
+  price_min?: number;
+  price_max?: number;
+  sort?: string;
+  make?: string;
+  model?: string;
+  model_code?: string;
+  year?: string | number;
+  stock?: StockFilterValue;
+  condition?: ConditionFilterValue;
+  authenticity?: AuthenticityFilterValue;
+  mpn?: string;
+  sku?: string;
+  /** Comma-separated product ids. */
+  ids?: string;
+}
+
+export interface ProductListData {
+  items: ApiProduct[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface SuggestProductsData {
+  items: ApiProductSuggestion[];
+  total: number;
 }

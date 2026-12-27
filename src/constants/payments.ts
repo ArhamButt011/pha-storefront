@@ -1,12 +1,6 @@
-export type PaymentBrand = "visa" | "mastercard" | "amex" | "afterpay" | "zip";
+import type { BnplOption, PaymentBrand } from "@/types/payment";
 
 export const ACCEPTED_CARD_BRANDS: PaymentBrand[] = ["visa", "mastercard", "amex"];
-
-export interface BnplOption {
-  brand: PaymentBrand;
-  tagline: string;
-  learnMoreUrl: string;
-}
 
 // Shown on product pages; Stripe only offers them on eligible order totals.
 export const BNPL_OPTIONS: BnplOption[] = [

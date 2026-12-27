@@ -80,7 +80,8 @@ export function Navbar({ offsetForAnnouncement = false }: Props) {
           </nav>
 
           <div className="ml-auto flex items-center gap-1 lg:ml-2">
-            <button
+            <Button
+              variant="bare"
               type="button"
               onClick={() => setSearchOpen((o) => !o)}
               aria-label={searchOpen ? "Close search" : "Search parts"}
@@ -88,11 +89,11 @@ export function Navbar({ offsetForAnnouncement = false }: Props) {
               className={ICON_BUTTON}
             >
               {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
-            </button>
+            </Button>
             <CartLink className="text-ink-fg hover:text-accent" />
-            <button type="button" className={cn(ICON_BUTTON, "lg:hidden")} onClick={() => setMenuOpen(true)} aria-label="Open menu">
+            <Button variant="bare" type="button" className={cn(ICON_BUTTON, "lg:hidden")} onClick={() => setMenuOpen(true)} aria-label="Open menu">
               <Menu className="h-6 w-6" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -104,9 +105,9 @@ export function Navbar({ offsetForAnnouncement = false }: Props) {
       <div className={cn("mobile-menu fixed top-0 right-0 z-50 flex h-full w-80 flex-col bg-ink p-6 lg:hidden", menuOpen && "open")}>
         <div className="mb-6 flex items-center justify-between">
           <BrandLogo onClick={() => setMenuOpen(false)} />
-          <button type="button" onClick={() => setMenuOpen(false)} className={ICON_BUTTON} aria-label="Close menu">
+          <Button variant="bare" type="button" onClick={() => setMenuOpen(false)} className={ICON_BUTTON} aria-label="Close menu">
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         <HeaderSearchBar className="mb-6 w-full" onNavigate={() => setMenuOpen(false)} />

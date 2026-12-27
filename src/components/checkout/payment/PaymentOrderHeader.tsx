@@ -1,7 +1,7 @@
 import { MapPin } from "lucide-react";
 import { PICKUP_LOCATION } from "@/constants/checkout";
 import type { DeliveryMethod } from "@/types/checkout";
-import type { OrderAddressPayload } from "@/lib/api/orders";
+import type { OrderAddressPayload } from "@/types/order";
 
 interface PaymentOrderHeaderProps {
   customerName: string;

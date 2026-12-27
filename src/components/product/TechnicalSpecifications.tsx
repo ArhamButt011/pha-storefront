@@ -1,7 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import { DetailHeading } from "@/components/product/DetailHeading";
 import { SpecCell } from "@/components/product/SpecCell";
-import type { Product } from "@/data/products";
+import type { Product } from "@/types/product";
 
 const LABEL = "font-display text-sm font-semibold tracking-wide text-fg-muted uppercase";
 

@@ -1,6 +1,6 @@
 import type { DeliveryMethod, ShippingQuoteState } from "@/types/checkout";
 import { SHIPPING_METHOD } from "@/constants/shipping";
-import type { CartItem } from "@/store/cartSlice";
+import type { CartItem } from "@/types/cart";
 
 export const isCalculatedShipping = (item: CartItem) => item.shippingMethod === SHIPPING_METHOD.CALCULATED;
 

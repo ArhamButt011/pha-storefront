@@ -1,12 +1,5 @@
 import { getCategoryImage } from "@/lib/categoryImages";
-
-export interface CategoryMeta {
-  slug: string;
-  title: string;
-  breadcrumbParent: string;
-  description: string;
-  img: string;
-}
+import type { CategoryMeta } from "@/types/category";
 
 export const CATEGORIES: CategoryMeta[] = [
   {

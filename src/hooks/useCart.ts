@@ -1,8 +1,9 @@
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import type { RootState, AppDispatch } from "@/store/store";
-import { addItem, removeItem, updateQuantity, clearCart, type CartItem } from "@/store/cartSlice";
+import { addItem, removeItem, updateQuantity, clearCart } from "@/store/cartSlice";
 import { flatShippingTotal, hasCalculatedShipping as cartHasCalculated } from "@/utils/shipping";
+import type { CartItem } from "@/types/cart";
 
 export function useCart() {
   const dispatch = useDispatch<AppDispatch>();

@@ -1,4 +1,5 @@
 import { cn } from "@/utils/cn";
+import { Button } from "@/components/ui/button";
 
 interface SliderDotsProps {
   count: number;
@@ -20,7 +21,8 @@ export function SliderDots({ count, active, onSelect, tone = "light", progress, 
       {Array.from({ length: count }, (_, i) => {
         const current = i === active;
         return (
-          <button
+          <Button
+            variant="bare"
             key={i}
             type="button"
             aria-label={`Go to slide ${i + 1}`}
@@ -35,7 +37,7 @@ export function SliderDots({ count, active, onSelect, tone = "light", progress, 
                 style={{ animationDuration: `${progress.durationMs}ms`, animationPlayState: progress.paused ? "paused" : "running" }}
               />
             )}
-          </button>
+          </Button>
         );
       })}
     </div>

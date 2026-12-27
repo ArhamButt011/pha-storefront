@@ -17,10 +17,7 @@ export interface ShopFiltersState {
   page: number;
   stock: StockFilterValue | null;
   search: string;
-  // Normally set via SearchFiltersModal rather than the sidebar (that modal
-  // is temporarily disabled, see Layout.tsx) — read-only pass-through here,
-  // same as `search`, but still applied to the API call and cleared by
-  // "Clear All".
+  // Read-only here: applied to the API call and cleared by Clear All.
   condition: ConditionFilterValue | null;
   authenticity: AuthenticityFilterValue | null;
   mpn: string;
@@ -79,11 +76,7 @@ export function useShopFilters(routeCategoryId?: string): ShopFiltersApi {
   const mpn = searchParams.get(P.mpn)?.trim() ?? "";
   const sku = searchParams.get(P.sku)?.trim() ?? "";
 
-  // Applies a filter change and resets pagination back to page 1 in the
-  // same update (replacing the old filterKey/prevFilterKey diffing hack).
-  // Wrapped in useCallback (stable across renders as long as setSearchParams
-  // is, which React Router guarantees) so consumers passed down to
-  // React.memo'd components (e.g. <Select>) don't re-render needlessly.
+  // Resets to page 1 with the change; stable so memo'd children don't rerender.
   const updateFilters = useCallback(
     (mutate: (params: URLSearchParams) => void) => {
       setSearchParams(
@@ -125,13 +118,7 @@ export function useShopFilters(routeCategoryId?: string): ShopFiltersApi {
     [updateFilters],
   );
 
-  // Sets both bounds in one atomic update. React Router's setSearchParams
-  // builds its next value from the *current render's* searchParams closure,
-  // not a live ref — so calling setPriceMin then setPriceMax back-to-back
-  // runs both against the same stale snapshot, and the second call's
-  // navigate() silently wins, undoing the first (e.g. clearing a price pill
-  // removed price_max but brought price_min right back). Whenever two bounds
-  // must change together, they have to go through a single updateFilters call.
+  // Both bounds in one call: back-to-back setSearchParams calls lose the first.
   const setPriceRange = useCallback(
     (min: string, max: string) => {
       updateFilters((params) => {
@@ -160,9 +147,7 @@ export function useShopFilters(routeCategoryId?: string): ShopFiltersApi {
     [updateFilters],
   );
 
-  // Setters for the search-modal-owned fields — needed so a filter pill's
-  // remove button (or any other future consumer) can clear one of these
-  // individually, without having to reopen the modal to do it.
+  // Lets a filter pill clear one field without reopening the modal.
   const setSearch = useCallback(
     (value: string) => {
       updateFilters((params) => (value ? params.set(P.search, value) : params.delete(P.search)));
@@ -215,10 +200,7 @@ export function useShopFilters(routeCategoryId?: string): ShopFiltersApi {
     [setSearchParams],
   );
 
-  // Full reset — every filter this hook and the search modal write into,
-  // including search/sort/page and vehicle fitment, so "Clear All" from
-  // either the sidebar or the modal actually returns to an unfiltered /shop
-  // instead of leaving some params (e.g. vehicle, search) still applied.
+  // Clears every param, vehicle and search included.
   const clearAll = useCallback(() => {
     setSearchParams(
       (prev) => {

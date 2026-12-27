@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { FormLabel } from "@/components/ui/form-label";
 import { Textarea } from "@/components/ui/textarea";
 import { REQUEST_LIMITS } from "@/constants/customerRequests";
-import type { SelectedVehicle } from "@/context/VehicleContext";
 import { useSubmit } from "@/hooks/useSubmit";
 import { submitPartRequest } from "@/lib/api/customerRequests";
 import type { RequestedVehicle } from "@/types/customerRequest";
+import type { SelectedVehicle } from "@/types/vehicle";
 
 interface PartRequestFormProps {
   // Fill in what the shopper already told us.

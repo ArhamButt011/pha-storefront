@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SendHorizontal } from "lucide-react";
 import { toast } from "react-toastify";
+import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { PhoneLink } from "@/components/common/PhoneLink";
 import { SocialLinks } from "@/components/common/SocialLinks";
@@ -90,14 +91,15 @@ export function Footer() {
                 aria-label="Email address"
                 className="rounded-none border-0 border-b border-ink-border bg-transparent px-0 pr-10 text-base text-ink-fg shadow-none placeholder:text-ink-subtle focus:border-accent focus:ring-0"
               />
-              <button
+              <Button
+                variant="bare"
                 type="submit"
                 disabled={submitting}
                 aria-label="Subscribe"
                 className="absolute top-1/2 right-0 -translate-y-1/2 text-accent transition-transform hover:translate-x-1 disabled:opacity-50"
               >
                 <SendHorizontal className="h-6 w-6 fill-accent" />
-              </button>
+              </Button>
             </form>
             <p className="mt-6 leading-relaxed font-medium text-ink-subtle">
               {STORE_ADDRESS}

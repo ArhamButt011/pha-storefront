@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { quoteDiscount } from "@/lib/api/orders";
 import { DISCOUNT_QUOTE_DEBOUNCE_MS } from "@/constants/storefront";
-import type { CartItem } from "@/store/cartSlice";
 import type { DiscountQuoteState } from "@/types/checkout";
+import type { CartItem } from "@/types/cart";
 
 interface DiscountQuoteInput {
   items: CartItem[];

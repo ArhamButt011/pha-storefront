@@ -7,12 +7,7 @@ export const rootReducer = combineReducers({
   checkout: checkoutReducer,
 });
 
-// NOTE: SSR must never see redux-persist's persistStore/PersistGate — each
-// server request needs its own throwaway store (a module-level singleton
-// would leak one user's session state into another user's response), and
-// there's nothing in localStorage for the server to read anyway. This is
-// the store used by root.tsx when `typeof document === "undefined"`; the
-// browser instead uses the persisted singleton from ./browserStore.
+// NOTE: one store per server request, or one visitor's state leaks to another.
 export function createServerStore() {
   return configureStore({ reducer: rootReducer });
 }

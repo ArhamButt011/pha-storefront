@@ -1,14 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
-
-export interface SelectedVehicle {
-  make: string;
-  model: string;
-  model_code: string;
-  year_from: string;
-  year_to: string;
-}
+import type { SelectedVehicle } from "@/types/vehicle";
 
 export const VEHICLE_PARAM_KEYS = ["make", "model", "model_code", "year_from", "year_to"] as const;
 
@@ -24,9 +17,7 @@ function vehicleFromSearchParams(params: URLSearchParams): SelectedVehicle | nul
   };
 }
 
-/** No longer holds any actual state — vehicle selection now lives entirely
- * in the URL's query params via useSearchParams. Kept as a passthrough so
- * existing <VehicleProvider> usage in App.tsx doesn't need to change. */
+/** Passthrough: the chosen vehicle lives in the URL's query params. */
 export function VehicleProvider({ children }: { children: ReactNode }) {
   return children;
 }

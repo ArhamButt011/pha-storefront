@@ -1,5 +1,5 @@
 import { DetailHeading } from "@/components/product/DetailHeading";
-import type { VehicleFitmentRow } from "@/data/products";
+import type { VehicleFitmentRow } from "@/types/product";
 
 export function VehicleFitmentTable({ fitments }: { fitments: VehicleFitmentRow[] }) {
   if (fitments.length === 0) return null;

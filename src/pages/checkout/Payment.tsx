@@ -13,11 +13,12 @@ import { PaymentForm } from "@/components/checkout/payment/PaymentForm";
 import { PaymentOrderHeader } from "@/components/checkout/payment/PaymentOrderHeader";
 import { Button } from "@/components/ui/button";
 import { createPaymentIntent } from "@/lib/api/payments";
-import { getOrder, type ApiOrder } from "@/lib/api/orders";
+import { getOrder } from "@/lib/api/orders";
 import { getStripe, stripeAppearance } from "@/lib/stripe";
 import { useGuestOrderRef } from "@/hooks/useGuestOrderRef";
 import { setOrder } from "@/store/checkoutSlice";
 import type { AppDispatch, RootState } from "@/store/store";
+import type { ApiOrder } from "@/types/order";
 
 export function CheckoutPayment() {
   const navigate = useNavigate();

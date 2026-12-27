@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LiveSearchResults, type ProductSuggestion } from "./LiveSearchResults";
 import { SHOP_FILTER_PARAMS } from "@/constants/shopFilters";
@@ -106,7 +107,8 @@ export function HeaderSearchBar({ className, onNavigate, autoFocus }: HeaderSear
           )}
         />
         {query && (
-          <button
+          <Button
+            variant="bare"
             type="button"
             onClick={handleClear}
             onMouseDown={(e) => e.preventDefault()}
@@ -114,7 +116,7 @@ export function HeaderSearchBar({ className, onNavigate, autoFocus }: HeaderSear
             className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-bg-3 hover:text-fg"
           >
             <X className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         )}
       </div>
 

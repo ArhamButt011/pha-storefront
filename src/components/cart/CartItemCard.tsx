@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/utils/currency";
-import type { CartItem } from "@/store/cartSlice";
 import { formatProductTitle } from "@/utils/productTitle";
+import type { CartItem } from "@/types/cart";
 
 export function CartItemCard({ item }: { item: CartItem }) {
   const title = formatProductTitle(item.title);

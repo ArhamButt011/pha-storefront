@@ -17,7 +17,8 @@ export function MobileFilterSheet({ activeCount, resultCount, className, ...filt
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <button
+      <Button
+        variant="bare"
         type="button"
         onClick={() => setOpen(true)}
         aria-label={activeCount ? `Filters, ${activeCount} applied` : "Filters"}
@@ -34,7 +35,7 @@ export function MobileFilterSheet({ activeCount, resultCount, className, ...filt
             {activeCount}
           </span>
         )}
-      </button>
+      </Button>
 
       <SheetContent aria-describedby={undefined}>
         <SheetHeader>
