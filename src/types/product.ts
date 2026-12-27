@@ -1,6 +1,8 @@
-import type { ShippingMethod } from "@/types/apiProduct";
 import type { ImageSource } from "@/types/image";
+import type { ShippingMethod } from "@/types/apiProduct";
+
 export type StockStatus = "in-stock" | "limited" | "out-of-stock";
+
 export type Badge = "top-rated" | "sale";
 
 export interface ProductSpec {

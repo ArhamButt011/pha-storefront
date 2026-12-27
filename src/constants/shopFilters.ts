@@ -1,6 +1,4 @@
-// Query param keys used by the shop page filters — kept as constants so the
-// hook, FilterSidebar, SearchFiltersModal, and ProductsListing all reference
-// the same names.
+// Shop page query param keys.
 export const SHOP_FILTER_PARAMS = {
   categories: "categories",
   priceMin: "price_min",
@@ -19,14 +17,11 @@ export const DEFAULT_SORT = "newest";
 
 export type StockFilterValue = "in_stock" | "out_of_stock";
 
-// Mirrors the backend's PRODUCT_CONDITION / PRODUCT_AUTHENTICITY enums
-// (server/src/constants/product.constants.js) — keep in sync with those.
+// Mirror the backend's PRODUCT_CONDITION / PRODUCT_AUTHENTICITY enums.
 export type ConditionFilterValue = "NEW" | "USED";
 export type AuthenticityFilterValue = "Genuine" | "Aftermarket";
 
-// Single source of truth for display labels — used by both the search
-// modal's <Select> options and the shop page's active-filter pills, so the
-// two never drift apart.
+// Shared by the search modal's options and the active-filter pills.
 export const CONDITION_LABELS: Record<ConditionFilterValue, string> = {
   NEW: "New",
   USED: "Used",

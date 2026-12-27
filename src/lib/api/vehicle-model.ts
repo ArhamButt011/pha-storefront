@@ -1,10 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
-
-export interface VehicleYears {
-  year_from: number;
-  year_to: number | null;
-}
+import type { BeResponse } from "@/types/api";
+import type { VehicleYears } from "@/types/vehicle";
 
 export const getVehicleMakes = async () => {
   const { data } = await apiClient.get<BeResponse<string[]>>("/vehicle-model/makes");

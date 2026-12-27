@@ -10,9 +10,10 @@ import { InvoiceAddressCard, type InvoiceAddress } from "@/components/checkout/i
 import { InvoicePickupCard } from "@/components/checkout/invoice/InvoicePickupCard";
 import { InvoiceItemsTable, type InvoiceItem } from "@/components/checkout/invoice/InvoiceItemsTable";
 import { InvoicePaymentAndTotals } from "@/components/checkout/invoice/InvoicePaymentAndTotals";
-import { getOrder, type ApiOrder, type OrderAddressPayload } from "@/lib/api/orders";
+import { getOrder } from "@/lib/api/orders";
 import { guestOrderQuery } from "@/lib/guestOrderAccess";
 import { useGuestOrderRef } from "@/hooks/useGuestOrderRef";
+import type { ApiOrder, OrderAddressPayload } from "@/types/order";
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);

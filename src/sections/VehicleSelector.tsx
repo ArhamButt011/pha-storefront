@@ -6,10 +6,11 @@ import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
 import { cn } from "@/utils/cn";
 import { Button } from "@/components/ui/button";
-import { useVehicle, type SelectedVehicle } from "@/context/VehicleContext";
+import { useVehicle } from "@/context/VehicleContext";
 import { useVehicleOptions } from "@/hooks/useVehicleOptions";
 import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/constants/contact";
 import { FINDER_TABS, type FinderMode } from "@/constants/home";
+import type { SelectedVehicle } from "@/types/vehicle";
 
 const FIELD_CLASS = "flex flex-col gap-1.5";
 const LABEL_CLASS = "font-display text-sm font-semibold tracking-wide text-fg uppercase";

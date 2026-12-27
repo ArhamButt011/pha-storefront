@@ -1,4 +1,5 @@
-import type { ApiOrder } from "@/lib/api/orders";
+import type { ApiOrder } from "@/types/order";
+
 
 declare global {
   interface Window {

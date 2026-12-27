@@ -1,8 +1,8 @@
 import type { ApiProduct, ApiVehicle } from "@/types/apiProduct";
-import type { Product, VehicleFitmentRow } from "@/data/products";
 import { mapApiStockStatus, stockLabel } from "@/constants/stock";
 import type { ImageSource } from "@/types/image";
 import { attachmentThumbUrl, attachmentToImageSource } from "@/utils/attachmentImage";
+import type { Product, VehicleFitmentRow } from "@/types/product";
 
 // Branded "photo coming soon" card for products uploaded without photos.
 export const PLACEHOLDER_IMG = "/images/placeholders/part.svg";

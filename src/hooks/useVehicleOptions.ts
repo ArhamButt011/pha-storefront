@@ -22,11 +22,7 @@ export interface VehicleOptions {
 
 const toOptions = (values: string[]): SelectOption[] => values.map((v) => ({ value: v, label: v }));
 
-/**
- * Cascading option lists for a Make → Model → Model code → Year picker.
- * Each list loads once the level above it is chosen. `enabled` defers the
- * makes request (e.g. until a modal opens).
- */
+/** Cascading vehicle options; `enabled` defers the first request. */
 export function useVehicleOptions(make: string, model: string, modelCode: string, enabled = true): VehicleOptions {
   const [makes, setMakes] = useState<string[]>([]);
   const [models, setModels] = useState<string[]>([]);

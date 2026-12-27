@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
 import { CHAT_EVENT, CHAT_TYPING_CLEAR_MS, CHAT_TYPING_THROTTLE_MS } from "@/constants/chat";
-import type { BeResponse } from "@/lib/api/base";
 import {
   chatSocketOrigin,
   getChatThread,
@@ -21,6 +20,7 @@ import type {
   ChatTopic,
   ChatTypingEvent,
 } from "@/types/chat";
+import type { BeResponse } from "@/types/api";
 
 const PAGE_URL_MAX = 500;
 

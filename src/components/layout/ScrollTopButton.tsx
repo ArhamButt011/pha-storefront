@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "@/utils/cn";
+import { Button } from "@/components/ui/button";
 
 const SHOW_AFTER_PX = 200;
 // Circumference of the r=20 progress ring.
@@ -28,7 +29,8 @@ export function ScrollTopButton({ raised = false }: ScrollTopButtonProps) {
   }, []);
 
   return (
-    <button
+    <Button
+      variant="bare"
       type="button"
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -51,6 +53,6 @@ export function ScrollTopButton({ raised = false }: ScrollTopButtonProps) {
         />
       </svg>
       <ArrowUp className="h-5 w-5" />
-    </button>
+    </Button>
   );
 }

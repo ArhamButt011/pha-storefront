@@ -1,6 +1,6 @@
 import { SIMILAR_ITEMS_LIMIT } from "@/constants/product";
-import { getProducts, type ProductListParams } from "@/lib/api/product";
-import type { ApiProduct } from "@/types/apiProduct";
+import { getProducts } from "@/lib/api/product";
+import type { ApiProduct, ProductListParams } from "@/types/apiProduct";
 
 /** Same part type for the same vehicle first, then the rest of the type. */
 export async function loadSimilarProducts(product: ApiProduct): Promise<ApiProduct[]> {

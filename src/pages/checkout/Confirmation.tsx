@@ -12,7 +12,7 @@ import { WhatsNextCard } from "@/components/checkout/confirmation/WhatsNextCard"
 import { ReturnsPromiseCard } from "@/components/checkout/confirmation/ReturnsPromiseCard";
 import { ConfirmationSummaryLinks } from "@/components/checkout/confirmation/ConfirmationSummaryLinks";
 import { Button } from "@/components/ui/button";
-import { getOrder, type ApiOrder } from "@/lib/api/orders";
+import { getOrder } from "@/lib/api/orders";
 import { trackPurchase } from "@/lib/analytics";
 import { guestOrderQuery } from "@/lib/guestOrderAccess";
 import { useGuestOrderRef } from "@/hooks/useGuestOrderRef";
@@ -21,6 +21,7 @@ import { clearCart } from "@/store/cartSlice";
 import { resetCheckout } from "@/store/checkoutSlice";
 import type { AppDispatch } from "@/store/store";
 import { WHATS_NEXT_ITEMS } from "@/constants/checkout";
+import type { ApiOrder } from "@/types/order";
 
 const WHATS_NEXT_ICONS = [Truck, Phone];
 const POLL_INTERVAL_MS = 2500;

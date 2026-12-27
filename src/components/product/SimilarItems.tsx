@@ -3,7 +3,7 @@ import { SectionHeading } from "@/components/common/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/products/ProductCard";
 import { categoryPath } from "@/utils/shopPaths";
-import type { Product } from "@/data/products";
+import type { Product } from "@/types/product";
 
 export interface SimilarItemsProps {
   // Fetched by the product loader, so the links are in the server HTML.

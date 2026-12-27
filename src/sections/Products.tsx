@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { Button } from "@/components/ui/button";
 import { useVehicle } from "@/context/VehicleContext";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
-import type { Product } from "@/data/products";
+import type { Product } from "@/types/product";
 
 // Data comes from Home's SSR loader, so this only renders what it's given.
 export function Products({ products }: { products: Product[] }) {

@@ -3,7 +3,7 @@ import { SentMessage } from "@/components/common/SentMessage";
 import { PartRequestForm } from "@/components/part-request/PartRequestForm";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from "@/components/ui/modal";
-import type { SelectedVehicle } from "@/context/VehicleContext";
+import type { SelectedVehicle } from "@/types/vehicle";
 
 interface PartRequestModalProps {
   onClose: () => void;

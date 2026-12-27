@@ -3,8 +3,8 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { captureCheckout } from "@/lib/api/checkoutRecovery";
 import { CHECKOUT_CAPTURE_DEBOUNCE_MS } from "@/constants/cart";
 import { EMAIL_PATTERN } from "@/utils/checkoutValidation";
-import type { CartItem } from "@/store/cartSlice";
 import type { CheckoutCapturePayload } from "@/types/checkoutRecovery";
+import type { CartItem } from "@/types/cart";
 
 interface CaptureInput {
   email: string;

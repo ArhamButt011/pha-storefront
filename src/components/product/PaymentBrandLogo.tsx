@@ -1,5 +1,5 @@
-import type { PaymentBrand } from "@/constants/payments";
 import { cn } from "@/utils/cn";
+import type { PaymentBrand } from "@/types/payment";
 
 interface PaymentBrandLogoProps {
   brand: PaymentBrand;

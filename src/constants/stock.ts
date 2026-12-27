@@ -1,14 +1,13 @@
-import type { StockStatus } from "@/data/products";
+import type { StockStatus } from "@/types/product";
+import type { ApiStockStatus } from "@/types/apiProduct";
 
-// Single source of truth for stock status -> dot color, shared between
-// ProductCard and ProductDetails instead of each keeping its own copy.
+
+// Stock dot colour, shared by ProductCard and ProductDetails.
 export const STOCK_DOT: Record<StockStatus, string> = {
   "in-stock": "bg-ok",
   limited: "bg-accent",
   "out-of-stock": "bg-danger",
 };
-
-export type ApiStockStatus = "in_stock" | "low_stock" | "out_of_stock";
 
 export function mapApiStockStatus(status: ApiStockStatus | undefined): StockStatus {
   if (status === "low_stock") return "limited";
@@ -18,8 +17,7 @@ export function mapApiStockStatus(status: ApiStockStatus | undefined): StockStat
 
 export function stockLabel(status: StockStatus, count: number | null): string {
   if (status === "out-of-stock") return "Out of Stock";
-  // Only the low-stock case (backend threshold: 1-3 units) exposes the exact
-  // count — plenty-in-stock just says "In Stock" without a number.
+  // Only low stock (1-3 units) shows the exact count.
   if (status === "limited") return count ? `Low Stock (${count} left)` : "Low Stock";
   return "In Stock";
 }

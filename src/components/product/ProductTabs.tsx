@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
-import type { Product } from "@/data/products";
 import { TechnicalSpecifications } from "@/components/product/TechnicalSpecifications";
 import { PartIdentifiers } from "@/components/product/PartIdentifiers";
 import { VehicleFitmentTable } from "@/components/product/VehicleFitmentTable";
+import type { Product } from "@/types/product";
 
 export function ProductTabs({ product }: { product: Product }) {
   const note = product.engineeringNote;

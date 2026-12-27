@@ -3,8 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/utils/cn";
 
-// Bottom-anchored Radix Dialog: a thumb-reachable panel for phone UIs
-// (e.g. shop filters) too long for a centred <Modal>.
+// Bottom panel for phone UIs too long for a centred <Modal>.
 
 const Sheet = DialogPrimitive.Root;
 const SheetClose = DialogPrimitive.Close;

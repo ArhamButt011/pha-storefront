@@ -1,41 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
-import type { ApiProduct, ApiProductSuggestion } from "@/types/apiProduct";
-import type {
-  AuthenticityFilterValue,
-  ConditionFilterValue,
-  StockFilterValue,
-} from "@/constants/shopFilters";
-
-export interface ProductListParams {
-  page?: number;
-  search?: string;
-  categories?: string;
-  type?: string;
-  limit?: number;
-  price_min?: number;
-  price_max?: number;
-  sort?: string;
-  make?: string;
-  model?: string;
-  model_code?: string;
-  year?: string | number;
-  stock?: StockFilterValue;
-  condition?: ConditionFilterValue;
-  authenticity?: AuthenticityFilterValue;
-  mpn?: string;
-  sku?: string;
-  /** Comma-separated product ids. */
-  ids?: string;
-}
-
-export interface ProductListData {
-  items: ApiProduct[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type { ApiProduct, ProductListData, ProductListParams, SuggestProductsData } from "@/types/apiProduct";
+import type { BeResponse } from "@/types/api";
 
 export const getProducts = async (params: ProductListParams = {}) => {
   const { data } = await apiClient.get<BeResponse<ProductListData>>(
@@ -55,11 +20,6 @@ export const getProductBySlug = async (slug: string) => {
   );
   return data;
 };
-
-export interface SuggestProductsData {
-  items: ApiProductSuggestion[];
-  total: number;
-}
 
 // Typesense autocomplete for the header search's live dropdown.
 export const getSearchSuggestions = async (q: string, limit = 6) => {

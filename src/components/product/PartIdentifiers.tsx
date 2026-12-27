@@ -1,6 +1,6 @@
 import { DetailHeading } from "@/components/product/DetailHeading";
 import { SpecCell } from "@/components/product/SpecCell";
-import type { Product } from "@/data/products";
+import type { Product } from "@/types/product";
 
 // Lookup numbers for finding the exact part, kept apart from what it is.
 export function PartIdentifiers({ product }: { product: Product }) {

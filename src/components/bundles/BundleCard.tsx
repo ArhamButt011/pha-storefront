@@ -1,7 +1,7 @@
 import { Check, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency as formatPrice } from "@/utils/currency";
-import type { Bundle } from "@/data/bundles";
+import type { Bundle } from "@/types/bundle";
 
 export function BundleCard({ bundle }: { bundle: Bundle }) {
   const saveAmount = bundle.oldPrice - bundle.price;

@@ -1,8 +1,9 @@
 import { memo } from "react";
 import { FilterWidget } from "@/components/products/FilterWidget";
 import { Select } from "@/components/ui/select";
-import { useVehicle, type SelectedVehicle } from "@/context/VehicleContext";
+import { useVehicle } from "@/context/VehicleContext";
 import { useVehicleOptions } from "@/hooks/useVehicleOptions";
+import type { SelectedVehicle } from "@/types/vehicle";
 
 const FIELD_CLASS = "flex flex-col gap-1.5";
 const LABEL_CLASS = "font-display text-xs font-semibold tracking-wide text-fg-muted uppercase";

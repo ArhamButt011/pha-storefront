@@ -4,9 +4,9 @@ import { SummaryRow } from "@/components/cart/SummaryRow";
 import { TRUST_BADGES } from "@/constants/checkout";
 import { formatCurrency } from "@/utils/currency";
 import { checkoutShippingTotal, hasCalculatedShipping } from "@/utils/shipping";
-import type { CartItem } from "@/store/cartSlice";
 import type { DeliveryMethod, ShippingQuoteState } from "@/types/checkout";
 import { formatProductTitle } from "@/utils/productTitle";
+import type { CartItem } from "@/types/cart";
 
 const BADGE_ICONS = [ShieldCheck, BadgeCheck, Headphones];
 

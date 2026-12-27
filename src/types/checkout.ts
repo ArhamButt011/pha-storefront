@@ -1,3 +1,5 @@
+import type { OrderItemPayload } from "@/types/order";
+
 export type DeliveryMethod = "delivery" | "pickup";
 
 // Couriers price residential and business drop-offs differently.
@@ -61,3 +63,8 @@ export type DiscountQuoteState =
   | { status: "loading" }
   | { status: "ready"; quote: DiscountQuote }
   | { status: "error"; message: string };
+
+export interface ShippingQuotePayload {
+  items: OrderItemPayload[];
+  receiver: { postcode: string; suburb: string; state?: string; address_type?: AddressType };
+}

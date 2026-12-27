@@ -7,11 +7,11 @@ import { STOCK_DOT } from "@/constants/stock";
 import { Button } from "@/components/ui/button";
 import { ResponsiveImage } from "@/components/ui/responsive-image";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import type { Product } from "@/data/products";
 import { useStorefrontContent } from "@/context/StorefrontContentContext";
 import { isProductOnSale, promoThemeStyle, saleNote, salePrice } from "@/utils/flashSale";
 import { formatCurrency } from "@/utils/currency";
 import { formatProductTitle } from "@/utils/productTitle";
+import type { Product } from "@/types/product";
 
 // Grids are 2 columns below xl, then 3 or 4 within max-w-site.
 const CARD_SIZES = "(min-width: 1280px) 420px, 50vw";

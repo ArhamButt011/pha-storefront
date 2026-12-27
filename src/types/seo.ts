@@ -196,3 +196,9 @@ export interface LayoutSeoData {
   seo: PublicSeoSettings;
   origin: string;
 }
+
+export interface ListingFactsParams {
+  make?: string;
+  model?: string;
+  category?: string;
+}

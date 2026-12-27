@@ -1,10 +1,6 @@
 import { useCallback, useState, type CSSProperties, type MouseEvent } from "react";
 
-/**
- * Click-to-magnify zoom for a single image. While zoomed, mouse movement
- * pans the magnified area toward the cursor by shifting the CSS
- * transform-origin, rather than staying centered on a fixed point.
- */
+/** Click-to-magnify; the zoomed area follows the cursor. */
 export function useImageZoom(scale = 2.5) {
   const [isZoomed, setIsZoomed] = useState(false);
   const [origin, setOrigin] = useState({ x: 50, y: 50 });

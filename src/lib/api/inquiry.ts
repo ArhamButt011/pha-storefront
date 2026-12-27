@@ -1,13 +1,6 @@
 import { apiClient } from "./client";
-import type { BeResponse } from "./base";
-
-export interface SubmitInquiryPayload {
-  name: string;
-  email: string;
-  phone?: string;
-  subject: string;
-  message: string;
-}
+import type { BeResponse } from "@/types/api";
+import type { SubmitInquiryPayload } from "@/types/inquiry";
 
 export const submitInquiry = async (payload: SubmitInquiryPayload) => {
   const { data } = await apiClient.post<BeResponse<null>>("/inquiry", payload);

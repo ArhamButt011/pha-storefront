@@ -20,7 +20,8 @@ export function ImageGallery({ images, alt }: { images: ImageSource[]; alt: stri
       {images.length > 1 && (
         <div className="scrollbar-on-hover flex h-full w-20 shrink-0 flex-col gap-3 overflow-y-auto pr-1">
           {images.map((img, i) => (
-            <button
+            <Button
+              variant="bare"
               key={img.src}
               type="button"
               onClick={() => setActive(i)}
@@ -35,7 +36,7 @@ export function ImageGallery({ images, alt }: { images: ImageSource[]; alt: stri
                 sizes={THUMB_SIZES}
                 className="h-full w-full object-contain"
               />
-            </button>
+            </Button>
           ))}
         </div>
       )}

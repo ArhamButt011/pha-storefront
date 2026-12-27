@@ -1,9 +1,4 @@
-// Makes we stock parts for, leading with the biggest; logos in public/brands.
-export interface StockedMake {
-  name: string;
-  // Monochrome logo path, or null to fall back to a text wordmark.
-  logo: string | null;
-}
+import type { StockedMake } from "@/types/vehicle";
 
 export const STOCKED_MAKES: StockedMake[] = [
   { name: "Land Rover", logo: "/brands/landrover.svg" },

@@ -1,34 +1,6 @@
 import axios from "axios";
 
-// VERIFICATION FINDING (confirmed by reading pha-dashboard's backend, not
-// assumed): every guest product/category/order/etc. route requires
-// X-Tenant-Slug — see server/src/middlewares/tenant.js. Checked whether
-// production instead resolves the tenant from the Host header (it would
-// explain "the old SPA never sent this and still works") — it does not.
-// Across the entire backend, `req.tenant` is assigned in exactly three
-// places: a staff JWT (admin dashboard), this X-Tenant-Slug header (or a
-// tenant_slug in body/query), or an order id (the shared cross-tenant
-// /pay/:orderId page only). There is no Host/Domain-based path — the
-// Domain model that exists is wired only into CORS origin checking
-// (app.js), confirmed by its own header comment and by grepping every
-// `req.tenant =` assignment in the codebase. This is unchanged on every
-// branch that has multi-tenancy at all (origin/dev, where X-Tenant-Slug
-// support was deliberately added via PR #12 "allow X-tenant-slug", and
-// marketplace-integration, which branches from dev).
-//
-// So this is a required, per-tenant build value — not optional or
-// dev-only — and it is exactly as sensitive as VITE_API_URL, arguably more
-// so: since it's the *only* tenant signal, a build shipped with the WRONG
-// (but syntactically valid) slug does not error. It successfully and
-// silently serves a *different* tenant's entire catalog and lets checkouts
-// write orders under the wrong tenant — a data leak, not a 500. Nothing on
-// the storefront side can detect "right format, wrong tenant" (it has no
-// independent source of truth to check the slug against); the only half
-// of this risk that's catchable is "missing entirely", so this fails loud
-// and immediately for that case instead of the previous silent
-// send-no-header behavior. See MIGRATION.md for the full writeup and the
-// deployment-process implication (source this from the same per-tenant
-// config as VITE_API_URL, never guess or copy-paste across tenants).
+// The only tenant signal: a missing slug must fail loudly. See MIGRATION.md.
 const tenantSlug = import.meta.env.VITE_TENANT_SLUG;
 if (!tenantSlug) {
   throw new Error(
@@ -47,9 +19,7 @@ export const apiClient = axios.create({
   timeout: 15_000,
 });
 
-// The backend is multi-tenant — every request needs to say which tenant's
-// store this is. This storefront is a single-tenant deployment (one store
-// per deployment), so its own slug is fixed and known at build time.
+// One store per deployment, so its slug is fixed at build time.
 apiClient.interceptors.request.use((config) => {
   const tenantSlug = import.meta.env.VITE_TENANT_SLUG;
   if (tenantSlug) config.headers["X-Tenant-Slug"] = tenantSlug;

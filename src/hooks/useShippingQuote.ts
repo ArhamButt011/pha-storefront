@@ -3,8 +3,8 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { getShippingQuote } from "@/lib/api/shipping";
 import { AU_POSTCODE_PATTERN, SHIPPING_QUOTE_DEBOUNCE_MS } from "@/constants/shipping";
 import { hasCalculatedShipping } from "@/utils/shipping";
-import type { CartItem } from "@/store/cartSlice";
 import type { AddressFields, AddressType, DeliveryMethod, ShippingQuoteState } from "@/types/checkout";
+import type { CartItem } from "@/types/cart";
 
 /** Live shipping price for the cart, once a valid postcode and suburb exist. */
 export function useShippingQuote(
