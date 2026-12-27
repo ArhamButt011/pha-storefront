@@ -20,6 +20,7 @@ export default [
     route("blog/:slug", "pages/BlogPost.tsx"),
     route("pages/:slug", "pages/CustomPage.tsx"),
     route("feedback/:token", "pages/FeedbackPage.tsx"),
+    route("quote/:token", "pages/QuotePage.tsx"),
     route("cart", "pages/Cart.tsx"),
     route("cart/restore/:token", "pages/CartRestore.tsx"),
     route("returns-policy", "pages/ReturnsPolicy.tsx"),
