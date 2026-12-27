@@ -1,4 +1,5 @@
 import { SUPPORT_PHONE } from "@/constants/contact";
+import { TRACK_ORDER_PATH } from "@/constants/orderTracking";
 import type { AddressType, DeliveryMethod } from "@/types/checkout";
 
 export const CHECKOUT_STEPS = ["Shipping", "Payment", "Review"] as const;
@@ -42,7 +43,7 @@ export const TRUST_BADGES: TrustBadge[] = [
 export interface WhatsNextItem {
   title: string;
   description: string;
-  // Optional link; "tel:" and "mailto:" open as plain anchors.
+  // A shop path, or "tel:" and "mailto:", which open as plain anchors.
   action?: { label: string; href: string };
 }
 
@@ -50,6 +51,7 @@ export const WHATS_NEXT_ITEMS: WhatsNextItem[] = [
   {
     title: "Dispatch & Tracking",
     description: "Orders are dispatched within 1–2 business days. We'll email your tracking details as soon as it ships.",
+    action: { label: "Track Order", href: TRACK_ORDER_PATH },
   },
   {
     title: "Need Help?",

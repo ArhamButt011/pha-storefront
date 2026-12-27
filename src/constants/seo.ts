@@ -61,6 +61,7 @@ export const SITEMAP_STATIC_PATHS = [
   "/parts",
   "/about",
   "/contact",
+  "/track-order",
   "/returns-policy",
   "/shipping-policy",
 ];

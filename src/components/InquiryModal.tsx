@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { CheckCircle2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { Eyebrow } from "@/components/common/Eyebrow";
+import { SentMessage } from "@/components/common/SentMessage";
 import { Modal, ModalContent, ModalHeader, ModalTitle, ModalDescription } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -68,16 +69,13 @@ export function InquiryModal({ open, onOpenChange }: Props) {
     <Modal open={open} onOpenChange={handleClose}>
       <ModalContent className="max-w-xl">
         {sent ? (
-          <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-ink text-ok">
-              <CheckCircle2 className="h-9 w-9" />
-            </span>
+          <SentMessage>
             <ModalTitle>Enquiry sent</ModalTitle>
             <ModalDescription>Thanks, our team will get back to you as soon as possible.</ModalDescription>
             <Button size="sm" onClick={() => handleClose(false)} className="mt-2">
               Close
             </Button>
-          </div>
+          </SentMessage>
         ) : (
           <>
             <ModalHeader>

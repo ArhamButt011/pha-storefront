@@ -23,6 +23,8 @@ export default [
     route("quote/:token", "pages/QuotePage.tsx"),
     route("cart", "pages/Cart.tsx"),
     route("cart/restore/:token", "pages/CartRestore.tsx"),
+    route("track-order", "pages/TrackOrder.tsx"),
+    route("returns", "pages/Returns.tsx"),
     route("returns-policy", "pages/ReturnsPolicy.tsx"),
     route("shipping-policy", "pages/ShippingPolicy.tsx"),
     route("about", "pages/About.tsx"),

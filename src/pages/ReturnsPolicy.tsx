@@ -1,5 +1,8 @@
 import type { Route } from "./+types/ReturnsPolicy";
 import { buildMeta } from "@/lib/seo";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { RETURNS_PATH } from "@/constants/customerRequests";
 import { PageBanner } from "@/components/common/PageBanner";
 import { PAGE_BANNER_IMAGES } from "@/constants/storefront";
 import { PolicyContactCard } from "@/components/common/PolicyContactCard";
@@ -27,6 +30,9 @@ export default function ReturnsPolicy() {
       />
       <div className="mx-auto max-w-3xl space-y-8 px-4 py-16 sm:px-6 lg:px-8">
         <PolicySection points={RETURNS_POLICY_POINTS} />
+        <Button asChild>
+          <Link to={RETURNS_PATH}>Start a return</Link>
+        </Button>
         <PolicyContactCard message="Questions about a return? Get in touch and we'll help." />
       </div>
     </main>
