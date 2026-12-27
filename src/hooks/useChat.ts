@@ -168,9 +168,9 @@ export function useChat() {
   }, []);
 
   const send = useCallback(
-    (body: string) => {
+    (body: string, productId?: string) => {
       notifyTyping(false);
-      return run((tok) => sendChatMessage(tok, { body }));
+      return run((tok) => sendChatMessage(tok, { body, ...(productId && { product_id: productId }) }));
     },
     [run, notifyTyping],
   );

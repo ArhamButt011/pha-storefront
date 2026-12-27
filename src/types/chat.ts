@@ -35,7 +35,16 @@ export interface ChatOption {
   label: string;
 }
 
-// A stock listing shared by staff; url is the absolute storefront URL.
+// A product the shopper links to their message.
+export interface ChatInquiryProduct {
+  id: string;
+  title: string;
+  image: string | null;
+}
+
+export type ChatMessagePayload = { body?: string; product_id?: string } | { topic: ChatTopic };
+
+// A stock listing linked to a message; url is the absolute storefront URL.
 export interface ChatStockLink {
   product_id: string;
   title: string;
