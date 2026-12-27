@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Loader2, PackageSearch } from "lucide-react";
+import { TrackOrderHint } from "@/components/order-tracking/TrackOrderHint";
 import { Button } from "@/components/ui/button";
 import { getSearchSuggestions } from "@/lib/api/product";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -40,10 +41,12 @@ export interface LiveSearchResultsProps {
   query: string;
   onSelectProduct: (product: ProductSuggestion) => void;
   onViewAll: () => void;
+  // Closes the results when a link inside them is followed.
+  onLeave: () => void;
 }
 
 // Typo-tolerant Typesense matches, debounced to spare a request per keystroke.
-export function LiveSearchResults({ query, onSelectProduct, onViewAll }: LiveSearchResultsProps) {
+export function LiveSearchResults({ query, onSelectProduct, onViewAll, onLeave }: LiveSearchResultsProps) {
   const debouncedQuery = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const [results, setResults] = useState<ProductSuggestion[]>([]);
   const [total, setTotal] = useState(0);
@@ -87,9 +90,15 @@ export function LiveSearchResults({ query, onSelectProduct, onViewAll }: LiveSea
           Searching…
         </div>
       ) : results.length === 0 ? (
-        <div className="flex items-center gap-2 px-4 py-4 text-sm text-fg-muted">
-          <PackageSearch className="h-4 w-4 shrink-0 text-accent" />
-          No parts match &quot;{debouncedQuery}&quot;
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm text-fg-muted">
+          <span className="flex min-w-0 items-center gap-2">
+            <PackageSearch className="h-4 w-4 shrink-0 text-accent" />
+            No parts match &quot;{debouncedQuery}&quot;
+          </span>
+          <Button type="button" variant="ghost" size="sm" onClick={onViewAll} className="h-auto px-0 text-sm hover:bg-transparent hover:text-accent">
+            Request this part
+          </Button>
+          <TrackOrderHint search={debouncedQuery} onNavigate={onLeave} />
         </div>
       ) : (
         <>

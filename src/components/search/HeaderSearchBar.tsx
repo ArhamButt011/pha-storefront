@@ -52,6 +52,12 @@ export function HeaderSearchBar({ className, onNavigate, autoFocus }: HeaderSear
     goToShop(query);
   }, [closeNow, goToShop, query, onNavigate]);
 
+  const handleLeave = useCallback(() => {
+    closeNow();
+    setQuery("");
+    onNavigate?.();
+  }, [closeNow, onNavigate]);
+
   const handleClear = useCallback(() => {
     setQuery("");
     setIsOpen(false);
@@ -114,7 +120,7 @@ export function HeaderSearchBar({ className, onNavigate, autoFocus }: HeaderSear
 
       {isOpen && (
         <div className="absolute inset-x-0 top-full z-50">
-          <LiveSearchResults query={query} onSelectProduct={handleSelectProduct} onViewAll={handleViewAll} />
+          <LiveSearchResults query={query} onSelectProduct={handleSelectProduct} onViewAll={handleViewAll} onLeave={handleLeave} />
         </div>
       )}
     </div>

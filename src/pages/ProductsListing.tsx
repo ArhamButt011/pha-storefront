@@ -8,6 +8,7 @@ import { ActiveFilters } from "@/components/products/ActiveFilters";
 import { FilterSidebar, type FacetOption, type FilterSidebarProps } from "@/components/products/FilterSidebar";
 import { MobileFilterSheet } from "@/components/products/MobileFilterSheet";
 import { ResultsHeader } from "@/components/products/ResultsHeader";
+import { PartRequestPrompt } from "@/components/part-request/PartRequestPrompt";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductGridSkeleton } from "@/components/products/ProductGridSkeleton";
 import { ListingIntro } from "@/components/products/ListingIntro";
@@ -352,12 +353,14 @@ export default function ProductsListing({ loaderData }: Route.ComponentProps) {
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg bg-bg-2 px-6 py-16 text-center text-fg-muted">
-                No parts match your current filters.
-              </div>
+              <PartRequestPrompt search={filters.search} empty />
             )}
 
             <Pagination page={filters.page} totalPages={totalPages} onPageChange={filters.setPage} getHref={pageHref} className="mt-12" />
+
+            {!loading && categoryProducts.length > 0 && (filters.search || vehicle) && (
+              <PartRequestPrompt search={filters.search} className="mt-12" />
+            )}
 
             {indexable && filters.page === 1 && category && (
               <>

@@ -9,6 +9,7 @@ import { ImageGallery } from "@/components/product/ImageGallery";
 import { FitmentBadge } from "@/components/product/FitmentBadge";
 import { ProductTabs } from "@/components/product/ProductTabs";
 import { ProductConditionQuantityRow } from "@/components/product/ProductConditionQuantityRow";
+import { StockAlertForm } from "@/components/product/StockAlertForm";
 import { AskAboutProductButton } from "@/components/product/AskAboutProductButton";
 import { AcceptedPayments } from "@/components/product/AcceptedPayments";
 import { ShippingReturnsPayments } from "@/components/product/ShippingReturnsPayments";
@@ -229,6 +230,7 @@ export default function ProductDetails({ loaderData }: Route.ComponentProps) {
                 {product.stock.label}
               </p>
             )}
+            {outOfStock && <StockAlertForm key={loaderData.product._id} productId={loaderData.product._id} />}
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <Button className="w-full" onClick={handleAddToCart} size="lg" disabled={outOfStock}>

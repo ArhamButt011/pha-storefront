@@ -10,6 +10,8 @@ import { PaymentBrandLogo } from "@/components/product/PaymentBrandLogo";
 import { Input } from "@/components/ui/input";
 import { subscribeNewsletter } from "@/lib/api/newsletter";
 import { STORE_ADDRESS, SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/constants/contact";
+import { RETURNS_PATH } from "@/constants/customerRequests";
+import { TRACK_ORDER_PATH } from "@/constants/orderTracking";
 import { ACCEPTED_CARD_BRANDS, BNPL_OPTIONS } from "@/constants/payments";
 import { BLOG_PATH, CONTENT_PAGE_PATH, VEHICLES_PATH } from "@/constants/seo";
 import { useSeo } from "@/context/SeoContext";
@@ -21,6 +23,8 @@ const MAIN_MENU: FooterLink[] = [
   { label: "About Us", to: "/about" },
   { label: "Contact Us", to: "/contact" },
   { label: "Blog", to: BLOG_PATH },
+  { label: "Track Your Order", to: TRACK_ORDER_PATH },
+  { label: "Returns and Warranty", to: RETURNS_PATH },
   { label: "Returns Policy", to: "/returns-policy" },
   { label: "Shipping Policy", to: "/shipping-policy" },
 ];

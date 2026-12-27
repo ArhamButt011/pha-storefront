@@ -216,7 +216,7 @@ export function SearchFiltersModal({ open, onOpenChange }: SearchFiltersModalPro
               onKeyDown={handleSearchKeyDown}
               placeholder="Part number, title, brand…"
             />
-            <LiveSearchResults query={search} onSelectProduct={handleSelectProduct} onViewAll={handleSubmit} />
+            <LiveSearchResults query={search} onSelectProduct={handleSelectProduct} onViewAll={handleSubmit} onLeave={() => onOpenChange(false)} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
